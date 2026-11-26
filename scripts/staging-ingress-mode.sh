@@ -8,7 +8,7 @@ staging_ingress_url() {
   printf 'https://%s\n' "$ingress_host"
 }
 
-wait_for_staging_ingress() {
+wait_for_ingress_response() {
   local expected_status="$1"
   local ingress_url="$2"
   local path="$3"
@@ -24,7 +24,7 @@ wait_for_staging_ingress() {
         { grep -Fq 'httpErrorCode">503<' "$response_file" && grep -Fq 'mailto:webmaster@wkf.wroclaw.pl' "$response_file"; }
     }; then
       rm -f -- "$response_file"
-      echo "Verified staging ingress: $ingress_url$path returned HTTP $expected_status"
+      echo "Verified $ingress_url$path returned HTTP $expected_status"
       return 0
     fi
     sleep 5
@@ -44,14 +44,14 @@ set_staging_ingress_mode() {
     --set-env-vars "MAINTENANCE_ENABLED=$enabled" --output none || return 1
 
   if [[ "$enabled" == 1 ]]; then
-    wait_for_staging_ingress 503 "$ingress_url" /
+    wait_for_ingress_response 503 "$ingress_url" /
   else
-    wait_for_staging_ingress 200 "$ingress_url" /api/health &&
-      wait_for_staging_ingress 200 "$ingress_url" /
+    wait_for_ingress_response 200 "$ingress_url" /api/health &&
+      wait_for_ingress_response 200 "$ingress_url" /
   fi
 }
 
-check_staging_listing_page() {
+check_deployed_listing_page() {
   local revision_url="$1"
   local page_html
 

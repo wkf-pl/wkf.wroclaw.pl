@@ -127,6 +127,21 @@ jobs:
             echo "operations=${login_server}/wkf-operations@${OPERATIONS_IMAGE_DIGEST}"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Resolve immutable maintenance image
+        if: inputs.phase == 'deploy'
+        id: maintenance-image
+        env:
+          APPLICATION_IMAGE: ${{ steps.images.outputs.application }}
+        run: |
+          login_server="${APPLICATION_IMAGE%%/*}"
+          registry_name="${login_server%%.*}"
+          digest="$(az acr repository show --name "$registry_name" --image "wkf-staging-ingress:${SOURCE_SHA}" --query digest --output tsv)"
+          if [[ ! "$digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo 'Could not resolve the staging maintenance image for this source commit.' >&2
+            exit 1
+          fi
+          echo "reference=${login_server}/wkf-staging-ingress@${digest}" >> "$GITHUB_OUTPUT"
+
       - name: Preview infrastructure changes
         if: inputs.phase == 'provision'
         env:
@@ -155,6 +170,7 @@ jobs:
         env:
           IMAGE_REFERENCE: ${{ steps.images.outputs.application }}
           OPERATIONS_IMAGE_REFERENCE: ${{ steps.images.outputs.operations }}
+          MAINTENANCE_IMAGE_REFERENCE: ${{ steps.maintenance-image.outputs.reference }}
         run: |
           deployment_options=()
           if [[ "${{ inputs.run_migrations }}" == 'true' ]]; then
