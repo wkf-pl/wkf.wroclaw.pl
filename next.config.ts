@@ -18,6 +18,21 @@ const nextConfig: NextConfig = {
   redirects: () => [
     { source: '/category/:slug', destination: '/topic/:slug', permanent: true },
     {
+      source: '/dokumenty/statut-wroclawskiego-klubu-fantastyki',
+      destination: '/statut',
+      permanent: true,
+    },
+    {
+      source: '/dokumenty/statut-wroclawskiego-klubu-fantastyki/plik/7',
+      destination: '/statut',
+      permanent: true,
+    },
+    {
+      source: '/dokumenty/polityka-prywatnosci',
+      destination: '/polityka-prywatnosci',
+      permanent: true,
+    },
+    {
       destination: 'https://wkf.wroclaw.pl/:path*',
       has: [
         {

@@ -11,7 +11,6 @@ export function createStoragePlugins(): Plugin[] {
       allowContainerCreate: getEnvironmentBoolean('AZURE_STORAGE_ALLOW_CONTAINER_CREATE'),
       baseURL: getRequiredEnvironmentVariable('AZURE_STORAGE_ACCOUNT_BASE_URL'),
       collections: {
-        'document-files': { prefix: 'documents' },
         media: true,
       },
       containerName: getRequiredEnvironmentVariable('AZURE_STORAGE_CONTAINER_NAME'),

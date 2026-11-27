@@ -34,6 +34,7 @@ describe('privacy consent interface', () => {
     expect(container.textContent).toContain('Akceptuję wszystkie')
     expect(container.textContent).toContain('Odrzucam opcjonalne')
     expect(container.textContent).toContain('Dostosuj')
+    expect(container.querySelectorAll('a[href="#top"]')).toHaveLength(2)
 
     await clickButton('Odrzucam opcjonalne')
 

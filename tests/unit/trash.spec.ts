@@ -1,8 +1,6 @@
 import type { Access, PayloadRequest } from 'payload'
 import { describe, expect, it, vi } from 'vitest'
 
-import { DocumentFiles } from '@/collections/DocumentFiles'
-import { Documents } from '@/collections/Documents'
 import { EventCycles } from '@/collections/EventCycles'
 import { Events } from '@/collections/Events'
 import { Media } from '@/collections/Media'
@@ -48,17 +46,13 @@ describe('trash configuration', () => {
     ['posts', Posts],
     ['events', Events],
     ['event-cycles', EventCycles],
-    ['documents', Documents],
     ['partners', Partners],
     ['member-profiles', MemberProfiles],
   ])('enables trash for %s', (_slug, collection) => {
     expect(collection.trash).toBe(true)
   })
 
-  it.each([
-    ['media', Media],
-    ['document-files', DocumentFiles],
-  ])('does not enable trash for blob-backed %s', (_slug, collection) => {
+  it.each([['media', Media]])('does not enable trash for blob-backed %s', (_slug, collection) => {
     expect(collection.trash).not.toBe(true)
   })
 })

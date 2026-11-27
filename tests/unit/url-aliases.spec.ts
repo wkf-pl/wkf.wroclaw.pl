@@ -17,11 +17,8 @@ const publishedDocument = (slug: string, extra: Record<string, unknown> = {}) =>
 
 describe('URL aliases', () => {
   it('uses separate type and target controls in one admin field', () => {
-    const targetRow = UrlAliases.fields.find((field) => field.type === 'row')
-    if (!targetRow || targetRow.type !== 'row') throw new Error('Missing URL alias target row')
-    const targetField = targetRow.fields.find((field) => 'name' in field && field.name === 'target')
-    const documentDestinationField = targetRow.fields.find(
-      (field) => 'name' in field && field.name === 'documentDestination',
+    const targetField = UrlAliases.fields.find(
+      (field) => 'name' in field && field.name === 'target',
     )
 
     expect(targetField).toMatchObject({
@@ -29,7 +26,6 @@ describe('URL aliases', () => {
         components: {
           Field: '/components/admin/UrlAliasTargetField#UrlAliasTargetField',
         },
-        width: '66.667%',
       },
       label: 'Cel',
       relationTo: [
@@ -40,30 +36,12 @@ describe('URL aliases', () => {
         'partners',
         'topics',
         'tags',
-        'documents',
+        'media',
       ],
       required: true,
       type: 'relationship',
     })
-    expect(documentDestinationField).toMatchObject({
-      admin: { width: '33.333%' },
-      label: 'Cel dokumentu',
-      type: 'select',
-    })
-    expect(
-      documentDestinationField?.admin?.condition?.(
-        {},
-        { target: { relationTo: 'documents', value: 1 } },
-        {} as never,
-      ),
-    ).toBe(true)
-    expect(
-      documentDestinationField?.admin?.condition?.(
-        {},
-        { target: { relationTo: 'posts', value: 1 } },
-        {} as never,
-      ),
-    ).toBe(false)
+    expect(UrlAliases.fields).toHaveLength(2)
   })
 
   it.each([
@@ -78,21 +56,15 @@ describe('URL aliases', () => {
     expect(resolveUrlAliasTarget({ target: { relationTo, value } })).toBe(expected)
   })
 
-  it('resolves a document page and its current primary PDF', () => {
-    const value = publishedDocument('statut', { primaryFile: { id: 17 } })
-
+  it('uses the same-origin Media endpoint and encodes the filename', () => {
     expect(
       resolveUrlAliasTarget({
-        documentDestination: 'page',
-        target: { relationTo: 'documents', value },
+        target: {
+          relationTo: 'media',
+          value: { id: 17, filename: 'Statut WKF #1.pdf', url: 'https://example.com/wrong' },
+        },
       }),
-    ).toBe('/dokumenty/statut')
-    expect(
-      resolveUrlAliasTarget({
-        documentDestination: 'primaryFile',
-        target: { relationTo: 'documents', value },
-      }),
-    ).toBe('/dokumenty/statut/plik/17')
+    ).toBe('/api/media/file/Statut%20WKF%20%231.pdf')
   })
 
   it('does not resolve unpublished, unpopulated, or incomplete targets', () => {
@@ -104,8 +76,7 @@ describe('URL aliases', () => {
     expect(resolveUrlAliasTarget({ target: { relationTo: 'posts', value: 1 } })).toBeNull()
     expect(
       resolveUrlAliasTarget({
-        documentDestination: 'primaryFile',
-        target: { relationTo: 'documents', value: publishedDocument('bez-pliku') },
+        target: { relationTo: 'media', value: { id: 17 } },
       }),
     ).toBeNull()
   })
@@ -134,10 +105,10 @@ describe('URL aliases', () => {
 
   it('preserves single and repeated search parameters in the destination', () => {
     expect(
-      appendSearchParameters('/dokumenty/statut/plik/1', {
+      appendSearchParameters('/api/media/file/statut.pdf', {
         download: '1',
         source: ['menu', 'footer'],
       }),
-    ).toBe('/dokumenty/statut/plik/1?download=1&source=menu&source=footer')
+    ).toBe('/api/media/file/statut.pdf?download=1&source=menu&source=footer')
   })
 })

@@ -1,7 +1,5 @@
 export { Topics } from './Topics'
 export { ContentListingItems } from './ContentListingItems'
-export { DocumentFiles } from './DocumentFiles'
-export { Documents } from './Documents'
 export { EventCycles } from './EventCycles'
 export { EventTypes } from './EventTypes'
 export { Events } from './Events'

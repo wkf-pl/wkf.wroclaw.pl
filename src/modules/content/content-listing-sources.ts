@@ -1,7 +1,6 @@
 import type { Payload, PayloadRequest, Where } from 'payload'
 
 import type {
-  Document,
   Event,
   EventCycle,
   Location,
@@ -19,10 +18,9 @@ import type { ContentListingSource } from './listing-conditions'
 export { createContentListingIndexData } from './content-listing-index-data'
 
 export type ContentListingDocument =
-  Document | Event | EventCycle | Location | MemberProfile | Page | Partner | Post
+  Event | EventCycle | Location | MemberProfile | Page | Partner | Post
 
 export type PublicContentListItem =
-  | { document: Document; kind: 'documents'; url: string }
   | { document: EventCycle; kind: 'event-cycles'; url: string }
   | { document: Event; kind: 'events'; url: string }
   | { contextLabel?: null | string; document: MemberProfile; kind: 'member-profiles'; url: string }
@@ -70,24 +68,6 @@ export async function findPublishedContentListingDocument(
   switch (source) {
     case 'locations': {
       const result = await req.payload.find({ ...query, collection: 'locations' })
-      return result.docs[0]
-    }
-    case 'documents': {
-      const result = await req.payload.find({
-        ...query,
-        collection: 'documents',
-        select: {
-          ...authorSelection,
-          topics: true,
-          documentDate: true,
-          id: true,
-          slug: true,
-          summary: true,
-          tags: true,
-          title: true,
-          updatedAt: true,
-        },
-      })
       return result.docs[0]
     }
     case 'event-cycles': {
@@ -216,7 +196,6 @@ export async function hydrateContentListingItems(
   selectedItems: readonly SelectedContentListingItem[],
 ): Promise<PublicContentListItem[]> {
   const idsBySource: Record<ContentListingSource, number[]> = {
-    documents: [],
     'event-cycles': [],
     events: [],
     'member-profiles': [],
@@ -228,9 +207,8 @@ export async function hydrateContentListingItems(
 
   for (const item of selectedItems) idsBySource[item.source].push(item.sourceDocumentId)
 
-  const [documents, eventCycles, events, memberProfiles, pages, partners, posts, locations] =
+  const [eventCycles, events, memberProfiles, pages, partners, posts, locations] =
     await Promise.all([
-      findPublishedDocuments(payload, idsBySource.documents),
       findPublishedEventCycles(payload, idsBySource['event-cycles']),
       findPublishedEvents(payload, idsBySource.events),
       findPublishedMemberProfiles(payload, idsBySource['member-profiles']),
@@ -255,7 +233,6 @@ export async function hydrateContentListingItems(
 
   const documentsByReference = new Map<string, ContentListingDocument>([
     ...locations.map((document) => [`locations:${document.id}`, document] as const),
-    ...documents.map((document) => [`documents:${document.id}`, document] as const),
     ...eventCycles.map((document) => [`event-cycles:${document.id}`, document] as const),
     ...events.map((document) => [`events:${document.id}`, document] as const),
     ...memberProfiles.map((document) => [`member-profiles:${document.id}`, document] as const),
@@ -271,8 +248,6 @@ export async function hydrateContentListingItems(
     switch (item.source) {
       case 'locations':
         return [{ document: document as Location, kind: item.source, url: item.url }]
-      case 'documents':
-        return [{ document: document as Document, kind: item.source, url: item.url }]
       case 'event-cycles':
         return [{ document: document as EventCycle, kind: item.source, url: item.url }]
       case 'events':
@@ -306,35 +281,6 @@ export async function hydrateContentListingItems(
 
 function uniqueIDs(ids: readonly number[]): number[] {
   return [...new Set(ids)]
-}
-
-async function findPublishedDocuments(
-  payload: Payload,
-  ids: readonly number[],
-): Promise<Document[]> {
-  if (!ids.length) return []
-  const result = await payload.find({
-    collection: 'documents',
-    context: publicRequestContext,
-    depth: 1,
-    draft: false,
-    overrideAccess: false,
-    pagination: false,
-    select: {
-      topics: true,
-      documentDate: true,
-      documentNumber: true,
-      documentType: true,
-      id: true,
-      slug: true,
-      summary: true,
-      tags: true,
-      title: true,
-    },
-    user: null,
-    where: { id: { in: uniqueIDs(ids) } },
-  })
-  return result.docs
 }
 
 async function findPublishedEventCycles(

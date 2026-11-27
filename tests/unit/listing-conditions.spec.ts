@@ -37,7 +37,6 @@ describe('listing conditions', () => {
       'posts',
       'events',
       'event-cycles',
-      'documents',
       'partners',
       'locations',
       'member-profiles',
@@ -83,11 +82,7 @@ describe('listing conditions', () => {
       'events',
       'event-cycles',
     ])
-    expect(listingConditionSupportedSources.significantDate).toEqual([
-      'posts',
-      'events',
-      'documents',
-    ])
+    expect(listingConditionSupportedSources.significantDate).toEqual(['posts', 'events'])
     expect(listingConditionSupportedSources.topic).not.toContain('partners')
     expect(listingConditionSupportedSources.topic).not.toContain('member-profiles')
     expect(listingConditionSupportedSources.title).toEqual(allListingSources)

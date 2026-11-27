@@ -7,6 +7,7 @@ import {
   up as upRelatedContent,
 } from '../../migrations/20261102_114056_related_content_listing'
 import { down as downPageTemplates } from '../../migrations/20261104_020601_page_templates_collection'
+import { restoreLegacyDocumentSchema } from '../helpers/historical-document-schema'
 import { setPageTemplateCompositionSchema } from '../helpers/page-template-composition-migration'
 import {
   createContentTaxonomyFixture,
@@ -37,6 +38,7 @@ async function pageTemplatesSchemaExists(): Promise<boolean> {
 }
 
 async function suspendPageTemplatesSchema(): Promise<void> {
+  await restoreLegacyDocumentSchema(migrationDatabase)
   await setPageTemplateCompositionSchema(migrationArguments(), false)
   if (await pageTemplatesSchemaExists()) await downPageTemplates(migrationArguments())
   await migrationDatabase.execute(sql`

@@ -7,7 +7,6 @@ export const contentOwnerCollections = [
   'event-cycles',
   'media',
   'partners',
-  'documents',
 ] as const
 
 export function supportsContentOwners(

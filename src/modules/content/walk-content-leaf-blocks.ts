@@ -21,7 +21,6 @@ type LayoutEntry = ContentBlockReference & {
 const presentedLeafBlockTypes = new Set([
   'attachments',
   'contentCalendar',
-  'documents',
   'listing',
   'mediaGallery',
   'richText',

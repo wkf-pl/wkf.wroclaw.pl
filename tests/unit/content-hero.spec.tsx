@@ -176,21 +176,12 @@ describe('content hero', () => {
       'src/app/(frontend)/_components/TaxonomyContentPage.tsx',
       'utf8',
     )
-    const documentPage = readFileSync('src/app/(frontend)/dokumenty/[slug]/page.tsx', 'utf8')
     const memberPage = readFileSync('src/app/(frontend)/members/[slug]/page.tsx', 'utf8')
 
     expect(sharedDocument).toContain('<ContentHero')
     expect(sharedDocument).toContain('<ContentHeroTopics topics={topics} />')
     expect(sharedDocument).toContain('<TaxonomyLinks tags={tags} />')
     expect(taxonomyPage).toContain('<ContentHero')
-    expect(documentPage).toContain('<ContentHero')
-    expect(documentPage).toContain(
-      'eyebrow={getDocumentDisplayLabel(document.documentType, document.documentNumber)}',
-    )
-    expect(documentPage).toContain(
-      '<TaxonomyLinks topics={document.topics} tags={document.tags} />',
-    )
-    expect(documentPage).toContain('<DocumentPdfPreview')
     expect(memberPage).toContain('<ContentHero')
   })
 })

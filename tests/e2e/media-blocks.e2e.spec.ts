@@ -11,6 +11,7 @@ import { editorTestUser } from '../helpers/seedUser'
 
 const fixtureRunID = Date.now()
 const pageSlug = `e2e-media-blocks-page-${fixtureRunID}`
+const aliasSlug = `e2e-media-pdf-${fixtureRunID}`
 const postSlug = `e2e-media-blocks-post-${fixtureRunID}`
 const metadataTestAlt = `E2E metadata test ${fixtureRunID}`
 const filenames = ['e2e-gallery-first.png', 'e2e-gallery-second.png', 'e2e-attachment.pdf']
@@ -164,6 +165,47 @@ test('opens the media index with the image filter and searches within the select
   await expect(table.getByText(attachment.filename!, { exact: true })).toBeVisible()
   await page.reload()
   await expect(table.getByText(attachment.filename!, { exact: true })).toBeVisible()
+})
+
+test('selects a PDF as an alias target and opens it anonymously', async ({ page, request }) => {
+  await login({ page, user: editorTestUser })
+  await page.goto('/admin/collections/url-aliases/create')
+  await page.locator('#field-slug').fill(aliasSlug)
+
+  const targetRow = page.locator('.wkf-url-alias-target')
+  await expect(targetRow.getByRole('combobox', { name: 'Typ' })).toBeAttached()
+  await targetRow.locator('.field-type.select .rs__control').click()
+  await page.getByRole('option', { name: 'Media', exact: true }).click()
+
+  const target = targetRow.locator('.field-type.relationship')
+  await target.getByRole('combobox').click()
+  await target.getByRole('combobox').fill(attachment.filename!)
+  await page.getByRole('option', { name: attachment.filename!, exact: true }).click()
+  await expect(page.getByText('Cel dokumentu', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Zapisz', exact: true }).click()
+  await expect(page).toHaveURL(/\/admin\/collections\/url-aliases\/\d+$/)
+
+  const redirect = await request.get(`/${aliasSlug}?source=menu&source=footer`, { maxRedirects: 0 })
+  expect(redirect.status()).toBe(307)
+  expect(redirect.headers().location).toBe(
+    `/api/media/file/${encodeURIComponent(attachment.filename!)}?source=menu&source=footer`,
+  )
+  const pdf = await request.get(`/${aliasSlug}`)
+  expect(pdf.status()).toBe(200)
+  expect(pdf.headers()['content-type']).toBe('application/pdf')
+  expect(await pdf.body()).toEqual(testPDF)
+
+  const download = await request.get(`/${aliasSlug}?download=1`)
+  expect(download.headers()['content-disposition']).toMatch(/^attachment;/)
+
+  const oldStatute = '/dokumenty/statut-wroclawskiego-klubu-fantastyki'
+  for (const path of [oldStatute, `${oldStatute}/plik/7`]) {
+    const response = await request.get(path, { maxRedirects: 0 })
+    expect(response.status()).toBe(308)
+    expect(response.headers().location).toBe('/statut')
+  }
+  const resolution = await request.get('/dokumenty/o-zalozeniu-wroclawskiego-klubu-fantastyki')
+  expect(resolution.status()).toBe(404)
 })
 
 test('enables metadata cleaning again for each selected image', async ({ page }) => {
@@ -350,6 +392,11 @@ async function updateMediaDescription(
 
 async function cleanupContent(): Promise<void> {
   await Promise.all([
+    payload.delete({
+      collection: 'url-aliases',
+      overrideAccess: true,
+      where: { slug: { equals: aliasSlug } },
+    }),
     payload.delete({
       collection: 'pages',
       overrideAccess: true,

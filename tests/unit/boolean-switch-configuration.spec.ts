@@ -9,8 +9,6 @@ import {
 import {
   Topics,
   ContentListingItems,
-  DocumentFiles,
-  Documents,
   EventCycles,
   EventTypes,
   Events,
@@ -37,8 +35,6 @@ const collections: CollectionConfig[] = [
   Media,
   MemberProfiles,
   Partners,
-  DocumentFiles,
-  Documents,
   Roles,
   Users,
 ]

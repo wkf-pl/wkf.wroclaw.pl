@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import type { Document, Event, Post } from '@/payload-types'
+import type { Event, Post } from '@/payload-types'
 import { presentListingItem } from '@/modules/content/content-listing-presentation'
 import { resolveListingView } from '@/modules/content/listing-view'
 import type { PublicContentListItem } from '@/modules/content/content-listing-sources'
@@ -11,11 +11,6 @@ const post = {
   url: '/blog/test',
   document: { title: 'Post', publishedAt: date } as Post,
 } satisfies PublicContentListItem
-const document = {
-  kind: 'documents',
-  url: '/dokumenty/test',
-  document: { title: 'Document', documentType: 'other', documentDate: date } as Document,
-} satisfies PublicContentListItem
 const event = {
   kind: 'events',
   url: '/events/test',
@@ -23,7 +18,7 @@ const event = {
 } satisfies PublicContentListItem
 
 describe('Listing date format', () => {
-  it.each([post, document, event])('applies the short date format to $kind', (item) => {
+  it.each([post, event])('applies the short date format to $kind', (item) => {
     const { view } = resolveListingView({
       preset: 'upcoming',
       overrides: { dateFormat: 'short', information: { date: true } },
@@ -31,12 +26,12 @@ describe('Listing date format', () => {
     expect(presentListingItem(item, view).metadataDate?.label).toBe('19.11.2026')
   })
 
-  it.each([post, document])('applies the long date format to $kind', (item) => {
+  it('applies the long date format to posts', () => {
     const { view } = resolveListingView({
       preset: 'upcoming',
       overrides: { dateFormat: 'full', information: { date: true } },
     })
-    expect(presentListingItem(item, view).metadataDate?.label).toBe('19 listopada 2026')
+    expect(presentListingItem(post, view).metadataDate?.label).toBe('19 listopada 2026')
   })
 
   it('preserves event times in the full format', () => {

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ContentCarousel } from '@/app/(frontend)/_components/ContentCarousel'
 import type { PublicContentListItem } from '@/modules/content/content-listing'
-import type { Topic, Document, Event, EventCycle, Page, Post, Tag } from '@/payload-types'
+import type { Topic, Event, EventCycle, Page, Post, Tag } from '@/payload-types'
 
 import { createLexicalDocument } from '../helpers/lexical-document'
 
@@ -96,24 +96,6 @@ function eventCycleItemFixture(): Extract<PublicContentListItem, { kind: 'event-
   }
 }
 
-function documentItemFixture() {
-  return {
-    document: {
-      topics: [topic],
-      documentDate: '2026-03-12T00:00:00.000Z',
-      documentNumber: '1/2026',
-      documentType: 'statute',
-      id: 5,
-      slug: 'statut-wkf',
-      summary: 'Statut określa cele, zasady działania oraz organizację klubu.',
-      tags: [tag],
-      title: 'Statut WKF',
-    } as unknown as Document,
-    kind: 'documents' as const,
-    url: '/dokumenty/statut-wkf',
-  }
-}
-
 describe('Content carousel', () => {
   it('renders all slides with lower-left controls inside the slide visual', () => {
     const markup = renderToStaticMarkup(
@@ -158,7 +140,6 @@ describe('Content carousel', () => {
           postItemFixture(2),
           eventItemFixture(),
           eventCycleItemFixture(),
-          documentItemFixture(),
         ]}
       />,
     )
@@ -167,9 +148,6 @@ describe('Content carousel', () => {
     expect(markup).toContain('<span class="contentCarouselKind">Wpis</span>')
     expect(markup).toContain('<span class="contentCarouselKind">Wydarzenie</span>')
     expect(markup).toContain('<span class="contentCarouselKind">Cykl wydarzeń</span>')
-    expect(markup).toContain('<span class="contentCarouselKind">Statut</span>')
-    expect(markup).toContain('nr 1/2026 z dnia')
-    expect(markup).toContain('12 marca 2026')
     expect(markup).toContain('7 października 2026, 18:00 - 22:00')
     expect(markup).toContain('href="https://example.com/wiking"')
     expect(markup).toContain('Wiking Axe Throwing Club Wrocław')
@@ -179,7 +157,7 @@ describe('Content carousel', () => {
     expect(markup.indexOf('Dodaj do kalendarza')).toBeLessThan(
       markup.indexOf('<span>Zobacz</span>', markup.indexOf('Dodaj do kalendarza')),
     )
-    expect(markup.match(/<span>Zobacz<\/span>/g)).toHaveLength(5)
+    expect(markup.match(/<span>Zobacz<\/span>/g)).toHaveLength(4)
     expect(markup).not.toContain('Zobacz treść')
     expect(markup).not.toContain('Zobacz wydarzenie')
   })

@@ -16,6 +16,7 @@ import { down as downContentAudit } from '../../migrations/20261113_112823_conte
 import { down as downSpacer } from '../../migrations/20261111_150257_spacer_block'
 import { down as downUserGroups } from '../../migrations/20261114_015429_user_groups'
 import { down as restoreClubSections } from '../../migrations/20261113_220423_remove_club_sections'
+import { restoreLegacyDocumentSchema } from '../helpers/historical-document-schema'
 import { setPageTemplateCompositionSchema } from '../helpers/page-template-composition-migration'
 
 import { down as downLocations } from '../../migrations/20261115_212154_locations'
@@ -63,6 +64,7 @@ async function relatedContentSchemaExists(db: MigrateUpArgs['db']): Promise<bool
 
 async function moveToBeforeGlobalDrafts(args: MigrateUpArgs & MigrateDownArgs): Promise<void> {
   const { db } = args
+  await restoreLegacyDocumentSchema(db)
   await restoreLegacyTopicPermissionName(db)
   await restoreLegacyListingTopicReferences(db)
   await downAuditVersionLinks(args)

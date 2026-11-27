@@ -1,7 +1,7 @@
 import { APIError, type CollectionBeforeValidateHook, type FieldHook, type Validate } from 'payload'
 
-import { getRelationshipId } from '@/lib/relationships'
 import { formatSlug, validatePageSlug } from '@/modules/content/slug'
+import { getMediaFileURL } from '@/modules/media/media-image-data'
 
 export const urlAliasTargetCollections = [
   'pages',
@@ -11,11 +11,10 @@ export const urlAliasTargetCollections = [
   'partners',
   'topics',
   'tags',
-  'documents',
+  'media',
 ] as const
 
 export type UrlAliasTargetCollection = (typeof urlAliasTargetCollections)[number]
-export type DocumentDestination = 'page' | 'primaryFile'
 
 const versionedTargetCollections = new Set<UrlAliasTargetCollection>([
   'pages',
@@ -23,7 +22,6 @@ const versionedTargetCollections = new Set<UrlAliasTargetCollection>([
   'events',
   'event-cycles',
   'partners',
-  'documents',
 ])
 
 const reservedUrlAliasSlugs = new Set([
@@ -48,14 +46,13 @@ type UrlAliasTarget = {
 }
 
 type UrlAliasData = {
-  documentDestination?: DocumentDestination | null
   target?: UrlAliasTarget | null
 }
 
 type ResolvedTargetDocument = {
   _status?: null | string
   id?: number | string
-  primaryFile?: unknown
+  filename?: null | string
   slug?: null | string
 }
 
@@ -129,6 +126,11 @@ export function resolveUrlAliasTarget(alias: UrlAliasData): null | string {
   if (!target || !urlAliasTargetCollections.includes(target.relationTo)) return null
 
   const document = getResolvedTargetDocument(target.value)
+  if (target.relationTo === 'media') {
+    return typeof document?.filename === 'string' && document.filename.trim()
+      ? getMediaFileURL(document.filename)
+      : null
+  }
   if (!document?.slug) return null
   if (
     targetCollectionRequiresPublishedStatus(target.relationTo) &&
@@ -152,16 +154,6 @@ export function resolveUrlAliasTarget(alias: UrlAliasData): null | string {
       return `/topic/${document.slug}`
     case 'tags':
       return `/tag/${document.slug}`
-    case 'documents': {
-      if (alias.documentDestination !== 'primaryFile') {
-        return `/dokumenty/${document.slug}`
-      }
-
-      const primaryFileId = getRelationshipId(document.primaryFile)
-      return primaryFileId === undefined
-        ? null
-        : `/dokumenty/${document.slug}/plik/${primaryFileId}`
-    }
   }
 }
 

@@ -6,16 +6,7 @@ import { describe, expect, it } from 'vitest'
 
 import { ContentList } from '@/app/(frontend)/_components/ContentList'
 import type { PublicContentListItem } from '@/modules/content/content-listing'
-import type {
-  Document,
-  Event,
-  EventCycle,
-  Media,
-  MemberProfile,
-  Page,
-  Partner,
-  Post,
-} from '@/payload-types'
+import type { Event, EventCycle, Media, MemberProfile, Page, Partner, Post } from '@/payload-types'
 
 import { createLexicalDocument } from '../helpers/lexical-document'
 
@@ -96,24 +87,6 @@ function createEventCycleItem(): Extract<PublicContentListItem, { kind: 'event-c
     } as unknown as EventCycle,
     kind: 'event-cycles',
     url: '/events/series/spotkania-z-fantastyka',
-  }
-}
-
-function createDocumentItem(): Extract<PublicContentListItem, { kind: 'documents' }> {
-  return {
-    document: {
-      topic: null,
-      documentDate: '2026-08-26T00:00:00.000Z',
-      documentNumber: '4/2026',
-      documentType: 'resolution',
-      id: 5,
-      slug: 'uchwala-testowa',
-      summary: 'Opis dokumentu w Listingu.',
-      tags: [],
-      title: 'Uchwała testowa',
-    } as unknown as Document,
-    kind: 'documents',
-    url: '/dokumenty/uchwala-testowa',
   }
 }
 
@@ -204,24 +177,6 @@ describe('frontend content listing', () => {
     )
 
     expect(markup).toContain(`<time dateTime="${date}">`)
-  })
-
-  it('renders documents in every Listing view, including the carousel', () => {
-    const documentItem = createDocumentItem()
-
-    for (const view of ['cards', 'carousel', 'compact', 'grid', 'tiles'] as const) {
-      const markup = renderToStaticMarkup(
-        createElement(ContentList, {
-          items: [documentItem],
-          view,
-        }),
-      )
-
-      expect(markup).toContain('Uchwała testowa')
-      expect(markup).toContain('href="/dokumenty/uchwala-testowa"')
-      expect(markup).toContain('Uchwała')
-      expect(markup).toContain('26 sierpnia 2026')
-    }
   })
 
   it('renders partners and member profiles in every Listing view', () => {

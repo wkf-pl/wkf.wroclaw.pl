@@ -2,7 +2,6 @@ import { getRelationshipId } from '@/lib/relationships'
 import { buildGoogleMapsURL } from '@/modules/events/map-embed'
 import { formatEventLocationAddress } from '@/modules/events/presentation'
 import type {
-  Document,
   Event,
   EventCycle,
   Location,
@@ -67,13 +66,6 @@ export function createContentListingIndexData(
         isInactiveLocation: !location.isActive,
       }
     }
-    case 'documents':
-      return createTaxonomizableIndexData(source, document as Document, {
-        excerpt: (document as Document).summary?.trim() || null,
-        heroImage: null,
-        significantDate: (document as Document).documentDate,
-        url: `/dokumenty/${(document as Document).slug}`,
-      })
     case 'event-cycles': {
       const eventCycle = document as EventCycle
       return createTaxonomizableIndexData(source, eventCycle, {
@@ -215,7 +207,7 @@ function getContentListingTargets(
 
 function createTaxonomizableIndexData(
   source: ContentListingSource,
-  document: Document | Event | EventCycle | Page | Post,
+  document: Event | EventCycle | Page | Post,
   values: {
     eventCycle?: null | number
     eventEndAt?: null | string
@@ -259,11 +251,9 @@ export function createContentSearchIndexData(document: ContentListingDocument) {
   const searchDate =
     'startAt' in document
       ? document.startAt
-      : 'documentDate' in document
-        ? document.documentDate
-        : 'publishedAt' in document
-          ? document.publishedAt
-          : null
+      : 'publishedAt' in document
+        ? document.publishedAt
+        : null
 
   return {
     searchDate: searchDate ?? null,

@@ -34,7 +34,7 @@ export function GoogleMapEmbed({
           <a href={externalMapURL}>Otwórz w Mapach Google</a>
         </div>
         <p className="googleMapPlaceholderPolicy">
-          <Link href="/dokumenty/polityka-prywatnosci">Jak chronimy Twoją prywatność</Link>
+          <Link href="#top">Jak chronimy Twoją prywatność</Link>
         </p>
       </div>
     )

@@ -18,7 +18,6 @@ import { publicRequestContext } from '@/modules/content/public-access'
 
 const publishedLinkTarget = { _status: true, slug: true, title: true } as const
 export const publicLinkTargetPopulate = {
-  documents: publishedLinkTarget,
   'event-cycles': publishedLinkTarget,
   events: publishedLinkTarget,
   pages: { ...publishedLinkTarget, fullTitle: true },

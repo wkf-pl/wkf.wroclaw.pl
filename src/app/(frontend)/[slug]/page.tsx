@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { notFound, permanentRedirect } from 'next/navigation'
+import { notFound, permanentRedirect, redirect } from 'next/navigation'
 
 import { createContentMetadata } from '@/modules/content/content-metadata'
 import { findPageForRequest } from '@/modules/content/preview-content'
@@ -28,12 +28,15 @@ export default async function StaticPage({ params, searchParams }: PagePropertie
   const resolvedSearchParams = await searchParams
   const aliasDestination = await findPublicUrlAliasDestination(slug)
   if (aliasDestination) {
-    permanentRedirect(appendSearchParameters(aliasDestination, resolvedSearchParams))
+    const target = appendSearchParameters(aliasDestination.href, resolvedSearchParams)
+    if (aliasDestination.permanent) permanentRedirect(target)
+    redirect(target)
   }
 
   const { document: page, isDraftPreview } = await findPageForRequest(slug)
 
   if (!page) {
+    if (slug === 'polityka-prywatnosci') redirect('/#top')
     notFound()
   }
 

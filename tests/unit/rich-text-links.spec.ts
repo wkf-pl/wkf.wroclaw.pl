@@ -31,10 +31,10 @@ function createInternalLink(
 
 describe('rich text internal links', () => {
   it('shows only fields belonging to the selected target', () => {
-    expect(isRichTextLinkFieldVisible('document', 'document')).toBe(true)
-    expect(isRichTextLinkFieldVisible('page', 'document')).toBe(false)
+    expect(isRichTextLinkFieldVisible('event', 'event')).toBe(true)
+    expect(isRichTextLinkFieldVisible('page', 'event')).toBe(false)
     expect(isRichTextLinkFieldVisible('customScheme', 'custom')).toBe(true)
-    expect(isRichTextLinkFieldVisible('customAddress', 'document')).toBe(false)
+    expect(isRichTextLinkFieldVisible('customAddress', 'event')).toBe(false)
   })
 
   it('uses the shared target selector without labels or partner links', () => {
@@ -50,7 +50,6 @@ describe('rich text internal links', () => {
       name: 'targetType',
       options: [
         { label: 'Cykl wydarzeń', value: 'eventCycle' },
-        { label: 'Dokument', value: 'document' },
         { label: 'Strona', value: 'page' },
         { label: 'Tag', value: 'tag' },
         { label: 'Temat', value: 'topic' },
@@ -84,12 +83,12 @@ describe('rich text internal links', () => {
   it('maps the shared target values to Lexical technical fields', () => {
     expect(
       getRichTextLinkTechnicalValues({
-        document: 12,
+        page: 12,
         newTab: true,
-        targetType: 'document',
+        targetType: 'page',
       }),
     ).toEqual({
-      doc: { relationTo: 'documents', value: 12 },
+      doc: { relationTo: 'pages', value: 12 },
       linkType: 'internal',
       newTab: true,
       url: undefined,
@@ -113,12 +112,12 @@ describe('rich text internal links', () => {
   it('restores an internal target from Lexical technical fields', () => {
     expect(
       getRichTextLinkVisibleValues({
-        doc: { relationTo: 'documents', value: { id: 12, title: 'Statut WKF' } },
+        doc: { relationTo: 'pages', value: { id: 12, title: 'Statut WKF' } },
         linkType: 'internal',
       }),
     ).toEqual({
-      document: 12,
-      targetType: 'document',
+      page: 12,
+      targetType: 'page',
     })
   })
 
@@ -142,7 +141,6 @@ describe('rich text internal links', () => {
     ['event-cycles', 'planszowki', '/events/series/planszowki'],
     ['topics', 'aktualnosci', '/topic/aktualnosci'],
     ['tags', 'fantastyka', '/tag/fantastyka'],
-    ['documents', 'regulamin', '/dokumenty/regulamin'],
   ])('maps %s to its public route', (relationTo, slug, expectedHref) => {
     expect(
       resolveRichTextInternalLink({ linkNode: createInternalLink(relationTo, { id: 1, slug }) }),

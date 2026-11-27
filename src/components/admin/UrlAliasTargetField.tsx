@@ -3,7 +3,7 @@
 import { FieldLabel, ReactSelect, RelationshipField, useField } from '@payloadcms/ui'
 import type { RelationshipFieldClientProps } from 'payload'
 import type { CSSProperties } from 'react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import type { UrlAliasTargetCollection } from '@/modules/url-aliases/url-aliases'
 
@@ -15,7 +15,7 @@ const targetTypeOptions: Array<{ label: string; value: UrlAliasTargetCollection 
   { label: 'Partner', value: 'partners' },
   { label: 'Temat', value: 'topics' },
   { label: 'Tag', value: 'tags' },
-  { label: 'Dokument', value: 'documents' },
+  { label: 'Media', value: 'media' },
 ]
 
 type UrlAliasTargetValue = {
@@ -37,6 +37,7 @@ function getSelectedOption(value: UrlAliasTargetCollection) {
 
 export function UrlAliasTargetField(properties: RelationshipFieldClientProps) {
   const { setValue, value } = useField<unknown>({ potentiallyStalePath: properties.path })
+  const targetTypeID = useId()
   const relatedTargetType = getTargetType(value)
   const [selectedTargetType, setSelectedTargetType] = useState<UrlAliasTargetCollection>(
     relatedTargetType ?? targetTypeOptions[0].value,
@@ -76,10 +77,10 @@ export function UrlAliasTargetField(properties: RelationshipFieldClientProps) {
     <div className="field-type row wkf-url-alias-target" style={rowStyle}>
       <div className="row__fields">
         <div className="field-type select" style={typeFieldStyle}>
-          <FieldLabel label="Typ" path={`${properties.path}__relationTo`} required />
+          <FieldLabel htmlFor={targetTypeID} label="Typ" required />
           <ReactSelect
             disabled={properties.readOnly}
-            inputId={`${properties.path}__relationTo`}
+            inputId={targetTypeID}
             isClearable={false}
             isSearchable={false}
             onChange={handleTargetTypeChange}

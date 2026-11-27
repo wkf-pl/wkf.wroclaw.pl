@@ -16,12 +16,10 @@ export const richTextInternalLinkCollections = [
   'event-cycles',
   'topics',
   'tags',
-  'documents',
 ] as const satisfies CollectionSlug[]
 
 const publicPathPrefixes: Record<(typeof richTextInternalLinkCollections)[number], string> = {
   topics: '/topic/',
-  documents: '/dokumenty/',
   'event-cycles': '/events/series/',
   events: '/events/',
   pages: '/',
@@ -31,7 +29,6 @@ const publicPathPrefixes: Record<(typeof richTextInternalLinkCollections)[number
 
 const internalTargetConfiguration = {
   topic: { fieldName: 'topic', relationTo: 'topics' },
-  document: { fieldName: 'document', relationTo: 'documents' },
   event: { fieldName: 'event', relationTo: 'events' },
   eventCycle: { fieldName: 'eventCycle', relationTo: 'event-cycles' },
   page: { fieldName: 'page', relationTo: 'pages' },
@@ -59,7 +56,6 @@ export type RichTextLinkTechnicalValues = {
 
 export const richTextLinkConditionalFieldNames = [
   'eventCycle',
-  'document',
   'topic',
   'page',
   'tag',
