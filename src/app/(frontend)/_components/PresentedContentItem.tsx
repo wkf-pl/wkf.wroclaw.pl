@@ -5,7 +5,13 @@ import { RasterIcon } from '@/components/RasterIcon'
 import type { ContentListingPresentation } from '@/modules/content/content-listing-presentation'
 import type { ListingView } from '@/modules/content/listing-view'
 
-import { ListingActionContent, ListingFactValue } from './ListingItemContent'
+import {
+  ListingActionContent,
+  ListingAttachmentPreview,
+  ListingFactValue,
+  ListingItemTitle,
+  ListingPrimaryLink,
+} from './ListingItemContent'
 import { CmsImage } from './CmsImage'
 import { PresentedContentMeta } from './ContentListingMeta'
 import { TaxonomyLinks } from './TaxonomyLinks'
@@ -40,6 +46,18 @@ export function PresentedContentDetails({
         <p className="contentCardInterests">{presentation.interests}</p>
       ) : null}
       <TaxonomyLinks topics={presentation.topics} tags={presentation.tags} />
+      {presentation.attachment && presentation.url && presentation.actionStyle !== 'none' ? (
+        <ListingPrimaryLink
+          className="contentCarouselAction contentCardSecondaryAction"
+          presentation={presentation}
+        >
+          <ListingActionContent
+            style={presentation.actionStyle}
+            icon="download"
+            label="Otwórz plik"
+          />
+        </ListingPrimaryLink>
+      ) : null}
       {presentation.secondaryAction ? (
         <Link
           className="contentCarouselSecondaryAction contentCardSecondaryAction"
@@ -65,7 +83,11 @@ function PresentedImage({
   tile?: boolean
 }) {
   return presentation.image?.kind === 'media' ? (
-    <CmsImage className={tile ? 'contentTileImage' : undefined} media={presentation.image.media} />
+    <CmsImage
+      className={tile ? 'contentTileImage' : undefined}
+      media={presentation.image.media}
+      alt={presentation.attachment ? '' : undefined}
+    />
   ) : presentation.image?.kind === 'profile' ? (
     // eslint-disable-next-line @next/next/no-img-element -- Profile images can use a runtime-configured host.
     <img
@@ -73,6 +95,8 @@ function PresentedImage({
       className={tile ? 'contentTileImage' : undefined}
       src={presentation.image.url}
     />
+  ) : presentation.attachment ? (
+    <ListingAttachmentPreview attachment={presentation.attachment} />
   ) : (
     <span
       aria-hidden="true"
@@ -93,24 +117,25 @@ export function PresentedContentItem({
   showTileOverlay?: boolean
 }) {
   if (form === 'tile') {
+    const hasFilePreview = showImage && presentation.attachment && !presentation.image
     return (
       <article className="contentTile">
-        <div className={`contentTileLink${showImage ? '' : ' contentTileLink--withoutImage'}`}>
+        <div
+          className={`contentTileLink${showImage ? '' : ' contentTileLink--withoutImage'}${hasFilePreview ? ' contentTileLink--file' : ''}`}
+        >
           {showImage ? (
             <span aria-hidden="true" className="contentTileMedia">
               <PresentedImage presentation={presentation} tile />
             </span>
           ) : null}
-          {showTileOverlay ? <span aria-hidden="true" className="contentTileOverlay" /> : null}
+          {showTileOverlay && !hasFilePreview ? (
+            <span aria-hidden="true" className="contentTileOverlay" />
+          ) : null}
           <div className="contentTileContent">
             <h2 className={presentation.hideTitle ? 'listingHiddenTitle' : undefined}>
-              <Link className="contentTileTitleLink" href={presentation.url} prefetch={false}>
-                {presentation.hideTitle ? (
-                  <span className="srOnly">{presentation.title}</span>
-                ) : (
-                  presentation.title
-                )}
-              </Link>
+              <ListingPrimaryLink className="contentTileTitleLink" presentation={presentation}>
+                <ListingItemTitle presentation={presentation} showAttachmentIcon={!showImage} />
+              </ListingPrimaryLink>
             </h2>
             <PresentedContentMeta
               className="contentCardMeta contentTileMeta"
@@ -129,25 +154,20 @@ export function PresentedContentItem({
       className={`contentCard${grid ? ' contentCard--grid' : ''}${!showImage || row ? ' contentCard--withoutImage' : ''}`}
     >
       {showImage && !row ? (
-        <Link
+        <ListingPrimaryLink
           aria-label={presentation.title}
           className="contentCardImage"
-          href={presentation.url}
-          prefetch={false}
+          presentation={presentation}
         >
           <PresentedImage presentation={presentation} />
-        </Link>
+        </ListingPrimaryLink>
       ) : null}
       <div className="contentCardContent">
         <PresentedContentMeta presentation={presentation} />
         <h2 className={presentation.hideTitle ? 'listingHiddenTitle' : undefined}>
-          <Link href={presentation.url} prefetch={false}>
-            {presentation.hideTitle ? (
-              <span className="srOnly">{presentation.title}</span>
-            ) : (
-              presentation.title
-            )}
-          </Link>
+          <ListingPrimaryLink presentation={presentation}>
+            <ListingItemTitle presentation={presentation} showAttachmentIcon={!showImage || row} />
+          </ListingPrimaryLink>
         </h2>
         <PresentedContentDetails grid={grid} presentation={presentation} />
       </div>

@@ -1,12 +1,6 @@
-import { APIError, type Block, type Field, type FieldHook, type Validate } from 'payload'
+import type { Block, Field, FieldHook, Validate } from 'payload'
 
 import { createBooleanSwitchAdmin } from '@/components/admin/boolean-switch-config'
-import {
-  getListingViewReference,
-  getSharedListingViewId,
-  parseListingAppearance,
-} from '@/modules/content/listing-view'
-import { detachListingView, lockListingViewTemplate } from '@/modules/content/listing-view-usage'
 import { getFormRelationshipId } from '@/lib/relationships'
 import { createContentPresentationFields } from '@/modules/content/content-presentation'
 import {
@@ -21,6 +15,7 @@ import {
 } from '@/modules/content/listing-conditions'
 import { pageTemplateRegistry } from '@/modules/page-templates/page-template-registry'
 
+import { createListingAppearanceField } from './listing-appearance-field'
 import { createListingConditionsField } from './listing-condition-fields'
 import { createListingPaginationRow } from './listing-fields'
 
@@ -309,60 +304,7 @@ function createListingBlock({
           admin: { ...field.admin, condition: () => false },
         }) as Field,
     ),
-    {
-      name: 'appearance',
-      label: 'Wygląd',
-      type: 'json',
-      admin: { components: { Field: '/components/admin/ListingViewField#ListingViewField' } },
-      hooks: {
-        beforeValidate: [
-          async ({ value, siblingData, req, context, previousValue }) => {
-            const reference = getListingViewReference(value, siblingData.view)
-            const appearance = parseListingAppearance(value)
-            if (!reference) return value == null ? value : appearance
-            if ('id' in reference) {
-              if (await lockListingViewTemplate(req, reference.id, 'use')) return appearance
-              if (
-                context.isRestoringVersion ||
-                getSharedListingViewId(previousValue) === reference.id
-              ) {
-                return detachListingView({ ...siblingData, appearance: value }, undefined)
-              }
-              throw new APIError('Wybierz dostępny szablon widoku.', 400)
-            }
-            const { docs } = await req.payload.find({
-              collection: 'listing-views',
-              where: {
-                presetKey: { equals: reference.presetKey },
-                _status: { equals: 'published' },
-              },
-              limit: 1,
-              depth: 0,
-              req,
-              overrideAccess: true,
-            })
-            const template = docs[0] && (await lockListingViewTemplate(req, docs[0].id, 'use'))
-            return template ? { ...appearance, preset: `shared:${template.id}` } : value
-          },
-        ],
-      },
-      validate: async (value, { req, previousValue }) => {
-        const id = getSharedListingViewId(value)
-        if (!id || id === getSharedListingViewId(previousValue)) return true
-        const { docs } = await req.payload.find({
-          collection: 'listing-views',
-          depth: 0,
-          limit: 1,
-          req,
-          overrideAccess: true,
-          where: {
-            id: { equals: id },
-            _status: { equals: 'published' },
-          },
-        })
-        return docs.length > 0 || 'Wybierz dostępny, opublikowany szablon widoku.'
-      },
-    },
+    createListingAppearanceField(),
   ]
 
   return {

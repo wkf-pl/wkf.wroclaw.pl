@@ -129,14 +129,45 @@ a.attachmentItem:hover {
   object-fit: cover;
 }
 
-.attachmentFileType {
-  padding: 0.5rem 0.7rem;
-  border: 1px solid rgb(243 163 19 / 55%);
-  border-radius: 0.35rem;
+.attachmentFileIcon.rasterIcon {
+  width: 4.5rem;
+  height: 4.5rem;
   color: var(--gold-light);
-  font-size: 0.8rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
+}
+
+.listingAttachmentPreview {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  background: var(--background-deep);
+}
+
+.contentTileLink.contentTileLink--file {
+  aspect-ratio: auto;
+  grid-template-rows: minmax(6rem, 1fr) auto;
+}
+
+.contentTileLink--file .contentTileContent {
+  grid-row: 2;
+  text-shadow: none;
+}
+
+.contentTileLink--file .contentTileContent h2 {
+  color: var(--surface-text, var(--ivory));
+}
+
+.listingAttachmentTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.listingAttachmentTitle .rasterIcon {
+  width: 1.5rem;
+  height: 1.5rem;
+  color: var(--surface-accent, var(--gold-light));
 }
 
 .attachmentContent {

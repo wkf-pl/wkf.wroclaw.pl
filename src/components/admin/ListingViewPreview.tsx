@@ -26,6 +26,8 @@ const previewFields = [
   'pageSize',
   'sort',
   'sources',
+  'tag',
+  'topic',
 ]
 
 type PreviewResponse = {
@@ -38,12 +40,14 @@ type PreviewResponse = {
 
 export function ListingViewPreview({
   appearance,
+  attachments,
   fallback,
   libraryURL,
   blockPath,
   view,
 }: {
   appearance: unknown
+  attachments?: boolean
   fallback: string
   libraryURL: string
   blockPath: string
@@ -58,7 +62,12 @@ export function ListingViewPreview({
       ]),
     )
     return JSON.stringify({
-      block: { ...selection, appearance, view: fallback },
+      block: {
+        ...selection,
+        appearance,
+        view: fallback,
+        blockType: attachments ? 'attachments' : 'listing',
+      },
       previewTarget: fields.previewTarget?.value,
     })
   })

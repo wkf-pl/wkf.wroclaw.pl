@@ -13,7 +13,13 @@ import {
   type ContentListingPresentation,
 } from '@/modules/content/content-listing-presentation'
 
-import { ListingActionContent, ListingFactValue } from './ListingItemContent'
+import {
+  ListingActionContent,
+  ListingAttachmentPreview,
+  ListingFactValue,
+  ListingItemTitle,
+  ListingPrimaryLink,
+} from './ListingItemContent'
 import { CmsImage } from './CmsImage'
 import {
   ListingItemSurface,
@@ -200,17 +206,21 @@ export function PresentedContentCarousel({
                 <CarouselItemSurface view={view} media={media}>
                   {showImage ? (
                     <div className="contentCarouselVisual">
-                      <Link
-                        aria-label={`Zobacz: ${presentation.title}`}
+                      <ListingPrimaryLink
+                        aria-label={
+                          presentation.attachment
+                            ? presentation.title
+                            : `Zobacz: ${presentation.title}`
+                        }
                         className="contentCarouselVisualLink"
-                        href={presentation.url}
-                        prefetch={false}
+                        presentation={presentation}
                         tabIndex={isActive ? undefined : -1}
                       >
                         {presentation.image?.kind === 'media' ? (
                           <CmsImage
                             className="contentCarouselImage"
                             media={presentation.image.media}
+                            alt={presentation.attachment ? '' : undefined}
                           />
                         ) : presentation.image?.kind === 'profile' ? (
                           // eslint-disable-next-line @next/next/no-img-element -- profile images can use a runtime-configured Azure host.
@@ -219,6 +229,8 @@ export function PresentedContentCarousel({
                             className="contentCarouselImage"
                             src={presentation.image.url}
                           />
+                        ) : presentation.attachment ? (
+                          <ListingAttachmentPreview attachment={presentation.attachment} />
                         ) : (
                           <span aria-hidden="true" className="contentCarouselImageFallback" />
                         )}
@@ -227,16 +239,16 @@ export function PresentedContentCarousel({
                         >
                           {presentation.title}
                         </span>
-                      </Link>
+                      </ListingPrimaryLink>
                       {controls()}
                     </div>
                   ) : null}
                   <div className="contentCarouselContent">
                     {!showImage ? (
                       <h2 className={presentation.hideTitle ? 'srOnly' : undefined}>
-                        <Link href={presentation.url} prefetch={false}>
-                          {presentation.title}
-                        </Link>
+                        <ListingPrimaryLink presentation={presentation}>
+                          <ListingItemTitle presentation={presentation} showAttachmentIcon />
+                        </ListingPrimaryLink>
                       </h2>
                     ) : null}
                     <PresentedContentMeta
@@ -288,19 +300,18 @@ export function PresentedContentCarousel({
                             />
                           </Link>
                         ) : null}
-                        <Link
+                        <ListingPrimaryLink
                           className="contentCarouselAction"
-                          href={presentation.url}
-                          prefetch={false}
+                          presentation={presentation}
                           tabIndex={isActive ? undefined : -1}
                         >
                           <ListingActionContent
                             style={presentation.actionStyle}
-                            icon="arrow-right"
-                            label="Zobacz"
-                            iconLast
+                            icon={presentation.attachment ? 'download' : 'arrow-right'}
+                            label={presentation.attachment ? 'Otwórz plik' : 'Zobacz'}
+                            iconLast={!presentation.attachment}
                           />
-                        </Link>
+                        </ListingPrimaryLink>
                       </div>
                     ) : null}
                     {!showImage ? controls(true) : null}

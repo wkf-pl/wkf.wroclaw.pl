@@ -18,14 +18,15 @@ const regions: Record<string, string> = {
 }
 const containers: Record<string, string> = { sections: 'Sekcja', columns: 'Kolumna', tabs: 'Karta' }
 
-function formatBlockLocation({ path, pathNames }: ListingUse): string {
+function formatBlockLocation({ blockType, path, pathNames }: ListingUse): string {
   const segments = path.split('.')
   const parts: string[] = []
+  const blockLabel = blockType === 'attachments' ? 'Załączniki' : 'Listing'
   for (let index = 0; index < segments.length; index += 1) {
     const segment = segments[index]
     if (regions[segment]) parts.push(regions[segment])
     if (/^\d+$/.test(segments[index + 1] ?? '')) {
-      const label = containers[segment] ?? (index + 2 === segments.length ? 'Listing' : 'Blok')
+      const label = containers[segment] ?? (index + 2 === segments.length ? blockLabel : 'Blok')
       const name = pathNames?.[index + 1]
       parts.push(`${label} ${name ? `"${name}"` : Number(segments[index + 1]) + 1}`)
       index += 1
@@ -99,7 +100,7 @@ export function ListingViewUsage() {
         } | null
         throw new Error(result?.errors?.[0]?.message ?? 'Nie udało się zmienić szablonu.')
       }
-      setNotice(`Zaktualizowano listingi (${selected.length}).`)
+      setNotice(`Zaktualizowano bloki (${selected.length}).`)
       setSelected([])
       setTarget('')
       setState(await loadUsage(endpoint))
@@ -150,7 +151,7 @@ export function ListingViewUsage() {
             </Button>
           </div>
           {target === 'detach' ? (
-            <p>Odłączenie zachowa aktualne ustawienia każdego Listingu.</p>
+            <p>Odłączenie zachowa aktualne ustawienia każdego bloku.</p>
           ) : null}
           <div className={styles.usageTableWrap}>
             <table className={styles.usageTable} aria-label="Użycie szablonu">

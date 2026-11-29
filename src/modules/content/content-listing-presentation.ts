@@ -1,3 +1,4 @@
+import type { RasterIconName } from '@/modules/icons/icon-registry'
 import { getListingComponents } from './listing-view'
 import { getPopulatedRelationship } from '@/lib/relationships'
 import type { Topic, Event, EventCycle, Media, Tag } from '@/payload-types'
@@ -14,7 +15,11 @@ import { extractMemberProfileText } from '@/modules/members/rich-text'
 export type ContentListingView = 'cards' | 'carousel' | 'compact' | 'grid' | 'tiles'
 
 export type ContentListingImage =
-  { alt: string; kind: 'profile'; url: string } | { kind: 'media'; media: Media | number }
+  | { alt: string; kind: 'profile'; url: string }
+  | {
+      kind: 'media'
+      media: Pick<Media, 'alt' | 'id' | 'url' | 'width' | 'height' | 'imageVariants'> | number
+    }
 
 export type ContentListingExcerpt =
   | { kind: 'plain'; value: string }
@@ -30,6 +35,7 @@ export type ContentListingFact = {
 }
 
 export type ContentListingPresentation = {
+  attachment?: { icon: RasterIconName }
   topics?: (Topic | number)[] | null
   contextLabel?: string
   excerpt?: ContentListingExcerpt

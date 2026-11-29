@@ -7,6 +7,8 @@ import {
 } from 'payload'
 
 import { getFormRelationshipId } from '@/lib/relationships'
+import { presentAttachment } from '@/modules/media/attachment-presentation'
+import { findPublicMedia } from '@/modules/media/media-listing'
 import { findPublicContent } from '@/modules/content/content-listing'
 import { loadListingDecorationMedia } from '@/modules/content/listing-decoration-media'
 import { normalizeContentPresentation } from '@/modules/content/content-presentation'
@@ -122,29 +124,56 @@ export const listingViewPreviewEndpoint: Endpoint = {
       block,
     )
     const sort = block.sort
-    const result = await findPublicContent({
-      conditions: Array.isArray(block.conditions)
-        ? (block.conditions.slice(0, 50).map(asRecord) as ListingConditionInput[])
-        : [],
-      currentTarget,
-      includeInactiveLocations: block.includeInactiveLocations === true,
-      manualItems,
-      selectionMode:
-        block.selectionMode === 'manual' || block.selectionMode === 'contextRelation'
-          ? 'manual'
-          : 'filters',
-      sort:
-        sort === 'oldest' || sort === 'titleAscending' || sort === 'titleDescending'
-          ? sort
-          : 'newest',
-      sources: Array.isArray(block.sources) ? block.sources.filter(isListingSource) : [],
-      page: 1,
-      pageSize:
-        typeof block.pageSize === 'number' && Number.isInteger(block.pageSize)
-          ? Math.max(1, Math.min(block.pageSize, 4))
-          : 4,
-      pagination: false,
-    })
+    const pageSize =
+      typeof block.pageSize === 'number' && Number.isInteger(block.pageSize)
+        ? Math.max(1, Math.min(block.pageSize, 4))
+        : 4
+    const items =
+      block.blockType === 'attachments'
+        ? (
+            await findPublicMedia({
+              kind: 'attachments',
+              manualMedia: Array.isArray(block.items)
+                ? block.items
+                    .slice(0, 100)
+                    .flatMap(
+                      (row) => parsePositiveId(getFormRelationshipId(asRecord(row).media)) ?? [],
+                    )
+                : [],
+              selectionMode: block.selectionMode === 'manual' ? 'manual' : 'filters',
+              sort:
+                sort === 'oldest' || sort === 'nameAscending' || sort === 'nameDescending'
+                  ? sort
+                  : 'newest',
+              tagId: parsePositiveId(getFormRelationshipId(block.tag)),
+              topicId: parsePositiveId(getFormRelationshipId(block.topic)),
+              page: 1,
+              pageSize,
+              pagination: false,
+            })
+          ).items.map((item) => presentAttachment(item, view))
+        : (
+            await findPublicContent({
+              conditions: Array.isArray(block.conditions)
+                ? (block.conditions.slice(0, 50).map(asRecord) as ListingConditionInput[])
+                : [],
+              currentTarget,
+              includeInactiveLocations: block.includeInactiveLocations === true,
+              manualItems,
+              selectionMode:
+                block.selectionMode === 'manual' || block.selectionMode === 'contextRelation'
+                  ? 'manual'
+                  : 'filters',
+              sort:
+                sort === 'oldest' || sort === 'titleAscending' || sort === 'titleDescending'
+                  ? sort
+                  : 'newest',
+              sources: Array.isArray(block.sources) ? block.sources.filter(isListingSource) : [],
+              page: 1,
+              pageSize,
+              pagination: false,
+            })
+          ).items.map((item) => presentListingItem(item, view))
     const surfaceImageID = getFormRelationshipId(block.surfaceImage)
     const surfaceImage =
       !view.decoration && block.surface === 'image' && surfaceImageID !== undefined
@@ -159,7 +188,7 @@ export const listingViewPreviewEndpoint: Endpoint = {
         : undefined
     return Response.json(
       {
-        items: result.items.map((item) => presentListingItem(item, view)),
+        items,
         view,
         media: await loadListingDecorationMedia(req.payload, view.decoration),
         presentation: view.decoration
@@ -173,7 +202,7 @@ export const listingViewPreviewEndpoint: Endpoint = {
   },
 }
 
-function parseTemplateId(value: unknown): number | undefined {
+function parsePositiveId(value: unknown): number | undefined {
   const id = typeof value === 'string' && /^[1-9][0-9]*$/.test(value) ? Number(value) : value
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0 ? id : undefined
 }
@@ -183,7 +212,7 @@ export const listingViewUsageEndpoint: Endpoint = {
   method: 'get',
   handler: async (req) => {
     if (!(await isAdministrator(req))) return Response.json(null, { status: 403 })
-    const id = parseTemplateId(req.routeParams?.id)
+    const id = parsePositiveId(req.routeParams?.id)
     if (!id) return Response.json(null, { status: 400 })
     const template = await lockListingViewTemplate(req, id, 'use')
     if (!template) return Response.json(null, { status: 404 })
@@ -222,9 +251,9 @@ export const listingViewReassignmentEndpoint: Endpoint = {
   method: 'post',
   handler: async (req) => {
     if (!(await isAdministrator(req))) return Response.json(null, { status: 403 })
-    const id = parseTemplateId(req.routeParams?.id)
+    const id = parsePositiveId(req.routeParams?.id)
     const { keys, target } = asRecord(await req.json?.().catch(() => null))
-    const targetId = target === null ? null : parseTemplateId(target)
+    const targetId = target === null ? null : parsePositiveId(target)
     if (
       !id ||
       targetId === undefined ||

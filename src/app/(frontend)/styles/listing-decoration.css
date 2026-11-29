@@ -103,7 +103,9 @@
   color: var(--surface-muted, var(--muted));
 }
 
-.listingItemSurface .contentTileLink:not(.contentTileLink--withoutImage) .contentTileContent {
+.listingItemSurface
+  .contentTileLink:not(.contentTileLink--withoutImage, .contentTileLink--file)
+  .contentTileContent {
   --surface-text: var(--ivory);
   --surface-muted: var(--muted);
   --surface-accent: var(--gold-light);
@@ -114,8 +116,14 @@
   text-shadow: none;
 }
 
-.listingItemSurface .contentTileLink--withoutImage .contentTileMeta :is(.contentCardMetaText, time),
-.listingItemSurface .contentTileLink--withoutImage .contentTileMeta .contentCardKind {
+.listingItemSurface
+  :is(.contentTileLink--withoutImage, .contentTileLink--file)
+  .contentTileMeta
+  :is(.contentCardMetaText, time),
+.listingItemSurface
+  :is(.contentTileLink--withoutImage, .contentTileLink--file)
+  .contentTileMeta
+  .contentCardKind {
   color: var(--surface-accent, var(--gold-light));
 }
 
@@ -224,7 +232,9 @@
 }
 
 :is(.contentPresentation--default, .contentPresentation--subtle, .contentPresentation--image),
-.listingItemSurface .contentTileLink:not(.contentTileLink--withoutImage) .contentTileContent {
+.listingItemSurface
+  .contentTileLink:not(.contentTileLink--withoutImage, .contentTileLink--file)
+  .contentTileContent {
   --listing-emphasized-badge-background: initial;
   --listing-emphasized-badge-border: initial;
 }

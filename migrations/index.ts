@@ -91,6 +91,7 @@ import * as migration_20261126_160000_rebuild_attributed_listing_index from './2
 import * as migration_20261126_170412_event_preview_autosave from './20261126_170412_event_preview_autosave'
 import * as migration_20261126_173843_raster_icon_library from './20261126_173843_raster_icon_library'
 import * as migration_20261127_011400_remove_documents from './20261127_011400_remove_documents'
+import * as migration_20261129_203309_attachment_listing_views from './20261129_203309_attachment_listing_views'
 
 export const migrations = [
   {
@@ -557,5 +558,10 @@ export const migrations = [
     up: migration_20261127_011400_remove_documents.up,
     down: migration_20261127_011400_remove_documents.down,
     name: '20261127_011400_remove_documents',
+  },
+  {
+    up: migration_20261129_203309_attachment_listing_views.up,
+    down: migration_20261129_203309_attachment_listing_views.down,
+    name: '20261129_203309_attachment_listing_views',
   },
 ]

@@ -2147,10 +2147,19 @@ export interface AttachmentsBlock {
   topic?: (number | null) | Topic;
   tag?: (number | null) | Tag;
   sort?: ('newest' | 'oldest' | 'nameAscending' | 'nameDescending') | null;
-  view: 'cards' | 'list' | 'grid';
+  view?: ('cards' | 'list' | 'grid') | null;
   pageSize: number;
   pagination?: boolean | null;
   emptyMessage?: string | null;
+  appearance?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   id?: string | null;
   blockName?: string | null;
   blockType: 'attachments';
@@ -4759,6 +4768,7 @@ export interface AttachmentsBlockSelect<T extends boolean = true> {
   pageSize?: T;
   pagination?: T;
   emptyMessage?: T;
+  appearance?: T;
   id?: T;
   blockName?: T;
 }

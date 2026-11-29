@@ -88,6 +88,39 @@ begin_production_maintenance() {
   wait_for_ingress_response 503 "$production_public_url" /
 }
 
+create_production_release_revision() (
+  local release_suffix="$1"
+  local api_version=2025-07-01
+  local application_id
+  local template_file
+
+  application_id="$(az containerapp show --name "$application_name" --resource-group "$resource_group_name" \
+    --query id --output tsv)" || return 1
+  template_file="$(mktemp)" || return 1
+  trap 'rm -f -- "$template_file"' EXIT
+
+  # A revision copy can merge the latest maintenance container into the application template.
+  az rest --method get --url "${application_id}/revisions/${previous_revision}?api-version=${api_version}" \
+    --query properties.template --output json |
+    jq -e --arg location "$azure_location" --arg suffix "$release_suffix" \
+      --arg image "$target_image_reference" --arg source "$source_sha" '
+        if ([.containers[] | select(.name == "application")] | length) != 1 or
+          any(.containers[]; .name == "maintenance") then
+          error("Expected the previous application template without a maintenance container")
+        else
+          .revisionSuffix = $suffix |
+          (.containers[] | select(.name == "application")) |= (
+            .image = $image |
+            .env = ((.env // []) | map(select(.name != "DEPLOYED_SOURCE_SHA")) +
+              [{name: "DEPLOYED_SOURCE_SHA", value: $source}])
+          ) |
+          {location: $location, properties: {template: .}}
+        end' > "$template_file" || return 1
+
+  az rest --method patch --url "${application_id}?api-version=${api_version}" \
+    --body "@$template_file" --output none || return 1
+)
+
 finish_production_traffic() {
   local candidate_revision="$1"
 

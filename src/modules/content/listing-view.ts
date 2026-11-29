@@ -10,6 +10,10 @@ import {
 export const legacyListingViews = ['cards', 'grid', 'tiles', 'compact', 'carousel'] as const
 export type LegacyListingView = (typeof legacyListingViews)[number]
 
+export function getAttachmentListingFallback(view: unknown): LegacyListingView {
+  return view === 'cards' || view === 'grid' ? view : 'compact'
+}
+
 export const listingForms = {
   vertical: 'Karta pionowa',
   horizontal: 'Karta pozioma',

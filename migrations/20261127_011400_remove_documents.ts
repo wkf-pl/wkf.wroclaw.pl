@@ -1,11 +1,14 @@
 import { sql, type MigrateUpArgs } from '@payloadcms/db-postgres'
 
+import { ensureAttachmentListingAppearance } from './20261129_203309_attachment_listing_views'
 import { migrateDocumentFiles, retireDocumentRegistry } from './lib/migrate-document-files'
 import { retireDocumentContent } from './lib/retire-document-content'
 import { rebuildTopicListingIndex } from './lib/topic-listing-data'
 
 export async function up(arguments_: MigrateUpArgs): Promise<void> {
   const { db } = arguments_
+  // Creating the privacy page and rebuilding the index use the current Payload schema.
+  await ensureAttachmentListingAppearance(db)
   await db.execute(sql`
     LOCK TABLE url_aliases IN SHARE ROW EXCLUSIVE MODE;
     ALTER TABLE url_aliases_rels ADD COLUMN media_id integer;

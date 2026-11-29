@@ -330,15 +330,7 @@ if [[ "$application_exists" == "false" ]]; then
     --output none
 elif [[ "$production_traffic_controlled" == "true" ]]; then
   release_suffix="release-$(date -u +%Y%m%d%H%M%S)-${RANDOM}"
-  az containerapp revision copy \
-    --name "$application_name" \
-    --resource-group "$resource_group_name" \
-    --from-revision "$previous_revision" \
-    --container-name application \
-    --image "$target_image_reference" \
-    --set-env-vars "DEPLOYED_SOURCE_SHA=$source_sha" \
-    --revision-suffix "$release_suffix" \
-    --output none
+  create_production_release_revision "$release_suffix"
 else
   revision_options=()
   if [[ "$staging_ingress_in_maintenance" == "true" ]]; then
