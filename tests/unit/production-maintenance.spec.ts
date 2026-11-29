@@ -10,6 +10,8 @@ resource_group_name=rg-wkf-prod
 migration_job_name=wkf-prod-migrate
 azure_location=polandcentral
 previous_revision=wkf-prod--old
+target_image_reference=registry.example/wkf-online@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+source_sha=0986388df71eca3b9baa6545a6d0aafa6fce5bd7
 health_timeout_seconds=1
 production_maintenance_revision=''
 production_public_url=https://wkf.wroclaw.pl
@@ -24,6 +26,11 @@ az() {
     *' show '*'--query id '*) echo '/subscriptions/test/resourceGroups/test/providers/Microsoft.App/containerApps/wkf-prod' ;;
     'rest --method patch '*)
       local body="\${7}"
+      if [[ "$body" == @* ]]; then
+        [[ "$5" == *'?api-version=2025-07-01' ]] || return 1
+        cat -- "\${body#@}"
+        return
+      fi
       jq -e '
         .location == "polandcentral" and
         (.properties | keys == ["template"]) and
@@ -36,6 +43,11 @@ az() {
           (.env | all(has("value"))))
       ' <<<"$body" >/dev/null || return 1
       echo 'create maintenance revision' ;;
+    'rest --method get '*'/revisions/wkf-prod--old?api-version=2025-07-01 --query properties.template '*)
+      cat <<'JSON'
+{"revisionSuffix":"old","containers":[{"name":"application","image":"old-image","env":[{"name":"PAYLOAD_SECRET","secretRef":"payload-secret"},{"name":"DEPLOYED_SOURCE_SHA","value":"old-sha"}],"probes":[{"type":"Readiness","httpGet":{"path":"/api/health","port":3000}}]}],"scale":{"minReplicas":1,"maxReplicas":1}}
+JSON
+      ;;
     *' revision show '*) echo 'candidate.example.test' ;;
     *' revision deactivate '*) echo 'deactivate maintenance' ;;
     *) return 1 ;;
@@ -55,6 +67,33 @@ function runMaintenanceShell(command: string) {
 }
 
 describe('production maintenance', () => {
+  it('creates the application candidate from the healthy template without the maintenance container', () => {
+    const result = runMaintenanceShell('create_production_release_revision release-test')
+
+    expect(result.status, result.stderr).toBe(0)
+    expect(JSON.parse(result.stdout)).toEqual({
+      location: 'polandcentral',
+      properties: {
+        template: {
+          revisionSuffix: 'release-test',
+          containers: [
+            {
+              name: 'application',
+              image:
+                'registry.example/wkf-online@sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb',
+              env: [
+                { name: 'PAYLOAD_SECRET', secretRef: 'payload-secret' },
+                { name: 'DEPLOYED_SOURCE_SHA', value: '0986388df71eca3b9baa6545a6d0aafa6fce5bd7' },
+              ],
+              probes: [{ type: 'Readiness', httpGet: { path: '/api/health', port: 3000 } }],
+            },
+          ],
+          scale: { minReplicas: 1, maxReplicas: 1 },
+        },
+      },
+    })
+  })
+
   it('verifies the branded 503 on the maintenance revision and the public domain', () => {
     const result = runMaintenanceShell('begin_production_maintenance')
 
@@ -112,7 +151,7 @@ describe('production maintenance', () => {
     expect(deployment.indexOf('begin_production_maintenance\n')).toBeLessThan(
       deployment.indexOf('deactivate_revisions_except "$production_maintenance_revision"'),
     )
-    expect(deployment).toContain('--from-revision "$previous_revision"')
+    expect(deployment).toContain('create_production_release_revision "$release_suffix"')
     expect(workflow).toContain('wkf-staging-ingress:${SOURCE_SHA}')
   })
 })
