@@ -73,9 +73,6 @@ export type PresentedContentLeafBlock = Exclude<
   | ListingBlock
   | PageTemplateListingBlock
 >
-export type SectionContentBlock =
-  ColumnLayoutBlock | InformationPanelColumnsBlock | TabbedContentBlock | ContentLeafBlock
-export type TabbedContentSectionBlock = ColumnLayoutBlock | ContentLeafBlock
 type PageTemplateLayoutBlock =
   | CurrentItemContentBlock
   | CurrentItemFieldBlock

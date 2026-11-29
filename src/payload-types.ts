@@ -2212,6 +2212,8 @@ export interface ColumnLayoutBlock {
           | MediaGalleryBlock
           | AttachmentsBlock
           | SpacerBlock
+          | TabbedContentBlockLevel2
+          | SectionGroupBlockLevel2
         )[]
       | null;
     id?: string | null;
@@ -2219,6 +2221,1068 @@ export interface ColumnLayoutBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'columnLayout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabbedContentBlockLevel2".
+ */
+export interface TabbedContentBlockLevel2 {
+  name?: string | null;
+  headerLeftItems?:
+    | {
+        /**
+         * Pozostaw puste tylko wtedy, gdy odnośnik ma być samą ikoną. Nazwa dostępna zostanie utworzona z celu odnośnika.
+         */
+        label?: string | null;
+        appearance: 'link' | 'primaryButton' | 'secondaryButton';
+        iconName?:
+          | (
+              | 'admin'
+              | 'alias'
+              | 'camera'
+              | 'astronaut'
+              | 'ticket'
+              | 'bluesky'
+              | 'mace'
+              | 'bottle-mana'
+              | 'cthulhu'
+              | 'time'
+              | 'skull'
+              | 'dnd5'
+              | 'date-time'
+              | 'discord'
+              | 'document'
+              | 'pumpkin-halloween'
+              | 'mail'
+              | 'edit'
+              | 'facebook'
+              | 'filter'
+              | 'guitar'
+              | 'globe'
+              | 'board-game'
+              | 'user-group'
+              | 'star'
+              | 'instagram'
+              | 'calendar'
+              | 'hat'
+              | 'gun'
+              | 'cards'
+              | 'playing-cards'
+              | 'key'
+              | 'collection'
+              | 'cog'
+              | 'comedy'
+              | 'comment'
+              | 'compass'
+              | 'confetti'
+              | 'crown'
+              | 'dice'
+              | 'd10'
+              | 'd12'
+              | 'd20'
+              | 'd4'
+              | 'd6'
+              | 'd8'
+              | 'water-drop'
+              | 'crystal-ball'
+              | 'book'
+              | 'fireball'
+              | 'larp'
+              | 'external-link'
+              | 'linkedin'
+              | 'location'
+              | 'bow'
+              | 'mage'
+              | 'pirate-map'
+              | 'vendetta'
+              | 'messenger'
+              | 'sword'
+              | 'potion'
+              | 'music'
+              | 'header'
+              | 'image'
+              | 'announcement'
+              | 'eye'
+              | 'partner'
+              | 'pdf'
+              | 'seal'
+              | 'pawn'
+              | 'quill'
+              | 'flame'
+              | 'download'
+              | 'review'
+              | 'wand'
+              | 'rss'
+              | 'sf'
+              | 'seance'
+              | 'arrows'
+              | 'slack'
+              | 'users'
+              | 'star-trek'
+              | 'star-wars-empire'
+              | 'star-wars-rebel-alliance'
+              | 'steampunk'
+              | 'home'
+              | 'arrow'
+              | 'arrow-left'
+              | 'arrow-right'
+              | 'superhero'
+              | 'template'
+              | 'listing-template'
+              | 'stormtrooper'
+              | 'soundtrack'
+              | 'tag'
+              | 'tags'
+              | 'shield'
+              | 'axe'
+              | 'content'
+              | 'twitch'
+              | 'title'
+              | 'user'
+              | 'shuttle'
+              | 'profile-card'
+              | 'fighter'
+              | 'blog-post'
+              | 'event'
+              | 'filled-star'
+              | 'search'
+              | 'youtube'
+              | 'locked'
+              | 'change-password'
+              | 'scroll'
+            )
+          | null;
+        targetType:
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        emailSubject?: string | null;
+        emailBody?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  headerRightItems?:
+    | {
+        /**
+         * Pozostaw puste tylko wtedy, gdy odnośnik ma być samą ikoną. Nazwa dostępna zostanie utworzona z celu odnośnika.
+         */
+        label?: string | null;
+        appearance: 'link' | 'primaryButton' | 'secondaryButton';
+        iconName?:
+          | (
+              | 'admin'
+              | 'alias'
+              | 'camera'
+              | 'astronaut'
+              | 'ticket'
+              | 'bluesky'
+              | 'mace'
+              | 'bottle-mana'
+              | 'cthulhu'
+              | 'time'
+              | 'skull'
+              | 'dnd5'
+              | 'date-time'
+              | 'discord'
+              | 'document'
+              | 'pumpkin-halloween'
+              | 'mail'
+              | 'edit'
+              | 'facebook'
+              | 'filter'
+              | 'guitar'
+              | 'globe'
+              | 'board-game'
+              | 'user-group'
+              | 'star'
+              | 'instagram'
+              | 'calendar'
+              | 'hat'
+              | 'gun'
+              | 'cards'
+              | 'playing-cards'
+              | 'key'
+              | 'collection'
+              | 'cog'
+              | 'comedy'
+              | 'comment'
+              | 'compass'
+              | 'confetti'
+              | 'crown'
+              | 'dice'
+              | 'd10'
+              | 'd12'
+              | 'd20'
+              | 'd4'
+              | 'd6'
+              | 'd8'
+              | 'water-drop'
+              | 'crystal-ball'
+              | 'book'
+              | 'fireball'
+              | 'larp'
+              | 'external-link'
+              | 'linkedin'
+              | 'location'
+              | 'bow'
+              | 'mage'
+              | 'pirate-map'
+              | 'vendetta'
+              | 'messenger'
+              | 'sword'
+              | 'potion'
+              | 'music'
+              | 'header'
+              | 'image'
+              | 'announcement'
+              | 'eye'
+              | 'partner'
+              | 'pdf'
+              | 'seal'
+              | 'pawn'
+              | 'quill'
+              | 'flame'
+              | 'download'
+              | 'review'
+              | 'wand'
+              | 'rss'
+              | 'sf'
+              | 'seance'
+              | 'arrows'
+              | 'slack'
+              | 'users'
+              | 'star-trek'
+              | 'star-wars-empire'
+              | 'star-wars-rebel-alliance'
+              | 'steampunk'
+              | 'home'
+              | 'arrow'
+              | 'arrow-left'
+              | 'arrow-right'
+              | 'superhero'
+              | 'template'
+              | 'listing-template'
+              | 'stormtrooper'
+              | 'soundtrack'
+              | 'tag'
+              | 'tags'
+              | 'shield'
+              | 'axe'
+              | 'content'
+              | 'twitch'
+              | 'title'
+              | 'user'
+              | 'shuttle'
+              | 'profile-card'
+              | 'fighter'
+              | 'blog-post'
+              | 'event'
+              | 'filled-star'
+              | 'search'
+              | 'youtube'
+              | 'locked'
+              | 'change-password'
+              | 'scroll'
+            )
+          | null;
+        targetType:
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        emailSubject?: string | null;
+        emailBody?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  footerItems?:
+    | {
+        /**
+         * Pozostaw puste tylko wtedy, gdy odnośnik ma być samą ikoną. Nazwa dostępna zostanie utworzona z celu odnośnika.
+         */
+        label?: string | null;
+        appearance: 'link' | 'primaryButton' | 'secondaryButton';
+        iconName?:
+          | (
+              | 'admin'
+              | 'alias'
+              | 'camera'
+              | 'astronaut'
+              | 'ticket'
+              | 'bluesky'
+              | 'mace'
+              | 'bottle-mana'
+              | 'cthulhu'
+              | 'time'
+              | 'skull'
+              | 'dnd5'
+              | 'date-time'
+              | 'discord'
+              | 'document'
+              | 'pumpkin-halloween'
+              | 'mail'
+              | 'edit'
+              | 'facebook'
+              | 'filter'
+              | 'guitar'
+              | 'globe'
+              | 'board-game'
+              | 'user-group'
+              | 'star'
+              | 'instagram'
+              | 'calendar'
+              | 'hat'
+              | 'gun'
+              | 'cards'
+              | 'playing-cards'
+              | 'key'
+              | 'collection'
+              | 'cog'
+              | 'comedy'
+              | 'comment'
+              | 'compass'
+              | 'confetti'
+              | 'crown'
+              | 'dice'
+              | 'd10'
+              | 'd12'
+              | 'd20'
+              | 'd4'
+              | 'd6'
+              | 'd8'
+              | 'water-drop'
+              | 'crystal-ball'
+              | 'book'
+              | 'fireball'
+              | 'larp'
+              | 'external-link'
+              | 'linkedin'
+              | 'location'
+              | 'bow'
+              | 'mage'
+              | 'pirate-map'
+              | 'vendetta'
+              | 'messenger'
+              | 'sword'
+              | 'potion'
+              | 'music'
+              | 'header'
+              | 'image'
+              | 'announcement'
+              | 'eye'
+              | 'partner'
+              | 'pdf'
+              | 'seal'
+              | 'pawn'
+              | 'quill'
+              | 'flame'
+              | 'download'
+              | 'review'
+              | 'wand'
+              | 'rss'
+              | 'sf'
+              | 'seance'
+              | 'arrows'
+              | 'slack'
+              | 'users'
+              | 'star-trek'
+              | 'star-wars-empire'
+              | 'star-wars-rebel-alliance'
+              | 'steampunk'
+              | 'home'
+              | 'arrow'
+              | 'arrow-left'
+              | 'arrow-right'
+              | 'superhero'
+              | 'template'
+              | 'listing-template'
+              | 'stormtrooper'
+              | 'soundtrack'
+              | 'tag'
+              | 'tags'
+              | 'shield'
+              | 'axe'
+              | 'content'
+              | 'twitch'
+              | 'title'
+              | 'user'
+              | 'shuttle'
+              | 'profile-card'
+              | 'fighter'
+              | 'blog-post'
+              | 'event'
+              | 'filled-star'
+              | 'search'
+              | 'youtube'
+              | 'locked'
+              | 'change-password'
+              | 'scroll'
+            )
+          | null;
+        targetType:
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        emailSubject?: string | null;
+        emailBody?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  footerAlignment?: ('start' | 'center' | 'end') | null;
+  tabs: {
+    label: string;
+    blocks?:
+      | (
+          | RichTextBlock
+          | FieldRowTextBlock
+          | HeadingBlock
+          | ActionLinksBlock
+          | CardBlock
+          | ListingBlock
+          | ContentCalendarBlock
+          | MediaGalleryBlock
+          | AttachmentsBlock
+          | SpacerBlock
+          | ColumnLayoutBlockLevel3
+          | SectionGroupBlockLevel3
+        )[]
+      | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'tabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnLayoutBlockLevel3".
+ */
+export interface ColumnLayoutBlockLevel3 {
+  name?: string | null;
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+  /**
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+   */
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  verticalAlignment: 'start' | 'center' | 'end';
+  columnSeparators: 'none' | 'between';
+  columns: {
+    width: number;
+    frame?: ('none' | 'outline') | null;
+    surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+    /**
+     * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+     */
+    surfaceImage?: (number | null) | Media;
+    surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+    surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+    blocks?:
+      | (
+          | RichTextBlock
+          | FieldRowTextBlock
+          | HeadingBlock
+          | ActionLinksBlock
+          | CardBlock
+          | ListingBlock
+          | ContentCalendarBlock
+          | MediaGalleryBlock
+          | AttachmentsBlock
+          | SpacerBlock
+        )[]
+      | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'columnLayout';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SectionGroupBlockLevel3".
+ */
+export interface SectionGroupBlockLevel3 {
+  name?: string | null;
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+  /**
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+   */
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  /**
+   * Dotyczy Listingu, Galerii mediów, Karuzeli i Załączników, również wewnątrz układu kolumnowego.
+   */
+  emptyChildBehavior?: ('show' | 'hideGroup') | null;
+  sections: {
+    frame?: ('none' | 'outline') | null;
+    surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+    /**
+     * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+     */
+    surfaceImage?: (number | null) | Media;
+    surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+    surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+    blocks: (
+      | RichTextBlock
+      | FieldRowTextBlock
+      | HeadingBlock
+      | ActionLinksBlock
+      | CardBlock
+      | ListingBlock
+      | ContentCalendarBlock
+      | MediaGalleryBlock
+      | AttachmentsBlock
+      | SpacerBlock
+    )[];
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'sectionGroup';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SectionGroupBlockLevel2".
+ */
+export interface SectionGroupBlockLevel2 {
+  name?: string | null;
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+  /**
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+   */
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  /**
+   * Dotyczy Listingu, Galerii mediów, Karuzeli i Załączników, również wewnątrz układu kolumnowego.
+   */
+  emptyChildBehavior?: ('show' | 'hideGroup') | null;
+  sections: {
+    frame?: ('none' | 'outline') | null;
+    surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+    /**
+     * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+     */
+    surfaceImage?: (number | null) | Media;
+    surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+    surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+    blocks: (
+      | RichTextBlock
+      | FieldRowTextBlock
+      | HeadingBlock
+      | ActionLinksBlock
+      | CardBlock
+      | ListingBlock
+      | ContentCalendarBlock
+      | MediaGalleryBlock
+      | AttachmentsBlock
+      | SpacerBlock
+      | ColumnLayoutBlockLevel3
+      | TabbedContentBlockLevel3
+    )[];
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'sectionGroup';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabbedContentBlockLevel3".
+ */
+export interface TabbedContentBlockLevel3 {
+  name?: string | null;
+  headerLeftItems?:
+    | {
+        /**
+         * Pozostaw puste tylko wtedy, gdy odnośnik ma być samą ikoną. Nazwa dostępna zostanie utworzona z celu odnośnika.
+         */
+        label?: string | null;
+        appearance: 'link' | 'primaryButton' | 'secondaryButton';
+        iconName?:
+          | (
+              | 'admin'
+              | 'alias'
+              | 'camera'
+              | 'astronaut'
+              | 'ticket'
+              | 'bluesky'
+              | 'mace'
+              | 'bottle-mana'
+              | 'cthulhu'
+              | 'time'
+              | 'skull'
+              | 'dnd5'
+              | 'date-time'
+              | 'discord'
+              | 'document'
+              | 'pumpkin-halloween'
+              | 'mail'
+              | 'edit'
+              | 'facebook'
+              | 'filter'
+              | 'guitar'
+              | 'globe'
+              | 'board-game'
+              | 'user-group'
+              | 'star'
+              | 'instagram'
+              | 'calendar'
+              | 'hat'
+              | 'gun'
+              | 'cards'
+              | 'playing-cards'
+              | 'key'
+              | 'collection'
+              | 'cog'
+              | 'comedy'
+              | 'comment'
+              | 'compass'
+              | 'confetti'
+              | 'crown'
+              | 'dice'
+              | 'd10'
+              | 'd12'
+              | 'd20'
+              | 'd4'
+              | 'd6'
+              | 'd8'
+              | 'water-drop'
+              | 'crystal-ball'
+              | 'book'
+              | 'fireball'
+              | 'larp'
+              | 'external-link'
+              | 'linkedin'
+              | 'location'
+              | 'bow'
+              | 'mage'
+              | 'pirate-map'
+              | 'vendetta'
+              | 'messenger'
+              | 'sword'
+              | 'potion'
+              | 'music'
+              | 'header'
+              | 'image'
+              | 'announcement'
+              | 'eye'
+              | 'partner'
+              | 'pdf'
+              | 'seal'
+              | 'pawn'
+              | 'quill'
+              | 'flame'
+              | 'download'
+              | 'review'
+              | 'wand'
+              | 'rss'
+              | 'sf'
+              | 'seance'
+              | 'arrows'
+              | 'slack'
+              | 'users'
+              | 'star-trek'
+              | 'star-wars-empire'
+              | 'star-wars-rebel-alliance'
+              | 'steampunk'
+              | 'home'
+              | 'arrow'
+              | 'arrow-left'
+              | 'arrow-right'
+              | 'superhero'
+              | 'template'
+              | 'listing-template'
+              | 'stormtrooper'
+              | 'soundtrack'
+              | 'tag'
+              | 'tags'
+              | 'shield'
+              | 'axe'
+              | 'content'
+              | 'twitch'
+              | 'title'
+              | 'user'
+              | 'shuttle'
+              | 'profile-card'
+              | 'fighter'
+              | 'blog-post'
+              | 'event'
+              | 'filled-star'
+              | 'search'
+              | 'youtube'
+              | 'locked'
+              | 'change-password'
+              | 'scroll'
+            )
+          | null;
+        targetType:
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        emailSubject?: string | null;
+        emailBody?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  headerRightItems?:
+    | {
+        /**
+         * Pozostaw puste tylko wtedy, gdy odnośnik ma być samą ikoną. Nazwa dostępna zostanie utworzona z celu odnośnika.
+         */
+        label?: string | null;
+        appearance: 'link' | 'primaryButton' | 'secondaryButton';
+        iconName?:
+          | (
+              | 'admin'
+              | 'alias'
+              | 'camera'
+              | 'astronaut'
+              | 'ticket'
+              | 'bluesky'
+              | 'mace'
+              | 'bottle-mana'
+              | 'cthulhu'
+              | 'time'
+              | 'skull'
+              | 'dnd5'
+              | 'date-time'
+              | 'discord'
+              | 'document'
+              | 'pumpkin-halloween'
+              | 'mail'
+              | 'edit'
+              | 'facebook'
+              | 'filter'
+              | 'guitar'
+              | 'globe'
+              | 'board-game'
+              | 'user-group'
+              | 'star'
+              | 'instagram'
+              | 'calendar'
+              | 'hat'
+              | 'gun'
+              | 'cards'
+              | 'playing-cards'
+              | 'key'
+              | 'collection'
+              | 'cog'
+              | 'comedy'
+              | 'comment'
+              | 'compass'
+              | 'confetti'
+              | 'crown'
+              | 'dice'
+              | 'd10'
+              | 'd12'
+              | 'd20'
+              | 'd4'
+              | 'd6'
+              | 'd8'
+              | 'water-drop'
+              | 'crystal-ball'
+              | 'book'
+              | 'fireball'
+              | 'larp'
+              | 'external-link'
+              | 'linkedin'
+              | 'location'
+              | 'bow'
+              | 'mage'
+              | 'pirate-map'
+              | 'vendetta'
+              | 'messenger'
+              | 'sword'
+              | 'potion'
+              | 'music'
+              | 'header'
+              | 'image'
+              | 'announcement'
+              | 'eye'
+              | 'partner'
+              | 'pdf'
+              | 'seal'
+              | 'pawn'
+              | 'quill'
+              | 'flame'
+              | 'download'
+              | 'review'
+              | 'wand'
+              | 'rss'
+              | 'sf'
+              | 'seance'
+              | 'arrows'
+              | 'slack'
+              | 'users'
+              | 'star-trek'
+              | 'star-wars-empire'
+              | 'star-wars-rebel-alliance'
+              | 'steampunk'
+              | 'home'
+              | 'arrow'
+              | 'arrow-left'
+              | 'arrow-right'
+              | 'superhero'
+              | 'template'
+              | 'listing-template'
+              | 'stormtrooper'
+              | 'soundtrack'
+              | 'tag'
+              | 'tags'
+              | 'shield'
+              | 'axe'
+              | 'content'
+              | 'twitch'
+              | 'title'
+              | 'user'
+              | 'shuttle'
+              | 'profile-card'
+              | 'fighter'
+              | 'blog-post'
+              | 'event'
+              | 'filled-star'
+              | 'search'
+              | 'youtube'
+              | 'locked'
+              | 'change-password'
+              | 'scroll'
+            )
+          | null;
+        targetType:
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        emailSubject?: string | null;
+        emailBody?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  footerItems?:
+    | {
+        /**
+         * Pozostaw puste tylko wtedy, gdy odnośnik ma być samą ikoną. Nazwa dostępna zostanie utworzona z celu odnośnika.
+         */
+        label?: string | null;
+        appearance: 'link' | 'primaryButton' | 'secondaryButton';
+        iconName?:
+          | (
+              | 'admin'
+              | 'alias'
+              | 'camera'
+              | 'astronaut'
+              | 'ticket'
+              | 'bluesky'
+              | 'mace'
+              | 'bottle-mana'
+              | 'cthulhu'
+              | 'time'
+              | 'skull'
+              | 'dnd5'
+              | 'date-time'
+              | 'discord'
+              | 'document'
+              | 'pumpkin-halloween'
+              | 'mail'
+              | 'edit'
+              | 'facebook'
+              | 'filter'
+              | 'guitar'
+              | 'globe'
+              | 'board-game'
+              | 'user-group'
+              | 'star'
+              | 'instagram'
+              | 'calendar'
+              | 'hat'
+              | 'gun'
+              | 'cards'
+              | 'playing-cards'
+              | 'key'
+              | 'collection'
+              | 'cog'
+              | 'comedy'
+              | 'comment'
+              | 'compass'
+              | 'confetti'
+              | 'crown'
+              | 'dice'
+              | 'd10'
+              | 'd12'
+              | 'd20'
+              | 'd4'
+              | 'd6'
+              | 'd8'
+              | 'water-drop'
+              | 'crystal-ball'
+              | 'book'
+              | 'fireball'
+              | 'larp'
+              | 'external-link'
+              | 'linkedin'
+              | 'location'
+              | 'bow'
+              | 'mage'
+              | 'pirate-map'
+              | 'vendetta'
+              | 'messenger'
+              | 'sword'
+              | 'potion'
+              | 'music'
+              | 'header'
+              | 'image'
+              | 'announcement'
+              | 'eye'
+              | 'partner'
+              | 'pdf'
+              | 'seal'
+              | 'pawn'
+              | 'quill'
+              | 'flame'
+              | 'download'
+              | 'review'
+              | 'wand'
+              | 'rss'
+              | 'sf'
+              | 'seance'
+              | 'arrows'
+              | 'slack'
+              | 'users'
+              | 'star-trek'
+              | 'star-wars-empire'
+              | 'star-wars-rebel-alliance'
+              | 'steampunk'
+              | 'home'
+              | 'arrow'
+              | 'arrow-left'
+              | 'arrow-right'
+              | 'superhero'
+              | 'template'
+              | 'listing-template'
+              | 'stormtrooper'
+              | 'soundtrack'
+              | 'tag'
+              | 'tags'
+              | 'shield'
+              | 'axe'
+              | 'content'
+              | 'twitch'
+              | 'title'
+              | 'user'
+              | 'shuttle'
+              | 'profile-card'
+              | 'fighter'
+              | 'blog-post'
+              | 'event'
+              | 'filled-star'
+              | 'search'
+              | 'youtube'
+              | 'locked'
+              | 'change-password'
+              | 'scroll'
+            )
+          | null;
+        targetType:
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        emailSubject?: string | null;
+        emailBody?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  footerAlignment?: ('start' | 'center' | 'end') | null;
+  tabs: {
+    label: string;
+    blocks?:
+      | (
+          | RichTextBlock
+          | FieldRowTextBlock
+          | HeadingBlock
+          | ActionLinksBlock
+          | CardBlock
+          | ListingBlock
+          | ContentCalendarBlock
+          | MediaGalleryBlock
+          | AttachmentsBlock
+          | SpacerBlock
+        )[]
+      | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'tabs';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2258,14 +3322,62 @@ export interface SectionGroupBlock {
       | MediaGalleryBlock
       | AttachmentsBlock
       | SpacerBlock
-      | ColumnLayoutBlock
-      | TabbedContentBlock
+      | ColumnLayoutBlockLevel2
+      | TabbedContentBlockLevel2
     )[];
     id?: string | null;
   }[];
   id?: string | null;
   blockName?: string | null;
   blockType: 'sectionGroup';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnLayoutBlockLevel2".
+ */
+export interface ColumnLayoutBlockLevel2 {
+  name?: string | null;
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+  /**
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+   */
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  verticalAlignment: 'start' | 'center' | 'end';
+  columnSeparators: 'none' | 'between';
+  columns: {
+    width: number;
+    frame?: ('none' | 'outline') | null;
+    surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+    /**
+     * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+     */
+    surfaceImage?: (number | null) | Media;
+    surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+    surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+    blocks?:
+      | (
+          | RichTextBlock
+          | FieldRowTextBlock
+          | HeadingBlock
+          | ActionLinksBlock
+          | CardBlock
+          | ListingBlock
+          | ContentCalendarBlock
+          | MediaGalleryBlock
+          | AttachmentsBlock
+          | SpacerBlock
+          | TabbedContentBlockLevel3
+          | SectionGroupBlockLevel3
+        )[]
+      | null;
+    id?: string | null;
+  }[];
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'columnLayout';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2720,7 +3832,8 @@ export interface TabbedContentBlock {
           | MediaGalleryBlock
           | AttachmentsBlock
           | SpacerBlock
-          | ColumnLayoutBlock
+          | ColumnLayoutBlockLevel2
+          | SectionGroupBlockLevel2
         )[]
       | null;
     id?: string | null;
@@ -5231,6 +6344,317 @@ export interface ColumnLayoutBlockSelect<T extends boolean = true> {
               mediaGallery?: T | MediaGalleryBlockSelect<T>;
               attachments?: T | AttachmentsBlockSelect<T>;
               spacer?: T | SpacerBlockSelect<T>;
+              tabs?: T | TabbedContentBlockLevel2Select<T>;
+              sectionGroup?: T | SectionGroupBlockLevel2Select<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabbedContentBlockLevel2_select".
+ */
+export interface TabbedContentBlockLevel2Select<T extends boolean = true> {
+  name?: T;
+  headerLeftItems?:
+    | T
+    | {
+        label?: T;
+        appearance?: T;
+        iconName?: T;
+        targetType?: T;
+        eventCycle?: T;
+        topic?: T;
+        partner?: T;
+        page?: T;
+        tag?: T;
+        post?: T;
+        event?: T;
+        customScheme?: T;
+        customAddress?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  headerRightItems?:
+    | T
+    | {
+        label?: T;
+        appearance?: T;
+        iconName?: T;
+        targetType?: T;
+        eventCycle?: T;
+        topic?: T;
+        partner?: T;
+        page?: T;
+        tag?: T;
+        post?: T;
+        event?: T;
+        customScheme?: T;
+        customAddress?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  footerItems?:
+    | T
+    | {
+        label?: T;
+        appearance?: T;
+        iconName?: T;
+        targetType?: T;
+        eventCycle?: T;
+        topic?: T;
+        partner?: T;
+        page?: T;
+        tag?: T;
+        post?: T;
+        event?: T;
+        customScheme?: T;
+        customAddress?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  footerAlignment?: T;
+  tabs?:
+    | T
+    | {
+        label?: T;
+        blocks?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              fieldRowText?: T | FieldRowTextBlockSelect<T>;
+              heading?: T | HeadingBlockSelect<T>;
+              actionLinks?: T | ActionLinksBlockSelect<T>;
+              card?: T | CardBlockSelect<T>;
+              listing?: T | ListingBlockSelect<T>;
+              contentCalendar?: T | ContentCalendarBlockSelect<T>;
+              mediaGallery?: T | MediaGalleryBlockSelect<T>;
+              attachments?: T | AttachmentsBlockSelect<T>;
+              spacer?: T | SpacerBlockSelect<T>;
+              columnLayout?: T | ColumnLayoutBlockLevel3Select<T>;
+              sectionGroup?: T | SectionGroupBlockLevel3Select<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnLayoutBlockLevel3_select".
+ */
+export interface ColumnLayoutBlockLevel3Select<T extends boolean = true> {
+  name?: T;
+  frame?: T;
+  surface?: T;
+  surfaceImage?: T;
+  surfaceHorizontalPosition?: T;
+  surfaceVerticalPosition?: T;
+  verticalAlignment?: T;
+  columnSeparators?: T;
+  columns?:
+    | T
+    | {
+        width?: T;
+        frame?: T;
+        surface?: T;
+        surfaceImage?: T;
+        surfaceHorizontalPosition?: T;
+        surfaceVerticalPosition?: T;
+        blocks?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              fieldRowText?: T | FieldRowTextBlockSelect<T>;
+              heading?: T | HeadingBlockSelect<T>;
+              actionLinks?: T | ActionLinksBlockSelect<T>;
+              card?: T | CardBlockSelect<T>;
+              listing?: T | ListingBlockSelect<T>;
+              contentCalendar?: T | ContentCalendarBlockSelect<T>;
+              mediaGallery?: T | MediaGalleryBlockSelect<T>;
+              attachments?: T | AttachmentsBlockSelect<T>;
+              spacer?: T | SpacerBlockSelect<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SectionGroupBlockLevel3_select".
+ */
+export interface SectionGroupBlockLevel3Select<T extends boolean = true> {
+  name?: T;
+  frame?: T;
+  surface?: T;
+  surfaceImage?: T;
+  surfaceHorizontalPosition?: T;
+  surfaceVerticalPosition?: T;
+  emptyChildBehavior?: T;
+  sections?:
+    | T
+    | {
+        frame?: T;
+        surface?: T;
+        surfaceImage?: T;
+        surfaceHorizontalPosition?: T;
+        surfaceVerticalPosition?: T;
+        blocks?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              fieldRowText?: T | FieldRowTextBlockSelect<T>;
+              heading?: T | HeadingBlockSelect<T>;
+              actionLinks?: T | ActionLinksBlockSelect<T>;
+              card?: T | CardBlockSelect<T>;
+              listing?: T | ListingBlockSelect<T>;
+              contentCalendar?: T | ContentCalendarBlockSelect<T>;
+              mediaGallery?: T | MediaGalleryBlockSelect<T>;
+              attachments?: T | AttachmentsBlockSelect<T>;
+              spacer?: T | SpacerBlockSelect<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "SectionGroupBlockLevel2_select".
+ */
+export interface SectionGroupBlockLevel2Select<T extends boolean = true> {
+  name?: T;
+  frame?: T;
+  surface?: T;
+  surfaceImage?: T;
+  surfaceHorizontalPosition?: T;
+  surfaceVerticalPosition?: T;
+  emptyChildBehavior?: T;
+  sections?:
+    | T
+    | {
+        frame?: T;
+        surface?: T;
+        surfaceImage?: T;
+        surfaceHorizontalPosition?: T;
+        surfaceVerticalPosition?: T;
+        blocks?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              fieldRowText?: T | FieldRowTextBlockSelect<T>;
+              heading?: T | HeadingBlockSelect<T>;
+              actionLinks?: T | ActionLinksBlockSelect<T>;
+              card?: T | CardBlockSelect<T>;
+              listing?: T | ListingBlockSelect<T>;
+              contentCalendar?: T | ContentCalendarBlockSelect<T>;
+              mediaGallery?: T | MediaGalleryBlockSelect<T>;
+              attachments?: T | AttachmentsBlockSelect<T>;
+              spacer?: T | SpacerBlockSelect<T>;
+              columnLayout?: T | ColumnLayoutBlockLevel3Select<T>;
+              tabs?: T | TabbedContentBlockLevel3Select<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "TabbedContentBlockLevel3_select".
+ */
+export interface TabbedContentBlockLevel3Select<T extends boolean = true> {
+  name?: T;
+  headerLeftItems?:
+    | T
+    | {
+        label?: T;
+        appearance?: T;
+        iconName?: T;
+        targetType?: T;
+        eventCycle?: T;
+        topic?: T;
+        partner?: T;
+        page?: T;
+        tag?: T;
+        post?: T;
+        event?: T;
+        customScheme?: T;
+        customAddress?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  headerRightItems?:
+    | T
+    | {
+        label?: T;
+        appearance?: T;
+        iconName?: T;
+        targetType?: T;
+        eventCycle?: T;
+        topic?: T;
+        partner?: T;
+        page?: T;
+        tag?: T;
+        post?: T;
+        event?: T;
+        customScheme?: T;
+        customAddress?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  footerItems?:
+    | T
+    | {
+        label?: T;
+        appearance?: T;
+        iconName?: T;
+        targetType?: T;
+        eventCycle?: T;
+        topic?: T;
+        partner?: T;
+        page?: T;
+        tag?: T;
+        post?: T;
+        event?: T;
+        customScheme?: T;
+        customAddress?: T;
+        emailSubject?: T;
+        emailBody?: T;
+        openInNewTab?: T;
+        id?: T;
+      };
+  footerAlignment?: T;
+  tabs?:
+    | T
+    | {
+        label?: T;
+        blocks?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              fieldRowText?: T | FieldRowTextBlockSelect<T>;
+              heading?: T | HeadingBlockSelect<T>;
+              actionLinks?: T | ActionLinksBlockSelect<T>;
+              card?: T | CardBlockSelect<T>;
+              listing?: T | ListingBlockSelect<T>;
+              contentCalendar?: T | ContentCalendarBlockSelect<T>;
+              mediaGallery?: T | MediaGalleryBlockSelect<T>;
+              attachments?: T | AttachmentsBlockSelect<T>;
+              spacer?: T | SpacerBlockSelect<T>;
             };
         id?: T;
       };
@@ -5270,8 +6694,51 @@ export interface SectionGroupBlockSelect<T extends boolean = true> {
               mediaGallery?: T | MediaGalleryBlockSelect<T>;
               attachments?: T | AttachmentsBlockSelect<T>;
               spacer?: T | SpacerBlockSelect<T>;
-              columnLayout?: T | ColumnLayoutBlockSelect<T>;
-              tabs?: T | TabbedContentBlockSelect<T>;
+              columnLayout?: T | ColumnLayoutBlockLevel2Select<T>;
+              tabs?: T | TabbedContentBlockLevel2Select<T>;
+            };
+        id?: T;
+      };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ColumnLayoutBlockLevel2_select".
+ */
+export interface ColumnLayoutBlockLevel2Select<T extends boolean = true> {
+  name?: T;
+  frame?: T;
+  surface?: T;
+  surfaceImage?: T;
+  surfaceHorizontalPosition?: T;
+  surfaceVerticalPosition?: T;
+  verticalAlignment?: T;
+  columnSeparators?: T;
+  columns?:
+    | T
+    | {
+        width?: T;
+        frame?: T;
+        surface?: T;
+        surfaceImage?: T;
+        surfaceHorizontalPosition?: T;
+        surfaceVerticalPosition?: T;
+        blocks?:
+          | T
+          | {
+              richText?: T | RichTextBlockSelect<T>;
+              fieldRowText?: T | FieldRowTextBlockSelect<T>;
+              heading?: T | HeadingBlockSelect<T>;
+              actionLinks?: T | ActionLinksBlockSelect<T>;
+              card?: T | CardBlockSelect<T>;
+              listing?: T | ListingBlockSelect<T>;
+              contentCalendar?: T | ContentCalendarBlockSelect<T>;
+              mediaGallery?: T | MediaGalleryBlockSelect<T>;
+              attachments?: T | AttachmentsBlockSelect<T>;
+              spacer?: T | SpacerBlockSelect<T>;
+              tabs?: T | TabbedContentBlockLevel3Select<T>;
+              sectionGroup?: T | SectionGroupBlockLevel3Select<T>;
             };
         id?: T;
       };
@@ -5365,7 +6832,8 @@ export interface TabbedContentBlockSelect<T extends boolean = true> {
               mediaGallery?: T | MediaGalleryBlockSelect<T>;
               attachments?: T | AttachmentsBlockSelect<T>;
               spacer?: T | SpacerBlockSelect<T>;
-              columnLayout?: T | ColumnLayoutBlockSelect<T>;
+              columnLayout?: T | ColumnLayoutBlockLevel2Select<T>;
+              sectionGroup?: T | SectionGroupBlockLevel2Select<T>;
             };
         id?: T;
       };

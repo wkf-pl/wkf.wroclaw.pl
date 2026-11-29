@@ -214,7 +214,7 @@ test.afterAll(async () => {
   await cleanup()
 })
 
-test('opens a 6+6 layout, keeps content visible while invalid and excludes nested layouts', async ({
+test('opens a 6+6 layout, keeps content visible while invalid and excludes direct nested columns', async ({
   page,
 }) => {
   await login({ page, user: editorTestUser })
@@ -395,6 +395,37 @@ test('opens a 6+6 layout, keeps content visible while invalid and excludes neste
     field.getByText('Szerokości kolumn muszą sumować się do 12.', { exact: true }),
   ).toBeVisible()
   await expect(page).toHaveURL(new RegExp(`/admin/collections/pages/${defaultFixturePage.id}`))
+})
+
+test('offers new layout placements and stops offering layouts after three levels', async ({
+  page,
+}) => {
+  await login({ page, user: editorTestUser })
+  await page.goto(`/admin/collections/pages/${defaultFixturePage.id}`)
+
+  const columnLayout = await openColumnLayoutField(page)
+  await columnLayout.getByRole('tab', { name: 'Kolumna 1' }).click()
+  const columnPanel = columnLayout.locator(':scope > .wkf-layout-tabs__panel')
+  await columnPanel.locator('.blocks-field__drawer-toggler').click()
+
+  const drawer = page.locator('.drawer--is-open')
+  await expect(drawer.getByRole('button', { name: /Grupa sekcji$/ })).toBeVisible()
+  await drawer.getByRole('button', { name: /Zakładki$/ }).click()
+  const tabsLayout = columnPanel.locator('.wkf-layout-tabs[data-layout-kind="tabs"]')
+  await tabsLayout.getByRole('tab', { name: 'Najbliższe' }).click()
+  const tabsPanel = tabsLayout.locator(':scope > .wkf-layout-tabs__panel')
+  await tabsPanel.locator('.blocks-field__drawer-toggler').click()
+
+  await drawer.getByRole('button', { name: /Grupa sekcji$/ }).click()
+  const sectionGroup = tabsPanel.locator('.wkf-layout-tabs[data-layout-kind="sections"]')
+  await sectionGroup.getByRole('button', { name: 'Dodaj sekcję' }).click()
+  await sectionGroup.getByRole('tab', { name: 'Sekcja 1' }).click()
+  await sectionGroup.locator('.blocks-field__drawer-toggler').click()
+
+  await expect(drawer.getByRole('button', { name: /Nagłówek$/ })).toBeVisible()
+  for (const layoutName of [/Układ kolumnowy$/, /Zakładki$/, /Grupa sekcji$/]) {
+    await expect(drawer.getByRole('button', { name: layoutName })).toHaveCount(0)
+  }
 })
 
 test('shows layout names and keeps tabbed presentation controls compact', async ({ page }) => {

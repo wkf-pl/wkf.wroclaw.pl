@@ -18,6 +18,7 @@ overrides:
   eslint-plugin-react-hooks>zod: 4.6.6
 
 patchedDependencies:
+  '@payloadcms/drizzle@3.90.2': 4f5e46b30331159cf91f61dbb89a352fb53cfa9d5a06885fa141740ffd89c471
   '@payloadcms/next@3.90.2': d9b68a17e955ecde18ea26f9c2310d79016cf8c5cba80fb2162a835b37977786
   '@payloadcms/storage-azure@3.90.2': 187f950cfcab42b265bf8ea1ee77a2061cdac337f65515cd6c6fe01b60f6d813
   '@payloadcms/ui@3.90.2': 7a9342f0f21e634cc418d3acfee7ca4535e19274c5fdd63c72cc5f6a13e3ebf2
@@ -5810,7 +5811,7 @@ snapshots:
 
   '@payloadcms/db-postgres@3.90.2(payload@3.90.2(patch_hash=0973a6927317b1100dd8413b7449cea9574a544ecb263d090d10be7206c6edbd)(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.3))(supports-color@7.2.0)':
     dependencies:
-      '@payloadcms/drizzle': 3.90.2(@types/pg@8.20.0)(payload@3.90.2(patch_hash=0973a6927317b1100dd8413b7449cea9574a544ecb263d090d10be7206c6edbd)(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.3))(pg@8.20.0)
+      '@payloadcms/drizzle': 3.90.2(patch_hash=4f5e46b30331159cf91f61dbb89a352fb53cfa9d5a06885fa141740ffd89c471)(@types/pg@8.20.0)(payload@3.90.2(patch_hash=0973a6927317b1100dd8413b7449cea9574a544ecb263d090d10be7206c6edbd)(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.3))(pg@8.20.0)
       '@types/pg': 8.20.0
       console-table-printer: 2.12.1
       drizzle-kit: 0.31.7(supports-color@7.2.0)
@@ -5851,7 +5852,7 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/drizzle@3.90.2(@types/pg@8.20.0)(payload@3.90.2(patch_hash=0973a6927317b1100dd8413b7449cea9574a544ecb263d090d10be7206c6edbd)(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.3))(pg@8.20.0)':
+  '@payloadcms/drizzle@3.90.2(patch_hash=4f5e46b30331159cf91f61dbb89a352fb53cfa9d5a06885fa141740ffd89c471)(@types/pg@8.20.0)(payload@3.90.2(patch_hash=0973a6927317b1100dd8413b7449cea9574a544ecb263d090d10be7206c6edbd)(graphql@16.14.2)(supports-color@7.2.0)(typescript@5.7.3))(pg@8.20.0)':
     dependencies:
       console-table-printer: 2.12.1
       dequal: 2.0.3

@@ -14,18 +14,15 @@ import type {
   TabbedContentBlock,
 } from '@/payload-types'
 
-import { ContentLeafBlockRenderer, resolveContentLeafBlock } from './ContentLeafBlockRenderer'
+import { resolveContentLeafBlock } from './ContentLeafBlockRenderer'
 import { ContentPresentation } from './ContentPresentation'
 import { PresentedLink } from './PresentedLink'
 import { TabbedContentFrame, type TabbedContentFrameTab } from './TabbedContentFrame'
 import type {
   ContentBlockResolution,
   ContentLayoutBlock,
-  ContentLeafBlock,
   ContentRendererProperties,
   PositionedRendererProperties,
-  SectionContentBlock,
-  TabbedContentSectionBlock,
 } from './content-layout-types'
 
 export { ContentLeafBlockRenderer } from './ContentLeafBlockRenderer'
@@ -67,78 +64,38 @@ export async function ContentLayoutRenderer({
   )
 }
 
-async function ContentBlockRenderer({
-  block,
-  currentTarget,
-  customBlockRenderer,
-  document,
-  path,
-  pathname,
-  searchParams,
-}: PositionedRendererProperties & { block: ContentLayoutBlock }) {
-  const customResolution = await customBlockRenderer?.({
-    block,
-    currentTarget,
-    document,
-    path,
-    pathname,
-    searchParams,
-  })
+async function ContentBlockRenderer(
+  properties: PositionedRendererProperties & { block: ContentLayoutBlock },
+) {
+  const customResolution = await properties.customBlockRenderer?.(properties)
   if (customResolution) return customResolution.content
 
-  if (block.blockType === 'sectionGroup') {
-    return (
-      <SectionGroupRenderer
-        block={block as SectionGroupBlock}
-        currentTarget={currentTarget}
-        customBlockRenderer={customBlockRenderer}
-        document={document}
-        path={path}
-        pathname={pathname}
-        searchParams={searchParams}
-      />
-    )
-  }
+  return (await resolveNestedContentBlock(properties)).content
+}
 
-  if (block.blockType === 'columnLayout') {
-    return (
-      <ColumnLayoutRenderer
-        block={block as ColumnLayoutBlock}
-        currentTarget={currentTarget}
-        customBlockRenderer={customBlockRenderer}
-        document={document}
-        path={path}
-        pathname={pathname}
-        searchParams={searchParams}
-      />
-    )
+async function resolveNestedContentBlock(
+  properties: PositionedRendererProperties & {
+    block: ContentLayoutBlock
+    presentationPlacement?: 'tab'
+  },
+): Promise<ContentBlockResolution> {
+  const { block } = properties
+  switch (block.blockType) {
+    case 'columnLayout':
+      return resolveColumnLayout({ ...properties, block: block as ColumnLayoutBlock })
+    case 'sectionGroup':
+      return {
+        content: await SectionGroupRenderer({ ...properties, block: block as SectionGroupBlock }),
+        hasEmptyFilterBlock: false,
+      }
+    case 'tabs':
+      return {
+        content: await TabbedContentRenderer({ ...properties, block: block as TabbedContentBlock }),
+        hasEmptyFilterBlock: false,
+      }
+    default:
+      return resolveContentLeafBlock(properties)
   }
-
-  if (block.blockType === 'tabs') {
-    return (
-      <TabbedContentRenderer
-        block={block as TabbedContentBlock}
-        currentTarget={currentTarget}
-        customBlockRenderer={customBlockRenderer}
-        document={document}
-        path={path}
-        pathname={pathname}
-        searchParams={searchParams}
-      />
-    )
-  }
-
-  return (
-    <ContentLeafBlockRenderer
-      block={block}
-      currentTarget={currentTarget}
-      customBlockRenderer={customBlockRenderer}
-      document={document}
-      path={path}
-      pathname={pathname}
-      searchParams={searchParams}
-    />
-  )
 }
 
 async function TabbedContentRenderer({
@@ -166,31 +123,20 @@ async function TabbedContentRenderer({
   const renderedTabs: TabbedContentFrameTab[] = await Promise.all(
     tabs.map(async (tab, tabIndex) => {
       const tabPath = `${path}.tabs.${tabIndex}`
-      const blocks = (tab.blocks ?? []) as TabbedContentSectionBlock[]
+      const blocks = tab.blocks ?? []
       const resolvedBlocks = await Promise.all(
-        blocks.map((nestedBlock, nestedBlockIndex) => {
-          const nestedPath = `${tabPath}.blocks.${nestedBlockIndex}`
-          return nestedBlock.blockType === 'columnLayout'
-            ? resolveColumnLayout({
-                block: nestedBlock,
-                currentTarget,
-                customBlockRenderer,
-                document,
-                path: nestedPath,
-                pathname,
-                searchParams,
-              })
-            : resolveContentLeafBlock({
-                block: nestedBlock,
-                currentTarget,
-                customBlockRenderer,
-                document,
-                path: nestedPath,
-                pathname,
-                presentationPlacement: 'tab',
-                searchParams,
-              })
-        }),
+        blocks.map((nestedBlock, nestedBlockIndex) =>
+          resolveNestedContentBlock({
+            block: nestedBlock,
+            currentTarget,
+            customBlockRenderer,
+            document,
+            path: `${tabPath}.blocks.${nestedBlockIndex}`,
+            pathname,
+            presentationPlacement: 'tab',
+            searchParams,
+          }),
+        ),
       )
 
       return {
@@ -248,43 +194,27 @@ export async function SectionGroupRenderer({
   const resolvedSections = await Promise.all(
     sections.map(async (section, sectionIndex) => {
       const sectionPath = `${path}.sections.${sectionIndex}`
-      const blocks = (section.blocks ?? []) as SectionContentBlock[]
       const resolvedBlocks = await Promise.all(
-        blocks.map(async (nestedBlock, nestedBlockIndex) => {
+        (section.blocks ?? []).map(async (nestedBlock: ContentLayoutBlock, nestedBlockIndex) => {
           const nestedPath = `${sectionPath}.blocks.${nestedBlockIndex}`
-          if (nestedBlock.blockType === 'columnLayout' || nestedBlock.blockType === 'infoColumns') {
-            const isInformationPanelColumn = nestedBlock.blockType === 'infoColumns'
+          if (nestedBlock.blockType === 'infoColumns') {
             const resolution = await resolveColumnLayout({
               block: nestedBlock,
               currentTarget,
               customBlockRenderer,
               document,
-              path: isInformationPanelColumn ? `${nestedPath}.0` : nestedPath,
+              path: `${nestedPath}.0`,
               pathname,
               searchParams,
             })
 
-            return isInformationPanelColumn
-              ? { ...resolution, content: <div className="pageBlocks">{resolution.content}</div> }
-              : resolution
-          }
-
-          if (nestedBlock.blockType === 'tabs') {
             return {
-              content: await TabbedContentRenderer({
-                block: nestedBlock,
-                currentTarget,
-                customBlockRenderer,
-                document,
-                path: nestedPath,
-                pathname,
-                searchParams,
-              }),
-              hasEmptyFilterBlock: false,
+              ...resolution,
+              content: <div className="pageBlocks">{resolution.content}</div>,
             }
           }
 
-          return resolveContentLeafBlock({
+          return resolveNestedContentBlock({
             block: nestedBlock,
             currentTarget,
             customBlockRenderer,
@@ -337,12 +267,6 @@ export async function SectionGroupRenderer({
   )
 }
 
-async function ColumnLayoutRenderer({
-  ...properties
-}: PositionedRendererProperties & { block: ColumnLayoutBlock }) {
-  return (await resolveColumnLayout(properties)).content
-}
-
 async function resolveColumnLayout({
   block,
   currentTarget,
@@ -372,10 +296,10 @@ async function resolveColumnLayout({
   const resolvedColumns = await Promise.all(
     columns.map(async (column, columnIndex) => {
       const columnPath = `${path}.columns.${columnIndex}`
-      const blocks = (column.blocks ?? []) as ContentLeafBlock[]
+      const blocks = column.blocks ?? []
       const resolvedBlocks = await Promise.all(
         blocks.map((nestedBlock, nestedBlockIndex) =>
-          resolveContentLeafBlock({
+          resolveNestedContentBlock({
             block: nestedBlock,
             currentTarget,
             customBlockRenderer,

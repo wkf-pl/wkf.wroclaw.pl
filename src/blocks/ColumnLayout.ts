@@ -78,6 +78,7 @@ const enforceColumnLayoutColumns: FieldHook = ({ value }) => {
 type ColumnLayoutBlockOptions = {
   blockSlug?: string
   interfaceName?: string
+  layoutBlocks?: Block[]
   leafBlocks?: Block[]
   nestedFilterOptions?: BlocksField['filterOptions']
 }
@@ -85,6 +86,7 @@ type ColumnLayoutBlockOptions = {
 export function createColumnLayoutBlock({
   blockSlug = 'columnLayout',
   interfaceName = 'ColumnLayoutBlock',
+  layoutBlocks = [],
   leafBlocks = contentLeafBlocks,
   nestedFilterOptions,
 }: ColumnLayoutBlockOptions = {}): Block {
@@ -177,7 +179,7 @@ export function createColumnLayoutBlock({
                 name: 'blocks',
                 type: 'blocks',
                 admin: { initCollapsed: false },
-                blocks: leafBlocks,
+                blocks: [...leafBlocks, ...layoutBlocks],
                 filterOptions: nestedFilterOptions,
                 label: 'Bloki w kolumnie',
                 labels: {

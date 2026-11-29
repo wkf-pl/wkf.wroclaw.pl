@@ -1,0 +1,16 @@
+diff --git a/dist/schema/traverseFields.js b/dist/schema/traverseFields.js
+index 66383ff43bdb95f45d4c7e1fe82b093a0295b783..0a334b1729e246496b91539c7b1fc482ca45a5b3 100644
+--- a/dist/schema/traverseFields.js
++++ b/dist/schema/traverseFields.js
+@@ -270,6 +270,11 @@ export const traverseFields = ({ adapter, blocksTableNameMap, columnPrefix, colu
+                             versionsCustomName: versions
+                         });
+                         const isLocalizedBlockTable = Boolean(isFieldLocalized && adapter.payload.config.localization) || withinLocalizedArrayOrBlock || forceLocalized;
++                        // The opted-in block shares its SQL fields with an ancestor whose
++                        // table and parent relation will be registered when traversal returns.
++                        if (block.custom?.reuseAncestorBlockTable === true && blocksTableNameMap[blockTableName] && !adapter.rawTables[blockTableName]) {
++                            return;
++                        }
+                         if (typeof blocksTableNameMap[blockTableName] === 'undefined') {
+                             blocksTableNameMap[blockTableName] = 1;
+                         } else if (!adapter.rawTables[blockTableName] || !validateExistingBlockIsIdentical({

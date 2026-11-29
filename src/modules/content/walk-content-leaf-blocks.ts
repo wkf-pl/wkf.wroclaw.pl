@@ -1,7 +1,7 @@
 import type { ContentPresentationData } from './content-presentation'
+import { getContentLayoutContainer } from './layout-nesting'
 
 type LayoutRecord = Record<string, unknown>
-type ContainerLocation = 'layout' | 'columns' | 'sections' | 'tabs'
 
 type ContentBlockReference = {
   block: LayoutRecord
@@ -40,24 +40,11 @@ function isLayoutRecord(value: unknown): value is LayoutRecord {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
 
-function getContainer(
-  blockType: unknown,
-  location: ContainerLocation,
-): Exclude<ContainerLocation, 'layout'> | undefined {
-  if (blockType === 'columnLayout' && location !== 'columns') return 'columns'
-  if (blockType === 'sectionGroup' && location === 'layout') return 'sections'
-  if (blockType === 'tabs' && (location === 'layout' || location === 'sections')) return 'tabs'
-}
-
-function* walkBlocks(
-  value: unknown,
-  path: string,
-  location: ContainerLocation,
-): Generator<LayoutEntry> {
+function* walkBlocks(value: unknown, path: string): Generator<LayoutEntry> {
   for (const reference of walkRecords(value, path)) {
     const { block, path: blockPath } = reference
     const blockType = block.blockType
-    const container = getContainer(blockType, location)
+    const container = getContentLayoutContainer(blockType)
 
     if (container) {
       const presented = container !== 'tabs'
@@ -65,24 +52,21 @@ function* walkBlocks(
 
       for (const row of walkRecords(block[container], `${blockPath}.${container}`)) {
         if (presented) yield { ...row, presented }
-        yield* walkBlocks(row.block.blocks, `${row.path}.blocks`, container)
+        yield* walkBlocks(row.block.blocks, `${row.path}.blocks`)
       }
       continue
     }
 
-    const isNestedContainer = blockType === 'columnLayout' || blockType === 'sectionGroup'
     yield {
       ...reference,
-      leaf: !isNestedContainer && (blockType !== 'tabs' || location !== 'tabs'),
-      presented:
-        isNestedContainer ||
-        (typeof blockType === 'string' && presentedLeafBlockTypes.has(blockType)),
+      leaf: true,
+      presented: typeof blockType === 'string' && presentedLeafBlockTypes.has(blockType),
     }
   }
 }
 
 export function* walkContentLeafBlocks(layout: unknown): Generator<ContentBlockReference> {
-  for (const { block, path, leaf } of walkBlocks(layout, 'layout', 'layout')) {
+  for (const { block, path, leaf } of walkBlocks(layout, 'layout')) {
     if (leaf) yield { block, path }
   }
 }
@@ -90,7 +74,7 @@ export function* walkContentLeafBlocks(layout: unknown): Generator<ContentBlockR
 export function* walkContentPresentations(
   layout: unknown,
 ): Generator<ContentPresentationReference> {
-  for (const { block, path, presented } of walkBlocks(layout, 'layout', 'layout')) {
+  for (const { block, path, presented } of walkBlocks(layout, 'layout')) {
     if (presented) yield { path, presentation: block }
   }
 }
