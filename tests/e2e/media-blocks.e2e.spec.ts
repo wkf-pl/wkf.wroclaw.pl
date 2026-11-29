@@ -9,7 +9,7 @@ import type { Media, User } from '@/payload-types'
 import { getStorageContainerClient } from '@/storage/get-storage-container-client'
 
 import { login } from '../helpers/login'
-import { editorTestUser } from '../helpers/seedUser'
+import { administratorTestUser, editorTestUser } from '../helpers/seedUser'
 
 const fixtureRunID = Date.now()
 const pageSlug = `e2e-media-blocks-page-${fixtureRunID}`
@@ -371,6 +371,7 @@ test('opens an attachment in a new tab and displays its description', async ({ p
 
   const attachmentLink = page.getByRole('link', { name: /e2e-attachment\.pdf/ })
   await expect(attachmentLink).toContainText('Opis załącznika PDF')
+  await expect(attachmentLink.locator('[data-icon-name="file-pdf"]')).toBeVisible()
   await expect(attachmentLink).toHaveAttribute('target', '_blank')
 
   const popupPromise = page.waitForEvent('popup')
@@ -378,6 +379,128 @@ test('opens an attachment in a new tab and displays its description', async ({ p
   const popup = await popupPromise
   await expect.poll(() => popup.url()).toContain(filenames[2])
   await popup.close()
+})
+
+test('shares an attachment view between the editor preview and public page', async ({ page }) => {
+  test.setTimeout(120_000)
+  const template = await payload.create({
+    collection: 'listing-views',
+    data: {
+      _status: 'published',
+      name: `Kafelki plików E2E ${fixtureRunID}`,
+      settings: { form: 'tile', layout: 'static', columns: 2, information: { image: true } },
+    },
+  })
+  const {
+    docs: [document],
+  } = await payload.find({
+    collection: 'pages',
+    depth: 0,
+    where: { slug: { equals: pageSlug } },
+  })
+
+  try {
+    await login({ page, user: editorTestUser })
+    await page.goto(`/admin/collections/pages/${document.id}`)
+    const row = page.locator('#field-layout .blocks-field__row').last()
+    const templateSelect = row.getByLabel('Szablon widoku', { exact: true })
+    await expect(templateSelect).toBeVisible()
+    await templateSelect
+      .locator('xpath=ancestor::div[contains(@class, "field-type")][1]')
+      .locator('.rs__control')
+      .click()
+    await page.getByRole('option', { name: template.name, exact: true }).click()
+    await row.locator('summary').filter({ hasText: 'Podgląd wyników' }).click()
+
+    const preview = row.frameLocator('iframe[title="Podgląd wyników Listingu"]')
+    const previewTile = preview.locator('.contentList-tiles .contentTile')
+    await expect(previewTile.getByRole('link', { name: attachment.filename! })).toBeVisible({
+      timeout: 20_000,
+    })
+    await expect(previewTile.locator('[data-icon-name="file-pdf"]')).toBeVisible()
+    await row.getByRole('button', { name: 'Wąski' }).click()
+    const fileIcon = previewTile.locator('[data-icon-name="file-pdf"]')
+    const fileTitle = previewTile.getByRole('heading', { name: attachment.filename! })
+    const iconBounds = await fileIcon.boundingBox()
+    const titleBounds = await fileTitle.boundingBox()
+    expect(iconBounds).not.toBeNull()
+    expect(titleBounds).not.toBeNull()
+    expect(iconBounds!.y + iconBounds!.height).toBeLessThan(titleBounds!.y)
+
+    await page.getByRole('button', { name: 'Opublikuj zmiany', exact: true }).click()
+    await expect
+      .poll(async () => {
+        const published = await payload.findByID({ collection: 'pages', id: document.id, depth: 0 })
+        const block = published.layout?.find(({ blockType }) => blockType === 'attachments')
+        return block?.blockType === 'attachments' ? block.appearance : undefined
+      })
+      .toMatchObject({ preset: `shared:${template.id}` })
+
+    await page.goto(`/${pageSlug}`)
+    const tile = page.locator('.mediaBlock-attachments .contentTile')
+    await expect(tile.locator('[data-icon-name="file-pdf"]')).toBeVisible()
+    await expect(tile.getByRole('link', { name: attachment.filename! })).toHaveAttribute(
+      'target',
+      '_blank',
+    )
+
+    await login({ page, user: administratorTestUser })
+    await page.goto(`/admin/collections/listing-views/${template.id}`)
+    const table = page.getByRole('table', { name: 'Użycie szablonu' })
+    const attachmentUsage = table.getByRole('row', { name: /Załączniki/ })
+    await expect(attachmentUsage).toContainText(document.title)
+    await attachmentUsage.getByRole('checkbox').check()
+    await page.getByLabel('Zmień szablon na').selectOption('detach')
+    await page.getByRole('button', { name: 'Zastosuj do zaznaczonych (1)' }).click()
+    await expect(table).toHaveCount(0)
+    await page.goto(`/${pageSlug}`)
+    await expect(tile.locator('[data-icon-name="file-pdf"]')).toBeVisible()
+
+    await payload.update({
+      collection: 'pages',
+      id: document.id,
+      data: {
+        _status: 'published',
+        layout: document.layout?.map((block) =>
+          block.blockType === 'attachments'
+            ? {
+                ...block,
+                appearance: {
+                  preset: 'custom',
+                  overrides: {
+                    layout: 'carousel',
+                    form: 'horizontal',
+                    information: { image: true },
+                  },
+                },
+                items: [{ media: attachment.id }, { media: firstImage.id }],
+                pageSize: 2,
+                pagination: true,
+              }
+            : block,
+        ),
+      },
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.reload()
+    const carousel = page.getByRole('region', { name: 'Karuzela treści' })
+    await expect(
+      carousel.getByRole('link', { name: attachment.filename!, exact: true }),
+    ).toBeVisible()
+    await expect(carousel.locator('[data-icon-name="file-pdf"]')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Następna', exact: true })).toHaveCount(0)
+    await carousel.getByRole('button', { name: `Pokaż: ${firstImage.filename}` }).click()
+    await expect(
+      carousel.getByRole('link', { name: firstImage.filename!, exact: true }),
+    ).toBeVisible()
+  } finally {
+    await payload.update({
+      collection: 'pages',
+      id: document.id,
+      data: { _status: 'published', layout: document.layout },
+    })
+    await payload.delete({ collection: 'listing-views', id: template.id })
+  }
 })
 
 test('keeps block pagination working on a single post route', async ({ page }) => {

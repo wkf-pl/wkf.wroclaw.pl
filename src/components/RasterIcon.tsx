@@ -2,6 +2,7 @@ import type { CSSProperties, HTMLAttributes } from 'react'
 
 import {
   getRasterIconURL,
+  isFullColorRasterIcon,
   type RasterIconName,
   type RasterIconSize,
 } from '@/modules/icons/icon-registry'
@@ -11,19 +12,18 @@ type RasterIconProperties = {
   size: RasterIconSize
 } & Omit<HTMLAttributes<HTMLSpanElement>, 'children'>
 
-type RasterIconStyle = CSSProperties & {
-  WebkitMaskImage: string
-  maskImage: string
-}
-
 export function RasterIcon({ className, name, size, style, ...properties }: RasterIconProperties) {
-  const iconURL = getRasterIconURL(name, size)
-  const maskURL = `url("${iconURL}")`
-  const iconStyle: RasterIconStyle = {
-    ...style,
-    WebkitMaskImage: maskURL,
-    maskImage: maskURL,
-  }
+  const image = `url("${getRasterIconURL(name, size)}")`
+  const iconStyle: CSSProperties = isFullColorRasterIcon(name)
+    ? {
+        ...style,
+        backgroundColor: 'transparent',
+        backgroundImage: image,
+        backgroundPosition: 'center',
+        backgroundRepeat: 'no-repeat',
+        backgroundSize: 'contain',
+      }
+    : { ...style, WebkitMaskImage: image, maskImage: image }
 
   return (
     <span

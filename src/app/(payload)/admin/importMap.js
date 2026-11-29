@@ -58,6 +58,7 @@ import { ListingViewField as ListingViewField_5fc1912628b17bd81b7c3e54ce0d7e34 }
 import { ListingBlockLabel as ListingBlockLabel_d53c993bb109710411f82eaaf564eeff } from '../../../components/admin/ContentBlockLabel'
 import { ContentCalendarBlockLabel as ContentCalendarBlockLabel_d53c993bb109710411f82eaaf564eeff } from '../../../components/admin/ContentBlockLabel'
 import { MediaGalleryBlockLabel as MediaGalleryBlockLabel_d53c993bb109710411f82eaaf564eeff } from '../../../components/admin/ContentBlockLabel'
+import { AttachmentViewField as AttachmentViewField_5fc1912628b17bd81b7c3e54ce0d7e34 } from '../../../components/admin/ListingViewField'
 import { AttachmentsBlockLabel as AttachmentsBlockLabel_d53c993bb109710411f82eaaf564eeff } from '../../../components/admin/ContentBlockLabel'
 import { CurrentItemContentBlockLabel as CurrentItemContentBlockLabel_f1adb3d66022274ca5caca04eb1122e1 } from '../../../components/admin/PageTemplateFields'
 import { ColumnLayoutTabsField as ColumnLayoutTabsField_432a355624980b16474727ea268404c1 } from '../../../components/admin/TabbedLayoutField'
@@ -190,6 +191,7 @@ export const importMap = {
   "/components/admin/ContentBlockLabel#ListingBlockLabel": ListingBlockLabel_d53c993bb109710411f82eaaf564eeff,
   "/components/admin/ContentBlockLabel#ContentCalendarBlockLabel": ContentCalendarBlockLabel_d53c993bb109710411f82eaaf564eeff,
   "/components/admin/ContentBlockLabel#MediaGalleryBlockLabel": MediaGalleryBlockLabel_d53c993bb109710411f82eaaf564eeff,
+  "/components/admin/ListingViewField#AttachmentViewField": AttachmentViewField_5fc1912628b17bd81b7c3e54ce0d7e34,
   "/components/admin/ContentBlockLabel#AttachmentsBlockLabel": AttachmentsBlockLabel_d53c993bb109710411f82eaaf564eeff,
   "/components/admin/PageTemplateFields#CurrentItemContentBlockLabel": CurrentItemContentBlockLabel_f1adb3d66022274ca5caca04eb1122e1,
   "/components/admin/TabbedLayoutField#ColumnLayoutTabsField": ColumnLayoutTabsField_432a355624980b16474727ea268404c1,

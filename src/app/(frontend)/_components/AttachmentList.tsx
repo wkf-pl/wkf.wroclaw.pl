@@ -1,3 +1,8 @@
+import { RasterIcon } from '@/components/RasterIcon'
+import {
+  formatAttachmentFileSize,
+  getAttachmentFileType,
+} from '@/modules/media/attachment-presentation'
 import type { MediaListingView, PublicMediaListItem } from '@/modules/media/media-listing'
 import { getResponsiveMedia } from '@/modules/media/media-url'
 
@@ -11,6 +16,7 @@ export function AttachmentList({ items, view }: AttachmentListProperties) {
     <div className={`mediaList mediaList-${view} attachmentList`}>
       {items.map((item) => {
         const { src, srcSet } = getResponsiveMedia(item)
+        const fileType = getAttachmentFileType(item)
         const content = (
           <>
             <span className="attachmentPreview">
@@ -26,15 +32,13 @@ export function AttachmentList({ items, view }: AttachmentListProperties) {
                   width={item.width ?? undefined}
                 />
               ) : (
-                <span aria-hidden="true" className="attachmentFileType">
-                  {getFileType(item)}
-                </span>
+                <RasterIcon className="attachmentFileIcon" name={fileType.icon} size="medium" />
               )}
             </span>
             <span className="attachmentContent">
               <strong>{item.filename}</strong>
               <span className="attachmentMetadata">
-                {[formatMimeType(item.mimeType), formatFileSize(item.filesize)]
+                {[fileType.label, formatAttachmentFileSize(item.filesize)]
                   .filter(Boolean)
                   .join(' · ')}
               </span>
@@ -63,28 +67,4 @@ export function AttachmentList({ items, view }: AttachmentListProperties) {
       })}
     </div>
   )
-}
-
-function getFileType(item: PublicMediaListItem): string {
-  const extension = item.filename.includes('.') ? item.filename.split('.').at(-1) : null
-  return extension?.slice(0, 5).toUpperCase() || 'PLIK'
-}
-
-function formatMimeType(mimeType: null | string): string {
-  if (!mimeType) {
-    return ''
-  }
-
-  return mimeType.split('/').at(-1)?.toUpperCase() || mimeType
-}
-
-function formatFileSize(filesize: null | number): string {
-  if (!filesize || filesize < 1) {
-    return ''
-  }
-
-  const units = ['B', 'KiB', 'MiB', 'GiB']
-  const unitIndex = Math.min(Math.floor(Math.log(filesize) / Math.log(1024)), units.length - 1)
-  const value = filesize / 1024 ** unitIndex
-  return `${new Intl.NumberFormat('pl-PL', { maximumFractionDigits: 1 }).format(value)} ${units[unitIndex]}`
 }

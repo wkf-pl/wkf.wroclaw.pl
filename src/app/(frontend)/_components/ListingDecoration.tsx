@@ -60,7 +60,11 @@ export function resolveListingItemImage(
   const decoration = view.decoration
   if (!view.information.image || view.form === 'row') return { presentation, showImage: false }
   const image = presentation.image
-  if (!decoration || (image && (image.kind === 'profile' || getMediaURL(image.media)))) {
+  if (
+    presentation.attachment ||
+    !decoration ||
+    (image && (image.kind === 'profile' || getMediaURL(image.media)))
+  ) {
     return { presentation, showImage: true }
   }
   if (decoration.fallback === 'custom' && media?.fallback) {

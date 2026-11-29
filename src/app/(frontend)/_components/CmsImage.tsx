@@ -3,7 +3,11 @@ import { getResponsiveMedia } from '@/modules/media/media-url'
 
 type CmsImageProperties = {
   className?: string
-  media: Media | number | null | undefined
+  media:
+    | Pick<Media, 'alt' | 'id' | 'url' | 'width' | 'height' | 'imageVariants'>
+    | number
+    | null
+    | undefined
   sizes?: string
   alt?: string
   priority?: boolean
