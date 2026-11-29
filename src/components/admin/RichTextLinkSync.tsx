@@ -72,9 +72,6 @@ export function RichTextLinkSync(properties: UIFieldClientProps) {
     path: siblingPath('topic'),
   })
   const { value: tag } = useField<unknown>({ path: siblingPath('tag') })
-  const { value: document } = useField<unknown>({
-    path: siblingPath('document'),
-  })
   const { value: linkType } = useField<'custom' | 'internal'>({
     path: siblingPath('linkType'),
   })
@@ -131,7 +128,6 @@ export function RichTextLinkSync(properties: UIFieldClientProps) {
       topic,
       customAddress,
       customScheme,
-      document,
       event,
       eventCycle,
       newTab,
@@ -172,7 +168,6 @@ export function RichTextLinkSync(properties: UIFieldClientProps) {
     topic,
     customAddress,
     customScheme,
-    document,
     documentReference,
     dispatchFields,
     event,

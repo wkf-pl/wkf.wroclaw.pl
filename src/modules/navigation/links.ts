@@ -1,4 +1,4 @@
-import type { Topic, Document, Event, EventCycle, Page, Partner, Post, Tag } from '@/payload-types'
+import type { Topic, Event, EventCycle, Page, Partner, Post, Tag } from '@/payload-types'
 import {
   isSelectableRasterIconName,
   type SelectableRasterIconName,
@@ -9,7 +9,6 @@ export type LinkTarget = {
   topic?: Topic | number | null
   customAddress?: null | string
   customScheme?: null | string
-  document?: Document | number | null
   emailBody?: null | string
   emailSubject?: null | string
   event?: Event | number | null
@@ -59,9 +58,6 @@ export function resolveLink(
   } else if (item.targetType === 'partner') {
     const partner = getPublishedDocument(item.partner)
     href = partner ? `/partners/${partner.slug}` : undefined
-  } else if (item.targetType === 'document') {
-    const document = getPublishedDocument(item.document)
-    href = document ? `/dokumenty/${document.slug}` : undefined
   } else if (item.targetType === 'post') {
     const post = getPublishedDocument(item.post)
     href = post ? `/blog/${post.slug}` : undefined
@@ -149,7 +145,6 @@ export function resolveLinkTargetName(
   if (item.targetType === 'event') return getDocumentName(item.event)
   if (item.targetType === 'eventCycle') return getDocumentName(item.eventCycle)
   if (item.targetType === 'partner') return getDocumentName(item.partner)
-  if (item.targetType === 'document') return getDocumentName(item.document)
   if (item.targetType === 'post') return getDocumentName(item.post)
   if (item.targetType === 'siteContactEmail') return siteContactEmail?.trim() || ''
 
@@ -166,7 +161,7 @@ export function resolvePresentedLinks(
   })
 }
 
-function getPublishedDocument<T extends Document | Event | EventCycle | Partner | Post>(
+function getPublishedDocument<T extends Event | EventCycle | Partner | Post>(
   value: null | number | T | undefined,
 ): T | null {
   return value && typeof value === 'object' && value._status === 'published' && value.slug

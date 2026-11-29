@@ -9,7 +9,6 @@ import { readAdminStyles } from '../helpers/admin-styles'
 
 const visibleCollectionSlugs = [
   'topics',
-  'documents',
   'event-cycles',
   'events',
   'media',

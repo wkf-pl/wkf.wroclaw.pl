@@ -40,7 +40,7 @@ export const UrlAliases: CollectionConfig = {
     update: updateUrlAliases,
   },
   admin: {
-    defaultColumns: ['slug', 'target', 'documentDestination', 'updatedAt'],
+    defaultColumns: ['slug', 'target', 'updatedAt'],
     group: 'Administracja',
     hidden: ({ user }) => !clientUserHasCollectionPermission(user, 'url-aliases', 'read'),
     useAsTitle: 'slug',
@@ -62,43 +62,21 @@ export const UrlAliases: CollectionConfig = {
       validate: validateUrlAliasSlug,
     },
     {
-      type: 'row',
-      fields: [
-        {
-          name: 'target',
-          type: 'relationship',
-          admin: {
-            components: {
-              Field: '/components/admin/UrlAliasTargetField#UrlAliasTargetField',
-            },
-            width: '66.667%',
-          },
-          filterOptions: ({ relationTo }) =>
-            targetCollectionRequiresPublishedStatus(relationTo)
-              ? { _status: { equals: 'published' } }
-              : true,
-          label: 'Cel',
-          maxDepth: 1,
-          relationTo: [...urlAliasTargetCollections],
-          required: true,
+      name: 'target',
+      type: 'relationship',
+      admin: {
+        components: {
+          Field: '/components/admin/UrlAliasTargetField#UrlAliasTargetField',
         },
-        {
-          name: 'documentDestination',
-          type: 'select',
-          admin: {
-            condition: (_data, siblingData) => siblingData.target?.relationTo === 'documents',
-            isClearable: false,
-            width: '33.333%',
-          },
-          defaultValue: 'page',
-          label: 'Cel dokumentu',
-          options: [
-            { label: 'Strona dokumentu', value: 'page' },
-            { label: 'Główny plik PDF', value: 'primaryFile' },
-          ],
-          required: true,
-        },
-      ],
+      },
+      filterOptions: ({ relationTo }) =>
+        targetCollectionRequiresPublishedStatus(relationTo)
+          ? { _status: { equals: 'published' } }
+          : true,
+      label: 'Cel',
+      maxDepth: 1,
+      relationTo: [...urlAliasTargetCollections],
+      required: true,
     },
   ],
   hooks: {

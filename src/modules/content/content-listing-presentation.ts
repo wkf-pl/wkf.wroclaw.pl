@@ -3,7 +3,6 @@ import { getListingComponents } from './listing-view'
 import { getPopulatedRelationship } from '@/lib/relationships'
 import type { Topic, Event, EventCycle, Media, Tag } from '@/payload-types'
 import type { PublicContentListItem } from '@/modules/content/content-listing-sources'
-import { getDocumentTypeLabel } from '@/modules/documents/document-types'
 import {
   formatEventDate,
   formatEventLocationAddress,
@@ -81,21 +80,6 @@ export function getContentListingPresentation(
         facts: [],
         kindLabel: 'Miejsce',
         title: item.document.venueName,
-        url: item.url,
-      }
-    case 'documents':
-      return {
-        topics: item.document.topics,
-        excerpt: createPlainExcerpt(item.document.summary),
-        facts: [],
-        kindLabel: getDocumentTypeLabel(item.document.documentType),
-        metadataDate: {
-          dateTime: item.document.documentDate,
-          label: publicationDateFormatter.format(new Date(item.document.documentDate)),
-        },
-        metadataText: `${item.document.documentNumber ? `nr ${item.document.documentNumber} ` : ''}z dnia`,
-        tags: item.document.tags,
-        title: item.document.title,
         url: item.url,
       }
     case 'event-cycles':

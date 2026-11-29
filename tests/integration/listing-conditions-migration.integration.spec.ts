@@ -18,6 +18,7 @@ import { down as downListingConsolidation } from '../../migrations/20261031_1116
 import { down as downLegacyBlockRemoval } from '../../migrations/20261031_112000_remove_legacy_carousel_and_member_profiles_blocks'
 import { down as downRelatedContent } from '../../migrations/20261102_114056_related_content_listing'
 import { down as downPageTemplates } from '../../migrations/20261104_020601_page_templates_collection'
+import { restoreLegacyDocumentSchema } from '../helpers/historical-document-schema'
 import { setPageTemplateCompositionSchema } from '../helpers/page-template-composition-migration'
 
 import { restoreLegacyListingTopicReferences } from '../helpers/historical-topic-schema'
@@ -66,6 +67,7 @@ async function relatedContentSchemaExists(): Promise<boolean> {
 }
 
 async function moveToBeforeListingConditions(): Promise<void> {
+  await restoreLegacyDocumentSchema(migrationDatabase)
   await restoreLegacyListingTopicReferences(migrationDatabase)
   await setPageTemplateCompositionSchema(migrationArguments(), false)
   if (await tableExists('page_templates')) await downPageTemplates(migrationArguments())

@@ -87,14 +87,6 @@ export const permissionResources = {
     publishedField: '_status',
     trash: true,
   },
-  documents: {
-    collection: 'documents',
-    kind: 'collection',
-    label: 'Dokumenty',
-    ownershipField: 'owners',
-    publishedField: '_status',
-    trash: true,
-  },
   'url-aliases': {
     collection: 'url-aliases',
     kind: 'collection',

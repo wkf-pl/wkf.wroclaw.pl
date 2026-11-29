@@ -186,7 +186,6 @@ function useConditionRelationshipLabel(condition: ListingConditionInput): string
 const relationshipTitleFields = {
   locations: 'venueName',
   topics: 'fullTitle',
-  documents: 'title',
   'event-cycles': 'title',
   events: 'title',
   'member-profiles': 'publicName',

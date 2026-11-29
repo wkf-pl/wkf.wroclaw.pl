@@ -642,7 +642,7 @@ test('validates required manual Listing targets before opening draft preview', a
   const typeField = typeLabel.locator('xpath=ancestor::div[contains(@class, "field-type")][1]')
   const targetField = targetLabel.locator('xpath=ancestor::div[contains(@class, "field-type")][1]')
   await typeField.locator('.rs__control').click()
-  await page.locator('.rs__menu').getByText('Dokument', { exact: true }).click()
+  await page.locator('.rs__menu').getByText('Wpis', { exact: true }).click()
 
   const previewRequests: string[] = []
   page.on('request', (request) => {

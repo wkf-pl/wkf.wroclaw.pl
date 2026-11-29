@@ -16,6 +16,7 @@ const aliasSlugs = [
   'integration-alias-page-first',
   'integration-alias-first',
   'integration-alias-resolver',
+  'integration-alias-media',
 ]
 const pageSlugs = [
   'integration-alias-page-first',
@@ -251,9 +252,10 @@ describe('URL aliases integration', () => {
       overrideAccess: true,
     })
 
-    await expect(findPublicUrlAliasDestination('integration-alias-resolver')).resolves.toBe(
-      '/integration-alias-target',
-    )
+    await expect(findPublicUrlAliasDestination('integration-alias-resolver')).resolves.toEqual({
+      href: '/integration-alias-target',
+      permanent: true,
+    })
 
     await payload.update({
       collection: 'pages',
@@ -262,11 +264,49 @@ describe('URL aliases integration', () => {
       overrideAccess: true,
     })
 
-    await expect(findPublicUrlAliasDestination('integration-alias-resolver')).resolves.toBe(
-      '/integration-alias-target-updated',
-    )
+    await expect(findPublicUrlAliasDestination('integration-alias-resolver')).resolves.toEqual({
+      href: '/integration-alias-target-updated',
+      permanent: true,
+    })
 
     await payload.delete({ collection: 'pages', id: page.id, overrideAccess: true })
     await expect(findPublicUrlAliasDestination('integration-alias-resolver')).resolves.toBeNull()
+  })
+
+  it('resolves the current Media file and stops resolving it after removal', async () => {
+    const pdf = Buffer.from(
+      '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\nxref\n0 1\n0000000000 65535 f\n%%EOF\n',
+    )
+    const file = { data: pdf, mimetype: 'application/pdf', size: pdf.length }
+    const media = await payload.create({
+      collection: 'media',
+      data: { alt: 'Media alias PDF' },
+      file: { ...file, name: 'integration-alias-first.pdf' },
+    })
+    try {
+      await payload.create({
+        collection: 'url-aliases',
+        data: { slug: 'integration-alias-media', target: { relationTo: 'media', value: media.id } },
+      })
+      await expect(findPublicUrlAliasDestination('integration-alias-media')).resolves.toEqual({
+        href: `/api/media/file/${media.filename}`,
+        permanent: false,
+      })
+
+      const replacement = await payload.update({
+        collection: 'media',
+        id: media.id,
+        data: {},
+        file: { ...file, name: 'integration-alias-replacement.pdf' },
+      })
+      expect(replacement.filename).not.toBe(media.filename)
+      await expect(findPublicUrlAliasDestination('integration-alias-media')).resolves.toEqual({
+        href: `/api/media/file/${replacement.filename}`,
+        permanent: false,
+      })
+    } finally {
+      await payload.delete({ collection: 'media', id: media.id })
+    }
+    await expect(findPublicUrlAliasDestination('integration-alias-media')).resolves.toBeNull()
   })
 })

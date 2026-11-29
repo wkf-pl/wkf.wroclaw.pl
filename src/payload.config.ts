@@ -11,8 +11,6 @@ import { migrations } from '../migrations'
 import {
   Topics,
   ContentListingItems,
-  DocumentFiles,
-  Documents,
   EventCycles,
   EventTypes,
   Events,
@@ -144,8 +142,6 @@ export default buildConfig({
     TagGroups,
     Media,
     MemberProfiles,
-    DocumentFiles,
-    Documents,
     UrlAliases,
     Locations,
     Partners,

@@ -52,7 +52,7 @@ type ContentHeroProperties = {
 
 type ContentHeroMetaProperties = {
   authorName?: null | string
-  collection?: 'documents' | 'event-cycles' | 'events' | 'pages' | 'partners' | 'posts'
+  collection?: 'event-cycles' | 'events' | 'pages' | 'partners' | 'posts'
   date?: {
     dateTime: string
     label: string

@@ -362,7 +362,7 @@ describe('events model', () => {
       ),
     ).toEqual([
       'label',
-      ['targetType', 'eventCycle', 'document', 'topic', 'partner', 'page', 'tag', 'post', 'event'],
+      ['targetType', 'eventCycle', 'topic', 'partner', 'page', 'tag', 'post', 'event'],
       ['customScheme', 'customAddress'],
       'openInNewTab',
     ])

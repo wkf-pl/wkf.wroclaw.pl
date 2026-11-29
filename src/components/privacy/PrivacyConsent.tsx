@@ -105,7 +105,7 @@ function PrivacyConsentBanner({
         <p>
           Strona działa bez reklam i profilowania. Dopiero po Twojej zgodzie możemy wczytać mapy
           Google, które łączą się z zewnętrzną usługą. Więcej wyjaśniamy w{' '}
-          <Link href="/dokumenty/polityka-prywatnosci">polityce prywatności</Link>.
+          <Link href="#top">polityce prywatności</Link>.
         </p>
       </div>
       <div aria-label="Decyzja dotycząca prywatności" className="privacyBannerActions">
@@ -236,7 +236,7 @@ function PrivacySettingsDialog({
         </div>
         <p className="privacyDialogDetails">
           Wybór możesz później zmienić. Szczegóły znajdziesz w{' '}
-          <Link href="/dokumenty/polityka-prywatnosci">polityce prywatności</Link>.
+          <Link href="#top">polityce prywatności</Link>.
         </p>
         <div className="privacyDialogActions">
           <button onClick={() => onSave(functional)} type="button">

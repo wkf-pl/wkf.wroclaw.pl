@@ -108,7 +108,6 @@ export function createLinkFields({
   const targetTypeOptions = [
     { label: 'Własny adres', value: 'custom' },
     { label: 'Cykl wydarzeń', value: 'eventCycle' },
-    { label: 'Dokument', value: 'document' },
     { label: 'Temat', value: 'topic' },
     ...(includePartner ? [{ label: 'Partner', value: 'partner' }] : []),
     ...(includeSiteContactEmail
@@ -197,16 +196,6 @@ export function createLinkFields({
           admin: { condition: isTarget('eventCycle'), width: '50%' },
           filterOptions: { _status: { equals: 'published' } },
           validate: validateTarget('eventCycle', 'Wybierz cykl docelowy.'),
-        },
-        {
-          name: 'document',
-          type: 'relationship',
-          ...(compactDatabaseNames ? { dbName: 'doc' } : {}),
-          relationTo: 'documents',
-          label: 'Dokument',
-          admin: { condition: isTarget('document'), width: '50%' },
-          filterOptions: { _status: { equals: 'published' } },
-          validate: validateTarget('document', 'Wybierz dokument docelowy.'),
         },
         {
           name: 'topic',

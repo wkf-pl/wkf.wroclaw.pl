@@ -64,10 +64,6 @@ export type ListingCondition =
             value: number | EventCycle;
           } | null)
         | ({
-            relationTo: 'documents';
-            value: number | Document;
-          } | null)
-        | ({
             relationTo: 'partners';
             value: number | Partner;
           } | null)
@@ -161,8 +157,6 @@ export interface Config {
     'tag-groups': TagGroup;
     media: Media;
     'member-profiles': MemberProfile;
-    'document-files': DocumentFile;
-    documents: Document;
     'url-aliases': UrlAlias;
     locations: Location;
     partners: Partner;
@@ -181,14 +175,12 @@ export interface Config {
       relatedPosts: 'posts';
       relatedEvents: 'events';
       relatedEventCycles: 'event-cycles';
-      relatedDocuments: 'documents';
     };
     tags: {
       relatedPages: 'pages';
       relatedPosts: 'posts';
       relatedEvents: 'events';
       relatedEventCycles: 'event-cycles';
-      relatedDocuments: 'documents';
     };
     'tag-groups': {
       tags: 'tags';
@@ -208,8 +200,6 @@ export interface Config {
     'tag-groups': TagGroupsSelect<false> | TagGroupsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'member-profiles': MemberProfilesSelect<false> | MemberProfilesSelect<true>;
-    'document-files': DocumentFilesSelect<false> | DocumentFilesSelect<true>;
-    documents: DocumentsSelect<false> | DocumentsSelect<true>;
     'url-aliases': UrlAliasesSelect<false> | UrlAliasesSelect<true>;
     locations: LocationsSelect<false> | LocationsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
@@ -276,7 +266,7 @@ export interface UserAuthOperations {
  */
 export interface ContentListingItem {
   id: number;
-  source: 'pages' | 'posts' | 'events' | 'event-cycles' | 'documents' | 'partners' | 'locations' | 'member-profiles';
+  source: 'pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles';
   sourceDocumentId: number;
   sourceUpdatedAt: string;
   title: string;
@@ -300,10 +290,6 @@ export interface ContentListingItem {
         | {
             relationTo: 'event-cycles';
             value: number | EventCycle;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
           }
         | {
             relationTo: 'partners';
@@ -550,11 +536,6 @@ export interface Topic {
     hasNextPage?: boolean;
     totalDocs?: number;
   };
-  relatedDocuments?: {
-    docs?: (number | Document)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
   breadcrumbs?:
     | {
         doc?: (number | null) | Topic;
@@ -598,10 +579,6 @@ export interface Post {
         | {
             relationTo: 'event-cycles';
             value: number | EventCycle;
-          }
-        | {
-            relationTo: 'documents';
-            value: number | Document;
           }
         | {
             relationTo: 'partners';
@@ -766,9 +743,8 @@ export interface Event {
   externalLinks?:
     | {
         label: string;
-        targetType: 'eventCycle' | 'document' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -992,9 +968,8 @@ export interface EventCycle {
     externalLinks?:
       | {
           label: string;
-          targetType: 'eventCycle' | 'document' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+          targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
           eventCycle?: (number | null) | EventCycle;
-          document?: (number | null) | Document;
           topic?: (number | null) | Topic;
           partner?: (number | null) | Partner;
           page?: (number | null) | Page;
@@ -1373,19 +1348,8 @@ export interface ActionLinksBlock {
           | 'scroll'
         )
       | null;
-    targetType:
-      | 'eventCycle'
-      | 'document'
-      | 'siteContactEmail'
-      | 'partner'
-      | 'page'
-      | 'tag'
-      | 'topic'
-      | 'custom'
-      | 'post'
-      | 'event';
+    targetType: 'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
     eventCycle?: (number | null) | EventCycle;
-    document?: (number | null) | Document;
     topic?: (number | null) | Topic;
     partner?: (number | null) | Partner;
     page?: (number | null) | Page;
@@ -1405,368 +1369,6 @@ export interface ActionLinksBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'actionLinks';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "documents".
- */
-export interface Document {
-  id: number;
-  documentType: 'resolution' | 'statute' | 'regulations' | 'minutes' | 'report' | 'agreement' | 'license' | 'other';
-  /**
-   * Na przykład 3/2026. Pole jest wymagane dla uchwał.
-   */
-  documentNumber?: string | null;
-  documentDate: string;
-  title: string;
-  /**
-   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
-   */
-  slug: string;
-  summary: string;
-  content?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  primaryFile: number | DocumentFile;
-  attachments?: (number | DocumentFile)[] | null;
-  /**
-   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
-   */
-  topics?: (number | Topic)[] | null;
-  /**
-   * Po jakich cechach czytelnik będzie szukać tej treści?
-   */
-  tags?: (number | Tag)[] | null;
-  /**
-   * Użytkownik, któremu przypisujesz autorstwo treści.
-   */
-  author?: (number | null) | User;
-  /**
-   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
-   */
-  owners?:
-    | (
-        | {
-            relationTo: 'users';
-            value: number | User;
-          }
-        | {
-            relationTo: 'user-groups';
-            value: number | UserGroup;
-          }
-      )[]
-    | null;
-  publishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "document-files".
- */
-export interface DocumentFile {
-  id: number;
-  /**
-   * Czytelna nazwa wyświetlana przy odnośniku do pliku.
-   */
-  label: string;
-  document?: (number | null) | Document;
-  uploadedBy?: (number | null) | User;
-  prefix?: string | null;
-  _objectKey?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  url?: string | null;
-  thumbnailURL?: string | null;
-  filename?: string | null;
-  mimeType?: string | null;
-  filesize?: number | null;
-  width?: number | null;
-  height?: number | null;
-  focalX?: number | null;
-  focalY?: number | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  displayName: string;
-  roles: (number | Role)[];
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles".
- */
-export interface Role {
-  id: number;
-  name: string;
-  description?: string | null;
-  key: string;
-  isSystem?: boolean | null;
-  /**
-   * Uprawnienia wielu ról sumują się. Dwa ograniczenia zaznaczone dla jednej operacji obowiązują jednocześnie.
-   */
-  permissions?:
-    | {
-        resource:
-          | 'users'
-          | 'user-groups'
-          | 'media'
-          | 'member-profiles'
-          | 'pages'
-          | 'posts'
-          | 'events'
-          | 'event-cycles'
-          | 'event-types'
-          | 'locations'
-          | 'partners'
-          | 'documents'
-          | 'url-aliases'
-          | 'topics'
-          | 'tags'
-          | 'page-templates'
-          | 'navigation'
-          | 'site-settings'
-          | 'content-audit-log';
-        readAllowed?: boolean | null;
-        readOwn?: boolean | null;
-        readPublished?: boolean | null;
-        canCreate?: boolean | null;
-        updateAllowed?: boolean | null;
-        updateOwn?: boolean | null;
-        updatePublished?: boolean | null;
-        deleteAllowed?: boolean | null;
-        deleteOwn?: boolean | null;
-        deletePublished?: boolean | null;
-        restoreAllowed?: boolean | null;
-        permanentDeleteAllowed?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tags".
- */
-export interface Tag {
-  id: number;
-  groupIcon?: string | null;
-  displayName?: string | null;
-  name: string;
-  group?: (number | null) | TagGroup;
-  /**
-   * Adres jest tworzony automatycznie z nazwy.
-   */
-  slug: string;
-  description?: string | null;
-  relatedPages?: {
-    docs?: (number | Page)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  relatedPosts?: {
-    docs?: (number | Post)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  relatedEvents?: {
-    docs?: (number | Event)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  relatedEventCycles?: {
-    docs?: (number | EventCycle)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  relatedDocuments?: {
-    docs?: (number | Document)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "tag-groups".
- */
-export interface TagGroup {
-  id: number;
-  name: string;
-  iconName?:
-    | (
-        | 'admin'
-        | 'alias'
-        | 'camera'
-        | 'astronaut'
-        | 'ticket'
-        | 'bluesky'
-        | 'mace'
-        | 'bottle-mana'
-        | 'cthulhu'
-        | 'time'
-        | 'skull'
-        | 'dnd5'
-        | 'date-time'
-        | 'discord'
-        | 'document'
-        | 'pumpkin-halloween'
-        | 'mail'
-        | 'edit'
-        | 'facebook'
-        | 'filter'
-        | 'guitar'
-        | 'globe'
-        | 'board-game'
-        | 'user-group'
-        | 'star'
-        | 'instagram'
-        | 'calendar'
-        | 'hat'
-        | 'gun'
-        | 'cards'
-        | 'playing-cards'
-        | 'key'
-        | 'collection'
-        | 'cog'
-        | 'comedy'
-        | 'comment'
-        | 'compass'
-        | 'confetti'
-        | 'crown'
-        | 'dice'
-        | 'd10'
-        | 'd12'
-        | 'd20'
-        | 'd4'
-        | 'd6'
-        | 'd8'
-        | 'water-drop'
-        | 'crystal-ball'
-        | 'book'
-        | 'fireball'
-        | 'larp'
-        | 'external-link'
-        | 'linkedin'
-        | 'location'
-        | 'bow'
-        | 'mage'
-        | 'pirate-map'
-        | 'vendetta'
-        | 'messenger'
-        | 'sword'
-        | 'potion'
-        | 'music'
-        | 'header'
-        | 'image'
-        | 'announcement'
-        | 'eye'
-        | 'partner'
-        | 'pdf'
-        | 'seal'
-        | 'pawn'
-        | 'quill'
-        | 'flame'
-        | 'download'
-        | 'review'
-        | 'wand'
-        | 'rss'
-        | 'sf'
-        | 'seance'
-        | 'arrows'
-        | 'slack'
-        | 'users'
-        | 'star-trek'
-        | 'star-wars-empire'
-        | 'star-wars-rebel-alliance'
-        | 'steampunk'
-        | 'home'
-        | 'arrow'
-        | 'arrow-left'
-        | 'arrow-right'
-        | 'superhero'
-        | 'template'
-        | 'listing-template'
-        | 'stormtrooper'
-        | 'soundtrack'
-        | 'tag'
-        | 'tags'
-        | 'shield'
-        | 'axe'
-        | 'content'
-        | 'twitch'
-        | 'title'
-        | 'user'
-        | 'shuttle'
-        | 'profile-card'
-        | 'fighter'
-        | 'blog-post'
-        | 'event'
-        | 'filled-star'
-        | 'search'
-        | 'youtube'
-        | 'locked'
-        | 'change-password'
-        | 'scroll'
-      )
-    | null;
-  slug: string;
-  tags?: {
-    docs?: (number | Tag)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "user-groups".
- */
-export interface UserGroup {
-  id: number;
-  name: string;
-  members?: (number | User)[] | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1992,18 +1594,8 @@ export interface CardBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -2027,13 +1619,182 @@ export interface CardBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tags".
+ */
+export interface Tag {
+  id: number;
+  groupIcon?: string | null;
+  displayName?: string | null;
+  name: string;
+  group?: (number | null) | TagGroup;
+  /**
+   * Adres jest tworzony automatycznie z nazwy.
+   */
+  slug: string;
+  description?: string | null;
+  relatedPages?: {
+    docs?: (number | Page)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedPosts?: {
+    docs?: (number | Post)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedEvents?: {
+    docs?: (number | Event)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  relatedEventCycles?: {
+    docs?: (number | EventCycle)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "tag-groups".
+ */
+export interface TagGroup {
+  id: number;
+  name: string;
+  iconName?:
+    | (
+        | 'admin'
+        | 'alias'
+        | 'camera'
+        | 'astronaut'
+        | 'ticket'
+        | 'bluesky'
+        | 'mace'
+        | 'bottle-mana'
+        | 'cthulhu'
+        | 'time'
+        | 'skull'
+        | 'dnd5'
+        | 'date-time'
+        | 'discord'
+        | 'document'
+        | 'pumpkin-halloween'
+        | 'mail'
+        | 'edit'
+        | 'facebook'
+        | 'filter'
+        | 'guitar'
+        | 'globe'
+        | 'board-game'
+        | 'user-group'
+        | 'star'
+        | 'instagram'
+        | 'calendar'
+        | 'hat'
+        | 'gun'
+        | 'cards'
+        | 'playing-cards'
+        | 'key'
+        | 'collection'
+        | 'cog'
+        | 'comedy'
+        | 'comment'
+        | 'compass'
+        | 'confetti'
+        | 'crown'
+        | 'dice'
+        | 'd10'
+        | 'd12'
+        | 'd20'
+        | 'd4'
+        | 'd6'
+        | 'd8'
+        | 'water-drop'
+        | 'crystal-ball'
+        | 'book'
+        | 'fireball'
+        | 'larp'
+        | 'external-link'
+        | 'linkedin'
+        | 'location'
+        | 'bow'
+        | 'mage'
+        | 'pirate-map'
+        | 'vendetta'
+        | 'messenger'
+        | 'sword'
+        | 'potion'
+        | 'music'
+        | 'header'
+        | 'image'
+        | 'announcement'
+        | 'eye'
+        | 'partner'
+        | 'pdf'
+        | 'seal'
+        | 'pawn'
+        | 'quill'
+        | 'flame'
+        | 'download'
+        | 'review'
+        | 'wand'
+        | 'rss'
+        | 'sf'
+        | 'seance'
+        | 'arrows'
+        | 'slack'
+        | 'users'
+        | 'star-trek'
+        | 'star-wars-empire'
+        | 'star-wars-rebel-alliance'
+        | 'steampunk'
+        | 'home'
+        | 'arrow'
+        | 'arrow-left'
+        | 'arrow-right'
+        | 'superhero'
+        | 'template'
+        | 'listing-template'
+        | 'stormtrooper'
+        | 'soundtrack'
+        | 'tag'
+        | 'tags'
+        | 'shield'
+        | 'axe'
+        | 'content'
+        | 'twitch'
+        | 'title'
+        | 'user'
+        | 'shuttle'
+        | 'profile-card'
+        | 'fighter'
+        | 'blog-post'
+        | 'event'
+        | 'filled-star'
+        | 'search'
+        | 'youtube'
+        | 'locked'
+        | 'change-password'
+        | 'scroll'
+      )
+    | null;
+  slug: string;
+  tags?: {
+    docs?: (number | Tag)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "ListingBlock".
  */
 export interface ListingBlock {
   selectionMode: 'manual' | 'filters';
-  sources?:
-    | ('pages' | 'posts' | 'events' | 'event-cycles' | 'documents' | 'partners' | 'locations' | 'member-profiles')[]
-    | null;
+  sources?: ('pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles')[] | null;
   includeInactiveLocations?: boolean | null;
   items?:
     | {
@@ -2053,10 +1814,6 @@ export interface ListingBlock {
           | {
               relationTo: 'event-cycles';
               value: number | EventCycle;
-            }
-          | {
-              relationTo: 'documents';
-              value: number | Document;
             }
           | {
               relationTo: 'partners';
@@ -2234,6 +1991,86 @@ export interface MemberProfile {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  displayName: string;
+  roles: (number | Role)[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles".
+ */
+export interface Role {
+  id: number;
+  name: string;
+  description?: string | null;
+  key: string;
+  isSystem?: boolean | null;
+  /**
+   * Uprawnienia wielu ról sumują się. Dwa ograniczenia zaznaczone dla jednej operacji obowiązują jednocześnie.
+   */
+  permissions?:
+    | {
+        resource:
+          | 'users'
+          | 'user-groups'
+          | 'media'
+          | 'member-profiles'
+          | 'pages'
+          | 'posts'
+          | 'events'
+          | 'event-cycles'
+          | 'event-types'
+          | 'locations'
+          | 'partners'
+          | 'url-aliases'
+          | 'topics'
+          | 'tags'
+          | 'page-templates'
+          | 'navigation'
+          | 'site-settings'
+          | 'content-audit-log';
+        readAllowed?: boolean | null;
+        readOwn?: boolean | null;
+        readPublished?: boolean | null;
+        canCreate?: boolean | null;
+        updateAllowed?: boolean | null;
+        updateOwn?: boolean | null;
+        updatePublished?: boolean | null;
+        deleteAllowed?: boolean | null;
+        deleteOwn?: boolean | null;
+        deletePublished?: boolean | null;
+        restoreAllowed?: boolean | null;
+        permanentDeleteAllowed?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2561,18 +2398,8 @@ export interface TabbedContentBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -2715,18 +2542,8 @@ export interface TabbedContentBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -2869,18 +2686,8 @@ export interface TabbedContentBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -2921,6 +2728,17 @@ export interface TabbedContentBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'tabs';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "user-groups".
+ */
+export interface UserGroup {
+  id: number;
+  name: string;
+  members?: (number | User)[] | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3303,21 +3121,8 @@ export interface PageTemplateActionLinksBlock {
     actionSource: 'standard' | 'contextAction';
     contextAction?: ('eventCalendar' | 'eventMap' | 'eventCycleCalendar') | null;
     targetType?:
-      | (
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event'
-        )
-      | null;
+      ('eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event') | null;
     eventCycle?: (number | null) | EventCycle;
-    document?: (number | null) | Document;
     topic?: (number | null) | Topic;
     partner?: (number | null) | Partner;
     page?: (number | null) | Page;
@@ -3367,7 +3172,6 @@ export interface CurrentItemFieldBlock {
     | 'relatedPosts'
     | 'relatedEvents'
     | 'relatedEventCycles'
-    | 'relatedDocuments'
     | 'updatedAt'
     | 'parent'
     | 'fullTitle'
@@ -3590,9 +3394,7 @@ export interface PageTemplateIconBlock {
  */
 export interface PageTemplateListingBlock {
   selectionMode: 'manual' | 'filters' | 'contextRelation';
-  sources?:
-    | ('pages' | 'posts' | 'events' | 'event-cycles' | 'documents' | 'partners' | 'locations' | 'member-profiles')[]
-    | null;
+  sources?: ('pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles')[] | null;
   contextRelation?: 'eventPartners' | null;
   includeInactiveLocations?: boolean | null;
   items?:
@@ -3613,10 +3415,6 @@ export interface PageTemplateListingBlock {
           | {
               relationTo: 'event-cycles';
               value: number | EventCycle;
-            }
-          | {
-              relationTo: 'documents';
-              value: number | Document;
             }
           | {
               relationTo: 'partners';
@@ -3916,18 +3714,8 @@ export interface PageTemplateTabbedContentBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -4070,18 +3858,8 @@ export interface PageTemplateTabbedContentBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -4224,18 +4002,8 @@ export interface PageTemplateTabbedContentBlock {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -4444,10 +4212,9 @@ export interface UrlAlias {
         value: number | Tag;
       }
     | {
-        relationTo: 'documents';
-        value: number | Document;
+        relationTo: 'media';
+        value: number | Media;
       };
-  documentDestination?: ('page' | 'primaryFile') | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -4553,14 +4320,6 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'member-profiles';
         value: number | MemberProfile;
-      } | null)
-    | ({
-        relationTo: 'document-files';
-        value: number | DocumentFile;
-      } | null)
-    | ({
-        relationTo: 'documents';
-        value: number | Document;
       } | null)
     | ({
         relationTo: 'url-aliases';
@@ -4787,7 +4546,6 @@ export interface PageTemplateActionLinksBlockSelect<T extends boolean = true> {
         contextAction?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -4867,7 +4625,6 @@ export interface CardBlockSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5127,7 +4884,6 @@ export interface PageTemplateTabbedContentBlockSelect<T extends boolean = true> 
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5149,7 +4905,6 @@ export interface PageTemplateTabbedContentBlockSelect<T extends boolean = true> 
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5171,7 +4926,6 @@ export interface PageTemplateTabbedContentBlockSelect<T extends boolean = true> 
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5385,7 +5139,6 @@ export interface ActionLinksBlockSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5539,7 +5292,6 @@ export interface TabbedContentBlockSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5561,7 +5313,6 @@ export interface TabbedContentBlockSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5583,7 +5334,6 @@ export interface TabbedContentBlockSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5728,7 +5478,6 @@ export interface EventsSelect<T extends boolean = true> {
         label?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -5860,7 +5609,6 @@ export interface EventCyclesSelect<T extends boolean = true> {
               label?: T;
               targetType?: T;
               eventCycle?: T;
-              document?: T;
               topic?: T;
               partner?: T;
               page?: T;
@@ -5911,7 +5659,6 @@ export interface TopicsSelect<T extends boolean = true> {
   relatedPosts?: T;
   relatedEvents?: T;
   relatedEventCycles?: T;
-  relatedDocuments?: T;
   breadcrumbs?:
     | T
     | {
@@ -5938,7 +5685,6 @@ export interface TagsSelect<T extends boolean = true> {
   relatedPosts?: T;
   relatedEvents?: T;
   relatedEventCycles?: T;
-  relatedDocuments?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6027,58 +5773,11 @@ export interface MemberProfilesSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "document-files_select".
- */
-export interface DocumentFilesSelect<T extends boolean = true> {
-  label?: T;
-  document?: T;
-  uploadedBy?: T;
-  prefix?: T;
-  _objectKey?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  url?: T;
-  thumbnailURL?: T;
-  filename?: T;
-  mimeType?: T;
-  filesize?: T;
-  width?: T;
-  height?: T;
-  focalX?: T;
-  focalY?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "documents_select".
- */
-export interface DocumentsSelect<T extends boolean = true> {
-  documentType?: T;
-  documentNumber?: T;
-  documentDate?: T;
-  title?: T;
-  slug?: T;
-  summary?: T;
-  content?: T;
-  primaryFile?: T;
-  attachments?: T;
-  topics?: T;
-  tags?: T;
-  author?: T;
-  owners?: T;
-  publishedAt?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  deletedAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "url-aliases_select".
  */
 export interface UrlAliasesSelect<T extends boolean = true> {
   slug?: T;
   target?: T;
-  documentDestination?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -6407,18 +6106,8 @@ export interface Navigation {
             )
           | null;
         targetType:
-          | 'eventCycle'
-          | 'document'
-          | 'siteContactEmail'
-          | 'partner'
-          | 'page'
-          | 'tag'
-          | 'topic'
-          | 'custom'
-          | 'post'
-          | 'event';
+          'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -6601,9 +6290,8 @@ export interface HomepageHero {
               | 'scroll'
             )
           | null;
-        targetType: 'eventCycle' | 'document' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -6809,9 +6497,8 @@ export interface Footer {
               | 'scroll'
             )
           | null;
-        targetType: 'eventCycle' | 'document' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
         eventCycle?: (number | null) | EventCycle;
-        document?: (number | null) | Document;
         topic?: (number | null) | Topic;
         partner?: (number | null) | Partner;
         page?: (number | null) | Page;
@@ -6956,18 +6643,8 @@ export interface Footer {
                   )
                 | null;
               targetType:
-                | 'eventCycle'
-                | 'document'
-                | 'siteContactEmail'
-                | 'partner'
-                | 'page'
-                | 'tag'
-                | 'topic'
-                | 'custom'
-                | 'post'
-                | 'event';
+                'eventCycle' | 'siteContactEmail' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
               eventCycle?: (number | null) | EventCycle;
-              document?: (number | null) | Document;
               topic?: (number | null) | Topic;
               partner?: (number | null) | Partner;
               page?: (number | null) | Page;
@@ -7033,7 +6710,6 @@ export interface NavigationSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -7068,7 +6744,6 @@ export interface HomepageHeroSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -7128,7 +6803,6 @@ export interface FooterSelect<T extends boolean = true> {
         iconName?: T;
         targetType?: T;
         eventCycle?: T;
-        document?: T;
         topic?: T;
         partner?: T;
         page?: T;
@@ -7153,7 +6827,6 @@ export interface FooterSelect<T extends boolean = true> {
               iconName?: T;
               targetType?: T;
               eventCycle?: T;
-              document?: T;
               topic?: T;
               partner?: T;
               page?: T;

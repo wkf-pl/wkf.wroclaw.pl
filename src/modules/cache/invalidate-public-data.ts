@@ -14,7 +14,6 @@ import {
 } from './public-data-cache'
 
 const tagsBySource: Record<ContentListingSource, string[]> = {
-  documents: [publicCacheTags.contentListings, publicCacheTags.sitemap],
   'event-cycles': [
     publicCacheTags.eventCycles,
     publicCacheTags.contentListings,

@@ -8,7 +8,6 @@ import { CardBlock } from '@/blocks/Card'
 import { Footer, HomepageHero, Navigation } from '@/globals'
 import type {
   Topic,
-  Document,
   Footer as FooterData,
   Navigation as NavigationData,
   Page,
@@ -95,7 +94,6 @@ describe('navigation links', () => {
       admin: { isClearable: false, width: '50%' },
       options: [
         { label: 'Cykl wydarzeń', value: 'eventCycle' },
-        { label: 'Dokument', value: 'document' },
         { label: 'Partner', value: 'partner' },
         { label: 'Strona', value: 'page' },
         { label: 'Tag', value: 'tag' },
@@ -111,7 +109,7 @@ describe('navigation links', () => {
       targetRow.fields
         .filter((field) => 'name' in field && field.name !== 'targetType')
         .map((field) => ('name' in field ? field.name : '')),
-    ).toEqual(['eventCycle', 'document', 'topic', 'partner', 'page', 'tag', 'post', 'event'])
+    ).toEqual(['eventCycle', 'topic', 'partner', 'page', 'tag', 'post', 'event'])
     expect(
       targetRow.fields
         .filter((field) => 'name' in field && field.name !== 'targetType')
@@ -131,7 +129,6 @@ describe('navigation links', () => {
 
     expect(targetType.options).toEqual([
       { label: 'Cykl wydarzeń', value: 'eventCycle' },
-      { label: 'Dokument', value: 'document' },
       { label: 'Główny adres serwisu', value: 'siteContactEmail' },
       { label: 'Partner', value: 'partner' },
       { label: 'Strona', value: 'page' },
@@ -503,21 +500,13 @@ describe('navigation links', () => {
     expect(resolveLink({ tag, targetType: 'tag' })).toEqual({ href: '/tag/wkf' })
   })
 
-  it('resolves published document and post targets', () => {
-    const document = {
-      _status: 'published',
-      id: 1,
-      slug: 'regulamin-klubu',
-    } as Document
+  it('resolves a published post target', () => {
     const post = {
       _status: 'published',
       id: 2,
       slug: 'nowy-wpis',
     } as Post
 
-    expect(resolveLink({ document, targetType: 'document' })).toEqual({
-      href: '/dokumenty/regulamin-klubu',
-    })
     expect(resolveLink({ post, targetType: 'post' })).toEqual({ href: '/blog/nowy-wpis' })
   })
 

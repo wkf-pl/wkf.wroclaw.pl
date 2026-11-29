@@ -5,7 +5,6 @@ export const allListingSources = [
   'posts',
   'events',
   'event-cycles',
-  'documents',
   'partners',
   'locations',
   'member-profiles',
@@ -16,7 +15,6 @@ export const taxonomizableListingSources = [
   'posts',
   'events',
   'event-cycles',
-  'documents',
 ] as const satisfies readonly ContentListingSource[]
 
 export type ContentListingSource = (typeof allListingSources)[number]
@@ -122,7 +120,6 @@ export const listingConditionFieldLabels: Record<ListingConditionField, string> 
 }
 
 export const listingSourceLabels: Record<ContentListingSource, string> = {
-  documents: 'Dokumenty',
   'event-cycles': 'Cykle wydarzeń',
   events: 'Wydarzenia',
   'member-profiles': 'Wizytówki',
@@ -133,7 +130,6 @@ export const listingSourceLabels: Record<ContentListingSource, string> = {
 }
 
 export const listingSourceSingularLabels: Record<ContentListingSource, string> = {
-  documents: 'Dokument',
   'event-cycles': 'Cykl wydarzeń',
   events: 'Wydarzenie',
   'member-profiles': 'Wizytówka',
@@ -154,7 +150,7 @@ export const listingConditionSupportedSources: Record<
   contentParent: ['pages', 'posts', 'event-cycles', 'events'],
   tagGroup: taxonomizableListingSources,
   relatedTo: relatedListingSources,
-  significantDate: ['posts', 'events', 'documents'],
+  significantDate: ['posts', 'events'],
   tag: taxonomizableListingSources,
   title: allListingSources,
 }

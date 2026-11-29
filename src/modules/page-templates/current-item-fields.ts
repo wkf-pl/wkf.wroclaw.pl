@@ -85,11 +85,6 @@ const relatedContent = [
     label: 'Powiązane cykle wydarzeń',
     source: { kind: 'join', collection: 'event-cycles' },
   },
-  {
-    key: 'relatedDocuments',
-    label: 'Powiązane dokumenty',
-    source: { kind: 'join', collection: 'documents' },
-  },
 ] as const satisfies readonly CurrentItemFieldEntry[]
 
 export const currentItemFieldSources: Record<

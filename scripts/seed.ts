@@ -481,7 +481,7 @@ async function ensureJoinPage(author: User): Promise<Page> {
                             },
                             {
                               appearance: 'secondaryButton',
-                              customAddress: 'dokumenty/statut-wroclawskiego-klubu-fantastyki',
+                              customAddress: 'statut',
                               customScheme: 'path',
                               iconName: 'document',
                               label: 'Sprawdź zasady w Statucie',

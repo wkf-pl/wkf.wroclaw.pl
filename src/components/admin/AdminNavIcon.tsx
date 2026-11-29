@@ -6,7 +6,6 @@ const adminIconNames: Record<string, RasterIconName> = {
   'content-audit-log': 'eye',
   topics: 'category',
   'tag-groups': 'tags',
-  documents: 'document',
   'event-cycles': 'calendar',
   'event-types': 'event',
   events: 'event',

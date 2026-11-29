@@ -71,27 +71,6 @@ describe('role permissions', () => {
     })
   })
 
-  it('uses one resource for every document operation', () => {
-    const role = createRole([
-      {
-        canCreate: true,
-        deleteAllowed: true,
-        permanentDeleteAllowed: true,
-        readAllowed: true,
-        resource: 'documents',
-        restoreAllowed: true,
-        updateAllowed: true,
-      },
-    ])
-
-    expect(resolveRolePermission([role], 'documents', 'create', 10)).toBe(true)
-    expect(resolveRolePermission([role], 'documents', 'read', 10)).toBe(true)
-    expect(resolveRolePermission([role], 'documents', 'update', 10)).toBe(true)
-    expect(resolveRolePermission([role], 'documents', 'delete', 10)).toBe(true)
-    expect(resolveRolePermission([role], 'documents', 'restore', 10)).toBe(true)
-    expect(resolveRolePermission([role], 'documents', 'permanentDelete', 10)).toBe(true)
-  })
-
   it('keeps restore and permanent deletion independent from update and delete', () => {
     const role = createRole([
       {

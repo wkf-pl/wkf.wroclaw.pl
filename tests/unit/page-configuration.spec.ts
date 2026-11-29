@@ -16,7 +16,6 @@ import { ListingBlock, validateListingSources, validateManualListingItems } from
 import { validateListingConditions } from '@/blocks/listing-condition-fields'
 import { validateContentListingPageSize } from '@/blocks/listing-fields'
 import { Topics } from '@/collections/Topics'
-import { Documents } from '@/collections/Documents'
 import { EventCycles } from '@/collections/EventCycles'
 import { Events } from '@/collections/Events'
 import { Media } from '@/collections/Media'
@@ -370,7 +369,6 @@ describe('page configuration', () => {
         'posts',
         'events',
         'event-cycles',
-        'documents',
         'partners',
         'locations',
         'member-profiles',
@@ -406,7 +404,7 @@ describe('page configuration', () => {
     expect(itemsField.admin?.condition?.({}, { selectionMode: 'filters' }, {} as never)).toBe(false)
     expect(findField(ListingBlock.fields, 'sources')).toMatchObject({
       admin: { width: '66.667%' },
-      options: expect.arrayContaining([{ label: 'Dokumenty', value: 'documents' }]),
+      options: expect.not.arrayContaining([{ label: 'Dokumenty', value: 'documents' }]),
     })
     expect(findField(ListingBlock.fields, 'view')).toMatchObject({
       options: expect.arrayContaining([{ label: 'Karuzela', value: 'carousel' }]),
@@ -461,7 +459,7 @@ describe('page configuration', () => {
       } as never),
     ).toBeTypeOf('string')
     expect(
-      validateManualListingItems([{ item: { relationTo: 'documents' } }], {
+      validateManualListingItems([{ item: { relationTo: 'pages' } }], {
         siblingData: { selectionMode: 'manual' },
       } as never),
     ).toBe('Wybierz cel dla każdej treści.')
@@ -542,14 +540,6 @@ describe('page configuration', () => {
       'owners',
       'publishedAt',
     ])
-    expect(sidebarFieldNames(Documents)).toEqual([
-      'slug',
-      'topics',
-      'tags',
-      'author',
-      'owners',
-      'publishedAt',
-    ])
     expect(sidebarFieldNames(Media)).toEqual(['topics', 'tags', 'author', 'owners', 'uploadedBy'])
     expect(sidebarFieldNames(Partners)).toEqual(['slug', 'author', 'owners', 'publishedAt'])
   })
@@ -563,7 +553,6 @@ describe('page configuration', () => {
         'posts',
         'events',
         'event-cycles',
-        'documents',
         'partners',
         'locations',
         'member-profiles',
@@ -585,7 +574,6 @@ describe('page configuration', () => {
       'relatedPosts',
       'relatedEvents',
       'relatedEventCycles',
-      'relatedDocuments',
       'breadcrumbs',
       'hierarchyPath',
     ])
@@ -599,7 +587,6 @@ describe('page configuration', () => {
       'relatedPosts',
       'relatedEvents',
       'relatedEventCycles',
-      'relatedDocuments',
     ])
     expect(Tags.admin?.defaultColumns).toContain('group')
     expect(findField(Tags.fields, 'name').admin?.width).toBe('66.667%')
@@ -608,10 +595,6 @@ describe('page configuration', () => {
 
   it('places taxonomy URLs in the sidebar and uses the related-content renderer', () => {
     for (const collection of [Topics, Tags]) {
-      expect(findField(collection.fields, 'relatedDocuments')).toMatchObject({
-        type: 'join',
-        admin: { hidden: true },
-      })
       expect(findField(collection.fields, 'slug')).toMatchObject({
         admin: { position: 'sidebar' },
       })

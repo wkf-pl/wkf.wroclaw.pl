@@ -1,22 +1,15 @@
 import { expect, test } from '@playwright/test'
-import { getPayload, type Payload } from 'payload'
+import { getPayload } from 'payload'
 
 import config from '@/payload.config'
 
-import {
-  createPublishedDocumentFixture,
-  deletePublishedDocumentFixture,
-} from '../helpers/documentFixture'
 import { login } from '../helpers/login'
 import { editorTestUser } from '../helpers/seedUser'
 
-const documentFixtureName = 'e2e-rich-text-link-document'
-let payload: Payload
 let dynamicLabelPostID: number | string
 
 test.beforeAll(async () => {
-  payload = await getPayload({ config })
-  await createPublishedDocumentFixture(payload, documentFixtureName)
+  const payload = await getPayload({ config })
   const posts = await payload.find({
     collection: 'posts',
     depth: 0,
@@ -31,12 +24,6 @@ test.beforeAll(async () => {
   }
 
   dynamicLabelPostID = dynamicLabelPost.id
-})
-
-test.afterAll(async () => {
-  if (payload) {
-    await deletePublishedDocumentFixture(payload, documentFixtureName)
-  }
 })
 
 test('renders dynamic labels for post content blocks', async ({ page }) => {
@@ -100,18 +87,18 @@ test('uses the shared target selector when editing a rich text link', async ({ p
   await targetField.getByRole('combobox').click()
   const options = page.locator('.rs__menu [role="option"]')
   await expect(options.first()).toHaveText('Cykl wydarzeń')
-  await options.filter({ hasText: 'Dokument' }).click()
+  await options.filter({ hasText: /^Wpis$/ }).click()
 
-  const documentField = drawer.locator('#field-document')
-  await expect(documentField).toBeVisible()
+  const postField = drawer.locator('#field-post')
+  await expect(postField).toBeVisible()
   await expect(drawer.getByText('Otwórz w nowej karcie', { exact: true })).toBeVisible()
 
-  await documentField.getByRole('combobox').click()
-  const documentOption = page.locator('.rs__menu [role="option"]').first()
-  const documentLabel = (await documentOption.textContent())?.trim()
-  expect(documentLabel).toBeTruthy()
-  await documentOption.click()
-  await expect(documentField.locator('.rs__single-value')).toContainText(documentLabel ?? '')
+  await postField.getByRole('combobox').click()
+  const postOption = page.locator('.rs__menu [role="option"]').first()
+  const postLabel = (await postOption.textContent())?.trim()
+  expect(postLabel).toBeTruthy()
+  await postOption.click()
+  await expect(postField.locator('.rs__single-value')).toContainText(postLabel ?? '')
   await expect(drawer.locator('#field-linkType')).toHaveValue('internal')
   await expect(drawer.locator('#field-doc')).toHaveValue('[object Object]')
   await drawer.getByRole('button', { name: 'Zapisz zmiany' }).click()
@@ -119,6 +106,6 @@ test('uses the shared target selector when editing a rich text link', async ({ p
 
   await page.locator('.link-edit').click()
 
-  await expect(targetField.locator('.rs__single-value')).toHaveText('Dokument')
-  await expect(documentField.locator('.rs__single-value')).toContainText(documentLabel ?? '')
+  await expect(targetField.locator('.rs__single-value')).toHaveText('Wpis')
+  await expect(postField.locator('.rs__single-value')).toContainText(postLabel ?? '')
 })
