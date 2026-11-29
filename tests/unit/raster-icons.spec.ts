@@ -154,7 +154,21 @@ describe('raster icon library', () => {
       ]),
     )
     expect(selectableRasterIconNames).not.toContain('zoom-in')
-    expect(rasterIconDefinitions.filter(({ selectable }) => !selectable)).toHaveLength(6)
+    expect(
+      rasterIconDefinitions.filter(({ selectable }) => !selectable).map(({ name }) => name),
+    ).toEqual([
+      'category',
+      'file-zip',
+      'file-pdf',
+      'file-txt',
+      'file-md',
+      'file-html',
+      'footer',
+      'profile',
+      'roles',
+      'settings',
+      'zoom-in',
+    ])
   })
 
   it('provides a transparent PNG at the exact source size for every tier', async () => {
@@ -270,6 +284,20 @@ describe('raster icon library', () => {
     expect(markup).toContain('data-icon-size="small"')
     expect(markup).toContain('mask-image:')
     expect(markup).not.toContain('<svg')
+  })
+
+  it('renders the five file formats in their source colors at both sizes', () => {
+    const fileIcons = ['file-zip', 'file-pdf', 'file-txt', 'file-md', 'file-html'] as const
+    for (const name of fileIcons) {
+      for (const size of rasterIconSizes) {
+        const markup = renderToStaticMarkup(createElement(RasterIcon, { name, size }))
+
+        expect(markup).toContain(getRasterIconURL(name, size))
+        expect(markup).toContain('background-image:')
+        expect(markup).toContain('background-color:transparent')
+        expect(markup).not.toContain('mask-image:')
+      }
+    }
   })
 
   it('contains no application SVG assets, elements or data URIs', () => {

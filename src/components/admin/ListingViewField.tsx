@@ -14,6 +14,7 @@ import {
   getLegacyListingDecoration,
 } from '@/modules/content/listing-decoration'
 import {
+  getAttachmentListingFallback,
   getListingComponents,
   listingComponentOptions,
   listingForms,
@@ -29,6 +30,7 @@ import styles from './ListingViewField.module.css'
 
 const layoutLabels = { static: 'Statyczne', carousel: 'Karuzela' }
 const informationKeys = ['title', 'excerpt', 'taxonomy', 'image', 'other'] as const
+const attachmentInformationKeys = ['title', 'excerpt', 'image', 'other'] as const
 const componentLabels = {
   kind: 'Typ treści',
   date: 'Data lub termin',
@@ -49,8 +51,10 @@ function ViewDetails({
   currentView,
   baseDecoration,
   readOnly,
+  attachments = false,
 }: {
   readOnly?: boolean
+  attachments?: boolean
   base?: ListingView
   currentView: ListingView
   baseDecoration?: ListingView['decoration']
@@ -60,13 +64,19 @@ function ViewDetails({
   const components = getListingComponents(currentView)
   const inheritedComponents = base && getListingComponents(base)
   const decoration = currentView.decoration ?? getDefaultListingDecoration(currentView)
+  const visibleInformation = attachments ? attachmentInformationKeys : informationKeys
+  const visibleComponents = attachments
+    ? (['kind', 'date', 'actions'] as const)
+    : (Object.keys(listingComponentOptions) as (keyof typeof listingComponentOptions)[])
+  const titleLabel = attachments ? 'Nazwa pliku' : 'Tytuł'
+  const otherLabel = attachments ? 'Rozmiar pliku' : 'Pozostałe'
   return (
     <div className={styles.controls}>
       <ListingDecorationFields
         base={baseDecoration}
         current={decoration}
         overrides={overrides.decoration}
-        imageEnabled={currentView.form !== 'row' && currentView.information.image}
+        imageEnabled={!attachments && currentView.form !== 'row' && currentView.information.image}
         readOnly={readOnly}
         onChange={(settings) => onChange({ ...overrides, decoration: settings })}
         columnsControl={
@@ -117,10 +127,10 @@ function ViewDetails({
       <fieldset className={styles.settingsGroup}>
         <legend>Składowe na elemencie</legend>
         <div className={styles.information}>
-          {informationKeys.map((key) => {
+          {visibleInformation.map((key) => {
             const component = key === 'title' || key === 'other'
             const label =
-              key === 'title' ? 'Tytuł' : key === 'other' ? 'Pozostałe' : listingInformation[key]
+              key === 'title' ? titleLabel : key === 'other' ? otherLabel : listingInformation[key]
             const inherited = component ? inheritedComponents?.[key] : base?.information[key]
             const disabled = key === 'image' && currentView.form === 'row'
             const enabled =
@@ -170,20 +180,18 @@ function ViewDetails({
           })}
         </div>
         <div className={styles.componentChoices}>
-          {(Object.keys(listingComponentOptions) as (keyof typeof listingComponentOptions)[]).map(
-            (key) => (
-              <ListingViewSelect
-                key={key}
-                readOnly={readOnly}
-                label={componentLabels[key]}
-                options={listingComponentOptions[key]}
-                value={components[key]}
-                onChange={(value) =>
-                  onChange({ ...overrides, components: { ...overrides.components, [key]: value } })
-                }
-              />
-            ),
-          )}
+          {visibleComponents.map((key) => (
+            <ListingViewSelect
+              key={key}
+              readOnly={readOnly}
+              label={componentLabels[key]}
+              options={listingComponentOptions[key]}
+              value={components[key]}
+              onChange={(value) =>
+                onChange({ ...overrides, components: { ...overrides.components, [key]: value } })
+              }
+            />
+          ))}
         </div>
       </fieldset>
     </div>
@@ -203,7 +211,15 @@ export function ListingViewTemplateField({ path, readOnly }: JSONFieldClientProp
   )
 }
 
-export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
+export function AttachmentViewField(properties: JSONFieldClientProps) {
+  return <ListingViewField {...properties} attachments />
+}
+
+export function ListingViewField({
+  path,
+  readOnly,
+  attachments = false,
+}: JSONFieldClientProps & { attachments?: boolean }) {
   const { value, setValue, showError, errorMessage } = useField<unknown>({ path })
   const {
     config: {
@@ -229,8 +245,12 @@ export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
     surfaceHorizontalPosition,
     surfaceVerticalPosition,
   }
-  const fallback =
-    typeof oldView === 'string' && Object.hasOwn(listingPresets, oldView) ? oldView : 'cards'
+  const fallback = attachments
+    ? getAttachmentListingFallback(oldView)
+    : typeof oldView === 'string' && Object.hasOwn(listingPresets, oldView)
+      ? oldView
+      : 'cards'
+  const usesLegacyAttachments = attachments && value == null
   const { preset: storedPreset = fallback, overrides: storedOverrides = {} } =
     parseListingAppearance(value)
   const libraryURL = formatAdminURL({ apiRoute: api, path: '/listing-views', serverURL })
@@ -281,6 +301,10 @@ export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
     Object.keys(overrides.components ?? {}).length
 
   function selectPreset(next: string) {
+    if (attachments && next === 'legacy') {
+      setValue(null)
+      return
+    }
     const template = library.find(({ id }) => next === `shared:${id}`)
     const nextView = resolveListingView(
       { preset: next, overrides },
@@ -302,6 +326,7 @@ export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
   }
 
   const presetOptions = {
+    ...(attachments ? { legacy: 'Widok Załączników' } : {}),
     ...Object.fromEntries(
       library
         .filter((entry) => entry.active !== false || entry.id === selected?.id)
@@ -310,8 +335,8 @@ export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
           entry.active === false ? `${entry.name} (nieaktywny)` : entry.name,
         ]),
     ),
-    ...(detached ? { custom: 'Ustawienia własne' } : {}),
-    ...(!selected && !detached
+    ...(detached || usesLegacyAttachments ? { custom: 'Ustawienia własne' } : {}),
+    ...(!selected && !detached && !usesLegacyAttachments
       ? {
           [preset]: libraryError ? 'Szablon niedostępny' : 'Ładowanie szablonu…',
         }
@@ -326,20 +351,24 @@ export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
             readOnly={readOnly}
             label="Szablon widoku"
             options={presetOptions}
-            value={preset}
+            value={usesLegacyAttachments ? 'legacy' : preset}
             onChange={selectPreset}
           />
           {libraryError ? (
             <p role="status">Biblioteka szablonów jest chwilowo niedostępna.</p>
           ) : null}
           {showError ? <p role="alert">{errorMessage}</p> : null}
-          <details onToggle={(event) => setCustomizationOpen(event.currentTarget.open)}>
+          <details
+            hidden={usesLegacyAttachments}
+            onToggle={(event) => setCustomizationOpen(event.currentTarget.open)}
+          >
             <summary>
               Dostosuj wygląd{!detached && overrideCount > 0 ? ` · ${overrideCount}` : ''}
             </summary>
-            {customizationOpen ? (
+            {customizationOpen && !usesLegacyAttachments ? (
               <>
                 <ViewDetails
+                  attachments={attachments}
                   readOnly={readOnly}
                   base={detached ? undefined : base}
                   baseDecoration={detached ? undefined : baseDecoration}
@@ -390,12 +419,14 @@ export function ListingViewField({ path, readOnly }: JSONFieldClientProps) {
         </fieldset>
         <details
           className={styles.preview}
+          hidden={usesLegacyAttachments}
           onToggle={(event) => setPreviewOpen(event.currentTarget.open)}
         >
           <summary className={styles.previewSummary}>Podgląd wyników</summary>
-          {previewOpen ? (
+          {previewOpen && !usesLegacyAttachments ? (
             <ListingViewPreview
               appearance={value}
+              attachments={attachments}
               blockPath={parentPath.slice(0, -1)}
               fallback={fallback}
               libraryURL={libraryURL}

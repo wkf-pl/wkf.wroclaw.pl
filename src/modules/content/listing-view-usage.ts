@@ -4,7 +4,12 @@ import { APIError, type PayloadRequest } from 'payload'
 import type { ListingView as ListingViewDocument } from '@/payload-types'
 
 import { getTransactionExecutor } from './lock-content-owners'
-import { getListingViewReference, parseListingAppearance, resolveListingView } from './listing-view'
+import {
+  getAttachmentListingFallback,
+  getListingViewReference,
+  parseListingAppearance,
+  resolveListingView,
+} from './listing-view'
 
 const owners = {
   pages: { table: 'pages', title: 'title', trash: true },
@@ -22,6 +27,7 @@ export type ListingUse = {
   id: number | null
   title: string
   path: string
+  blockType: ListingBlockType
   pathNames?: Record<number, string>
   status: 'published' | 'draft'
   inTrash: boolean
@@ -34,7 +40,8 @@ export type ListingViewUsageResult = {
 
 type ViewReference = Pick<ListingViewDocument, 'id' | 'presetKey' | 'settings' | '_status'>
 
-type ListingUseRow = Omit<ListingUse, 'key' | 'pathNames'> & {
+type ListingUseRow = Omit<ListingUse, 'key' | 'pathNames' | 'blockType'> & {
+  block_type: ListingBlockType
   block_id: string
   row_id: string
   version: boolean
@@ -48,16 +55,31 @@ type ListingUseRow = Omit<ListingUse, 'key' | 'pathNames'> & {
   surface_vertical_position: string | null
 }
 
-function blockTable(collection: keyof typeof owners, version: boolean) {
+const listingBlockTypes = ['listing', 'attachments'] as const
+type ListingBlockType = (typeof listingBlockTypes)[number]
+
+function blockTable(
+  collection: keyof typeof owners,
+  version: boolean,
+  blockType: ListingBlockType,
+) {
   const table = owners[collection].table
-  return sql.identifier(`${version ? `_${table}_v` : table}_blocks_listing`)
+  return sql.identifier(`${version ? `_${table}_v` : table}_blocks_${blockType}`)
 }
 
-function templatePredicate(template: ViewReference) {
+function templatePredicate(template: ViewReference, blockType: ListingBlockType) {
+  const fallback =
+    blockType === 'attachments'
+      ? sql`CASE WHEN block.view::text IN ('cards', 'grid') THEN block.view::text ELSE 'compact' END`
+      : sql`COALESCE(block.view::text, 'cards')`
   const preset = template.presetKey
-    ? sql`OR COALESCE(block.appearance->>'preset', block.view::text, 'cards') = ${template.presetKey}`
+    ? sql`OR COALESCE(block.appearance->>'preset', ${fallback}) = ${template.presetKey}`
     : sql.empty()
-  return sql`(block.appearance->>'preset' = ${`shared:${template.id}`} ${preset})`
+  const configured =
+    blockType === 'attachments'
+      ? sql`block.appearance IS NOT NULL AND block.appearance <> 'null'::jsonb AND`
+      : sql.empty()
+  return sql`${configured} (block.appearance->>'preset' = ${`shared:${template.id}`} ${preset})`
 }
 
 async function getUsageExecutor(req: PayloadRequest) {
@@ -90,7 +112,7 @@ async function loadUsageRows(
 ): Promise<ListingUseRow[]> {
   const execute = await getUsageExecutor(req)
   const queries = Object.entries(owners).flatMap(([collection, config]) =>
-    [false, true].map((version) => {
+    [false, true].flatMap((version) => {
       const isGlobal = collection === 'homepage-sections'
       const ownerTable = sql.identifier(version ? `_${config.table}_v` : config.table)
       const ownerID = isGlobal ? sql`NULL::integer` : version ? sql`owner.parent_id` : sql`owner.id`
@@ -107,8 +129,9 @@ async function loadUsageRows(
           ? sql`live.deleted_at IS NOT NULL`
           : sql`owner.deleted_at IS NOT NULL`
         : sql`false`
-      return sql`
-        SELECT ${collection}::text AS collection, ${ownerID} AS id,
+      return listingBlockTypes.map(
+        (blockType) => sql`
+        SELECT ${blockType}::text AS block_type, ${collection}::text AS collection, ${ownerID} AS id,
           COALESCE(${title}, (${ownerID})::text) AS title,
           COALESCE((${status})::text, 'draft') AS status, ${trash} AS "inTrash",
           block._path || '.' || (block._order - 1)::text AS path,
@@ -117,12 +140,13 @@ async function loadUsageRows(
           owner.id AS version_id, ${version}::boolean AS version,
           block.appearance, block.view::text, block.frame::text, block.surface::text,
           block.surface_image_id, block.surface_horizontal_position::text, block.surface_vertical_position::text
-        FROM ${blockTable(collection as keyof typeof owners, version)} block
+        FROM ${blockTable(collection as keyof typeof owners, version, blockType)} block
         JOIN ${ownerTable} owner ON owner.id = block._parent_id
         ${original}
-        WHERE ${templatePredicate(template)}
+        WHERE ${templatePredicate(template, blockType)}
         ${version ? sql`AND owner.latest` : sql.empty()}
-      `
+      `,
+      )
     }),
   )
   const { rows } = await execute(sql`
@@ -135,10 +159,10 @@ async function loadUsageRows(
 function groupUses(rows: ListingUseRow[]) {
   const groups = new Map<string, { use: ListingUse; rows: ListingUseRow[] }>()
   for (const row of rows) {
-    const { collection, id, title, status, inTrash, block_id } = row
+    const { collection, id, title, status, inTrash, block_id, block_type } = row
     const path = row.version ? row.path.replace(/^version\./, '') : row.path
-    const key = JSON.stringify([collection, id, status, block_id || path])
-    const use = { key, collection, id, title, status, inTrash, path }
+    const key = JSON.stringify([collection, id, status, block_type, block_id || path])
+    const use = { key, collection, id, title, status, inTrash, path, blockType: block_type }
     const group = groups.get(key)
     if (group) {
       group.rows.push(row)
@@ -239,7 +263,9 @@ export async function reassignListingViewUses(
     const group = groups.get(key)
     if (!group) throw new APIError('Lista użyć się zmieniła. Odśwież ją i ponów akcję.', 409)
     for (const row of group.rows) {
-      const reference = getListingViewReference(row.appearance, row.view)
+      const view =
+        row.block_type === 'attachments' ? getAttachmentListingFallback(row.view) : row.view
+      const reference = getListingViewReference(row.appearance, view)
       if (
         !reference ||
         ('id' in reference
@@ -253,7 +279,7 @@ export async function reassignListingViewUses(
           ? detachListingView(
               {
                 appearance: row.appearance,
-                view: row.view,
+                view,
                 frame: row.frame,
                 surface: row.surface,
                 surfaceImage: row.surface_image_id,
@@ -263,7 +289,7 @@ export async function reassignListingViewUses(
               template._status === 'published' ? template.settings : undefined,
             )
           : { ...parseListingAppearance(row.appearance), preset: `shared:${targetId}` }
-      const table = blockTable(row.collection, row.version)
+      const table = blockTable(row.collection, row.version, row.block_type)
       // Patch the chosen publication or draft without changing which version Payload treats as latest.
       const currentVersion = row.version
         ? sql`AND EXISTS (

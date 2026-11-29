@@ -1,6 +1,7 @@
 import type { Block, Field, Validate } from 'payload'
 
 import { createContentPresentationFields } from '@/modules/content/content-presentation'
+import { createListingAppearanceField } from './listing-appearance-field'
 import { createListingPaginationRow, createListingTaxonomyRow } from './listing-fields'
 import { validateUniqueRelationshipIds } from '@/modules/content/listing-window'
 import { webRasterImageMimeTypes } from '@/modules/media/media-categories'
@@ -95,7 +96,13 @@ function createMediaListingFields(
         {
           name: 'view',
           type: 'select',
-          admin: { isClearable: false, width: '50%' },
+          admin: {
+            isClearable: false,
+            width: '50%',
+            condition: imagesOnly
+              ? undefined
+              : (_data, siblingData) => siblingData.appearance == null,
+          },
           defaultValue: defaultView,
           label: 'Widok',
           options: [
@@ -157,7 +164,10 @@ export const AttachmentsBlock: Block = {
       },
     },
   },
-  fields: createMediaListingFields('list', false),
+  fields: [
+    ...createMediaListingFields('list', false),
+    createListingAppearanceField({ attachments: true }),
+  ],
   interfaceName: 'AttachmentsBlock',
   labels: {
     plural: 'Załączniki',

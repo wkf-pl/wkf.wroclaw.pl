@@ -90,6 +90,7 @@ import * as migration_20261126_133004_admin_notice from './20261126_133004_admin
 import * as migration_20261126_160000_rebuild_attributed_listing_index from './20261126_160000_rebuild_attributed_listing_index'
 import * as migration_20261126_170412_event_preview_autosave from './20261126_170412_event_preview_autosave'
 import * as migration_20261126_173843_raster_icon_library from './20261126_173843_raster_icon_library'
+import * as migration_20261129_203309_attachment_listing_views from './20261129_203309_attachment_listing_views'
 
 export const migrations = [
   {
@@ -551,5 +552,10 @@ export const migrations = [
     up: migration_20261126_173843_raster_icon_library.up,
     down: migration_20261126_173843_raster_icon_library.down,
     name: '20261126_173843_raster_icon_library',
+  },
+  {
+    up: migration_20261129_203309_attachment_listing_views.up,
+    down: migration_20261129_203309_attachment_listing_views.down,
+    name: '20261129_203309_attachment_listing_views',
   },
 ]

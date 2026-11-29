@@ -128,11 +128,22 @@ export async function resolveContentLeafBlock({
     return createFilterBlockResolution(block.blockType, resolution)
   }
 
+  if (block.blockType === 'mediaGallery' || block.blockType === 'attachments') {
+    const resolution = await resolveMediaBlockSection({
+      block,
+      blockPath: path,
+      pathname,
+      presentationPlacement,
+      searchParams,
+    })
+    return createFilterBlockResolution(block.blockType, resolution)
+  }
+
   const resolution = await resolvePresentedLeafBlock({
-    block: block as PresentedContentLeafBlock,
-    path,
-    pathname,
-    searchParams,
+    block: block as Exclude<
+      PresentedContentLeafBlock,
+      { blockType: 'mediaGallery' | 'attachments' }
+    >,
   })
   if (!resolution.content) {
     return resolution
@@ -153,11 +164,8 @@ export async function resolveContentLeafBlock({
 
 async function resolvePresentedLeafBlock({
   block,
-  path,
-  pathname,
-  searchParams,
-}: Pick<PositionedRendererProperties, 'path' | 'pathname' | 'searchParams'> & {
-  block: PresentedContentLeafBlock
+}: {
+  block: Exclude<PresentedContentLeafBlock, { blockType: 'mediaGallery' | 'attachments' }>
 }): Promise<ContentBlockResolution> {
   switch (block.blockType) {
     case 'richText':
@@ -170,16 +178,6 @@ async function resolvePresentedLeafBlock({
         ),
         hasEmptyFilterBlock: false,
       }
-    case 'mediaGallery':
-    case 'attachments': {
-      const resolution = await resolveMediaBlockSection({
-        block,
-        blockPath: path,
-        pathname,
-        searchParams,
-      })
-      return createFilterBlockResolution(block.blockType, resolution)
-    }
     case 'contentCalendar':
       return {
         content: await ContentCalendarBlockSection({ block }),

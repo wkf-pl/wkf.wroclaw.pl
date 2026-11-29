@@ -11,6 +11,7 @@ type RasterIconDefinition = {
   label: string
   name: string
   selectable: boolean
+  fullColor?: true
 }
 
 type SelectableRasterIconDefinition = Omit<RasterIconDefinition, 'selectable'>
@@ -438,6 +439,46 @@ const selectableRasterIconDefinitions = [
 
 const internalRasterIconDefinitions = [
   { category: 'internal', keywords: [], label: 'Kategoria', name: 'category', selectable: false },
+  {
+    category: 'internal',
+    keywords: [],
+    label: 'Plik ZIP',
+    name: 'file-zip',
+    selectable: false,
+    fullColor: true,
+  },
+  {
+    category: 'internal',
+    keywords: [],
+    label: 'Plik PDF',
+    name: 'file-pdf',
+    selectable: false,
+    fullColor: true,
+  },
+  {
+    category: 'internal',
+    keywords: [],
+    label: 'Plik TXT',
+    name: 'file-txt',
+    selectable: false,
+    fullColor: true,
+  },
+  {
+    category: 'internal',
+    keywords: [],
+    label: 'Plik MD',
+    name: 'file-md',
+    selectable: false,
+    fullColor: true,
+  },
+  {
+    category: 'internal',
+    keywords: [],
+    label: 'Plik HTML',
+    name: 'file-html',
+    selectable: false,
+    fullColor: true,
+  },
   { category: 'internal', keywords: [], label: 'Stopka', name: 'footer', selectable: false },
   { category: 'internal', keywords: [], label: 'Profil', name: 'profile', selectable: false },
   { category: 'internal', keywords: [], label: 'Uprawnienia', name: 'roles', selectable: false },
@@ -455,6 +496,16 @@ export const rasterIconDefinitions = [
 
 export type RasterIconName = (typeof rasterIconDefinitions)[number]['name']
 export type SelectableRasterIconName = (typeof selectableRasterIconDefinitions)[number]['name']
+
+const fullColorRasterIconNames = new Set<RasterIconName>(
+  internalRasterIconDefinitions
+    .filter((definition) => 'fullColor' in definition)
+    .map(({ name }) => name),
+)
+
+export function isFullColorRasterIcon(name: RasterIconName): boolean {
+  return fullColorRasterIconNames.has(name)
+}
 
 export const selectableRasterIconNames = selectableRasterIconDefinitions.map(
   ({ name }) => name,
