@@ -227,7 +227,7 @@ start_maintenance() {
     echo "Staging revision is already inactive: $active_revision"
   fi
   if [[ "$staging_ingress_in_maintenance" == "true" ]]; then
-    wait_for_staging_ingress 503 "$(staging_ingress_url)" /
+    wait_for_ingress_response 503 "$(staging_ingress_url)" /
   fi
   echo "Staging maintenance started after deactivating revision: $active_revision"
 }

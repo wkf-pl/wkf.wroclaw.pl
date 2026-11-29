@@ -41,19 +41,22 @@ get_revision_source_sha() {
 deactivate_revisions_except() {
   local preserved_revision="${1:-}"
   local active_revision
+  local active_revisions
+
+  active_revisions="$(az containerapp revision list \
+    --name "$application_name" \
+    --resource-group "$resource_group_name" \
+    --query '[?properties.active].name' \
+    --output tsv)" || return 1
 
   while IFS= read -r active_revision; do
     if [[ -n "$active_revision" && "$active_revision" != "$preserved_revision" ]]; then
       az containerapp revision deactivate \
         --resource-group "$resource_group_name" \
         --revision "$active_revision" \
-        --output none
+        --output none || return 1
     fi
-  done < <(az containerapp revision list \
-    --name "$application_name" \
-    --resource-group "$resource_group_name" \
-    --query '[?properties.active].name' \
-    --output tsv 2>/dev/null || true)
+  done <<<"$active_revisions"
 }
 
 wait_for_revision_ready() {
