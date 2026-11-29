@@ -74,6 +74,9 @@ previous_source_sha=""
 backup_name="not-requested"
 maintenance_started=false
 staging_ingress_in_maintenance=false
+production_public_url='https://wkf.wroclaw.pl'
+production_maintenance_revision=''
+production_traffic_controlled=false
 source scripts/staging-ingress-mode.sh
 migration_completed=false
 application_update_started=false
@@ -81,12 +84,23 @@ application_update_started=false
 deployment_scripts_directory="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/deployment" && pwd)"
 source "$deployment_scripts_directory/migrations.sh"
 source "$deployment_scripts_directory/revisions.sh"
+source "$deployment_scripts_directory/production-maintenance.sh"
 
 rollback_deployment() {
   local failure_status=$?
 
   trap - ERR
   set +e
+
+  if [[ "$production_traffic_controlled" == "true" ]]; then
+    if ! restore_production_traffic_after_failure; then
+      echo 'Could not verify production traffic after the failed deployment.' >&2
+    fi
+    if [[ "$maintenance_started" == "true" ]]; then
+      echo 'Production maintenance remains in place until the database and a candidate revision are verified.' >&2
+    fi
+    exit "$failure_status"
+  fi
 
   echo "Deployment failed. Starting automatic rollback." >&2
 
@@ -108,7 +122,7 @@ rollback_deployment() {
     local origin_host
     origin_host="$(az containerapp show --resource-group "$resource_group_name" --name "$application_name" \
       --query properties.configuration.ingress.fqdn --output tsv)"
-    if [[ -n "$origin_host" ]] && wait_for_staging_ingress 200 "https://$origin_host" /api/health; then
+    if [[ -n "$origin_host" ]] && wait_for_ingress_response 200 "https://$origin_host" /api/health; then
       set_staging_ingress_mode 0 || echo 'Could not restore traffic through staging ingress.' >&2
     fi
   fi
@@ -124,7 +138,41 @@ if az containerapp show \
   --resource-group "$resource_group_name" \
   --output none 2>/dev/null; then
   application_exists=true
-  previous_revision="$(get_active_revision)"
+  if [[ "$target_environment" == "prod" ]]; then
+    previous_revision="$(get_production_routed_revision)"
+    if [[ "$previous_revision" == "${application_name}"--maintenance-* ]]; then
+      if [[ "$provision_infrastructure" == "true" ]]; then
+        echo 'Production is in maintenance. Resume deployment without infrastructure provisioning.' >&2
+        exit 1
+      fi
+      production_maintenance_revision="$previous_revision"
+      previous_revision="$(az containerapp revision show --name "$application_name" --resource-group "$resource_group_name" \
+        --revision "$production_maintenance_revision" \
+        --query "properties.template.containers[0].env[?name=='WKF_PREVIOUS_REVISION'] | [0].value" --output tsv)"
+      if [[ "$previous_revision" != "${application_name}"--* || "$previous_revision" == "${application_name}"--maintenance-* ]]; then
+        echo 'Could not identify the application revision behind production maintenance.' >&2
+        exit 1
+      fi
+      previous_revision_active="$(az containerapp revision show --name "$application_name" --resource-group "$resource_group_name" \
+        --revision "$previous_revision" --query properties.active --output tsv)"
+      if [[ "${previous_revision_active,,}" != "true" ]]; then
+        if [[ "$run_migrations" != "true" ]]; then
+          echo 'Production is in maintenance and may have unapplied migrations. Resume with --maintenance.' >&2
+          exit 1
+        fi
+        maintenance_started=true
+      fi
+      production_traffic_controlled=true
+    fi
+
+    production_revision_mode="$(az containerapp show --name "$application_name" --resource-group "$resource_group_name" \
+      --query properties.configuration.activeRevisionsMode --output tsv)"
+    if [[ "${production_revision_mode,,}" == "multiple" ]]; then
+      production_traffic_controlled=true
+    fi
+  else
+    previous_revision="$(get_active_revision)"
+  fi
 
   if [[ -z "$previous_revision" ]]; then
     echo "The application exists but has no active revision to use as a rollback point." >&2
@@ -237,10 +285,13 @@ if [[ "$run_migrations" == "true" ]]; then
   fi
 
   if [[ "$application_exists" == "true" ]]; then
+    if [[ "$target_environment" == "prod" ]]; then
+      begin_production_maintenance
+    fi
     maintenance_started=true
-    deactivate_revisions_except
+    deactivate_revisions_except "$production_maintenance_revision"
     if [[ "$staging_ingress_in_maintenance" == "true" ]]; then
-      wait_for_staging_ingress 503 "$(staging_ingress_url)" /
+      wait_for_ingress_response 503 "$(staging_ingress_url)" /
     fi
     echo "Maintenance mode started after deactivating active revisions."
   fi
@@ -258,6 +309,9 @@ if [[ "$run_migrations" == "true" ]]; then
     fi
     bash scripts/run-production-database-operation.sh reconcile-grants "$OPERATIONS_IMAGE_REFERENCE"
   fi
+elif [[ "$target_environment" == "prod" && "$application_exists" == "true" ]]; then
+  begin_production_maintenance
+  echo 'Database migrations were skipped.'
 else
   echo "No migration changes detected; database maintenance was skipped."
 fi
@@ -273,6 +327,17 @@ if [[ "$application_exists" == "false" ]]; then
     --template-file infra/azure/main.bicep \
     --parameters "$parameter_file" \
     --parameters customDomainCertificateId="${CUSTOM_DOMAIN_CERTIFICATE_ID:-}" redirectDomainCertificateId="${REDIRECT_DOMAIN_CERTIFICATE_ID:-}" deployApplication=true location="$azure_location" resourcePrefix="$resource_prefix" sourceSha="$source_sha" \
+    --output none
+elif [[ "$production_traffic_controlled" == "true" ]]; then
+  release_suffix="release-$(date -u +%Y%m%d%H%M%S)-${RANDOM}"
+  az containerapp revision copy \
+    --name "$application_name" \
+    --resource-group "$resource_group_name" \
+    --from-revision "$previous_revision" \
+    --container-name application \
+    --image "$target_image_reference" \
+    --set-env-vars "DEPLOYED_SOURCE_SHA=$source_sha" \
+    --revision-suffix "$release_suffix" \
     --output none
 else
   revision_options=()
@@ -295,7 +360,10 @@ application_fqdn="$(az containerapp show \
   --query properties.configuration.ingress.fqdn \
   --output tsv)"
 
-if [[ "$target_environment" == "staging" ]]; then
+if [[ "$production_traffic_controlled" == "true" ]]; then
+  candidate_revision="${application_name}--${release_suffix}"
+  application_fqdn="$(production_revision_host "$candidate_revision")"
+elif [[ "$target_environment" == "staging" ]]; then
   candidate_revision="$(get_latest_revision)"
   if [[ -z "$candidate_revision" || "$(get_revision_image "$candidate_revision")" != "$target_image_reference" ]]; then
     echo 'Could not identify the staging revision for the requested image.' >&2
@@ -368,15 +436,27 @@ while ((SECONDS < health_deadline)); do
   fi
 
   if [[ "$health_check_succeeded" == "true" ]]; then
-    if [[ "$target_environment" == "staging" ]]; then
-      if ! check_staging_listing_page "https://$application_fqdn"; then
+    if [[ "$target_environment" == "staging" || -n "$production_maintenance_revision" ]]; then
+      if ! check_deployed_listing_page "https://$application_fqdn"; then
         echo "Deployment check ${health_check_attempt}: /aktualnosci did not render a CMS listing on $candidate_revision." >&2
         sleep 5
         continue
       fi
       echo "Verified CMS listing: https://$application_fqdn/aktualnosci"
     fi
-    trap - ERR
+    if [[ "$production_traffic_controlled" == "true" ]]; then
+      finish_production_traffic "$candidate_revision"
+      trap - ERR
+      if ! az containerapp revision set-mode --name "$application_name" --resource-group "$resource_group_name" \
+        --mode single --output none; then
+        echo 'Production traffic is healthy on the candidate. Could not return Container Apps to single revision mode.' >&2
+      fi
+      if ! deactivate_revisions_except "$candidate_revision"; then
+        echo 'Production traffic is healthy on the candidate. Could not deactivate the unused revisions.' >&2
+      fi
+    else
+      trap - ERR
+    fi
     if [[ "$staging_ingress_in_maintenance" == "true" ]]; then
       set_staging_ingress_mode 0
     fi

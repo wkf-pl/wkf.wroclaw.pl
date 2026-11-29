@@ -39,7 +39,7 @@ curl() {
   [[ "\${!#}" == 'https://candidate.example.test/aktualnosci' ]] || return 1
   printf '%s\n%s\n' "$PAGE_CONTENT" "$PAGE_STATUS"
 }
-check_staging_listing_page https://candidate.example.test`,
+check_deployed_listing_page https://candidate.example.test`,
       ],
       {
         env: {

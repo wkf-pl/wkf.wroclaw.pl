@@ -54,7 +54,7 @@ RUN node --import tsx/esm scripts/generate-maintenance-pages.tsx /maintenance-pa
 
 FROM nginx:1.30.0-alpine AS maintenance-ingress
 
-ENV MAINTENANCE_ENABLED=0
+ENV MAINTENANCE_ENABLED=0 INGRESS_PORT=8080
 COPY infra/azure/maintenance/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=maintenance-pages /maintenance-pages /opt/wkf/errors
 

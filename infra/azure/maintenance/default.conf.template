@@ -3,7 +3,7 @@ map $host $maintenance_enabled {
 }
 
 server {
-    listen 8080;
+    listen ${INGRESS_PORT};
     root /opt/wkf/errors;
 
     error_page 502 /_ingress/errors/502.html;
