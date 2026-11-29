@@ -61,7 +61,7 @@ test('configures unique permission resources with Polish labels', async ({ page 
   await expect(secondResourceField).toBeVisible()
   await secondResourceField.getByRole('combobox').click()
   await expect(page.locator('.rs__menu').getByText('Media', { exact: true })).toHaveCount(0)
-  await expect(page.locator('.rs__menu').getByText('Dokumenty', { exact: true })).toBeVisible()
+  await expect(page.locator('.rs__menu').getByText('Dokumenty', { exact: true })).toHaveCount(0)
   await expect(page.locator('.rs__menu').getByText('Aliasy adresów', { exact: true })).toBeVisible()
   await expect(page.locator('.rs__menu').getByText(/^Dokumenty:/)).toHaveCount(0)
   await expect(
