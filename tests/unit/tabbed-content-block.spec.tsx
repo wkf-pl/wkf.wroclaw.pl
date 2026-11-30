@@ -3,7 +3,7 @@
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
-import type { ArrayField, BlocksField, Field, GroupField } from 'payload'
+import type { ArrayField, Block, BlocksField, Field, GroupField } from 'payload'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { SectionGroupRenderer } from '@/app/(frontend)/_components/ContentLayoutRenderer'
@@ -11,6 +11,7 @@ import { TabbedContentFrame } from '@/app/(frontend)/_components/TabbedContentFr
 import { TabbedContentBlock } from '@/blocks/TabbedContent'
 import { createContentLayoutField } from '@/modules/content/layout-field'
 import { walkContentLeafBlocks } from '@/modules/content/walk-content-leaf-blocks'
+import { PageTemplateTabbedContentBlock } from '@/modules/page-templates/page-template-blocks'
 
 import { readFrontendStyles } from '../helpers/frontend-styles'
 
@@ -24,14 +25,14 @@ function findNamedField(fields: Field[], name: string): Field | undefined {
   }
 }
 
-function getTabsField(): ArrayField {
-  const tabsField = findNamedField(TabbedContentBlock.fields, 'tabs')
+function getTabsField(block: Block = TabbedContentBlock): ArrayField {
+  const tabsField = findNamedField(block.fields, 'tabs')
   if (!tabsField || tabsField.type !== 'array') throw new Error('Missing tabs field')
   return tabsField
 }
 
-function getTabBlocksField(): BlocksField {
-  const blocksField = findNamedField(getTabsField().fields, 'blocks')
+function getBlocksField(fields: Field[]): BlocksField {
+  const blocksField = findNamedField(fields, 'blocks')
   if (!blocksField || blocksField.type !== 'blocks') throw new Error('Missing tab blocks field')
   return blocksField
 }
@@ -44,9 +45,11 @@ describe('tabbed content block', () => {
     })
   })
 
-  it('defines two default tabs and excludes nested section groups', () => {
+  it('defines two default tabs and keeps section groups out of template tabs', () => {
     const tabsField = getTabsField()
-    const blockSlugs = getTabBlocksField().blocks.map((block) => block.slug)
+    const blockSlugs = getBlocksField(
+      getTabsField(PageTemplateTabbedContentBlock).fields,
+    ).blocks.map((block) => block.slug)
 
     expect(tabsField).toMatchObject({
       defaultValue: [
@@ -193,6 +196,54 @@ describe('tabbed content block', () => {
     expect(markup).toContain('class="tabbedContent"')
     expect(markup).toContain('Treść pierwszej zakładki')
     expect(markup).toContain('Treść drugiej zakładki')
+  })
+
+  it('renders tabs nested in a column and follows the same path when walking content', async () => {
+    const sectionGroup = {
+      blockType: 'sectionGroup',
+      sections: [
+        {
+          blocks: [
+            {
+              blockType: 'columnLayout',
+              columns: [
+                {
+                  width: 6,
+                  blocks: [
+                    {
+                      blockType: 'tabs',
+                      tabs: [
+                        {
+                          label: 'Pierwsza',
+                          blocks: [{ blockType: 'heading', heading: 'Nagłówek w kolumnie' }],
+                        },
+                        { label: 'Druga' },
+                      ],
+                    },
+                  ],
+                },
+                { width: 6 },
+              ],
+            },
+          ],
+        },
+      ],
+    } as const
+    const rendered = await SectionGroupRenderer({
+      block: sectionGroup as never,
+      document: {} as never,
+      path: 'layout.0',
+      pathname: '/test',
+      searchParams: {},
+    })
+
+    expect(renderToStaticMarkup(rendered)).toContain('Nagłówek w kolumnie')
+    expect([...walkContentLeafBlocks([sectionGroup])]).toMatchObject([
+      {
+        block: { blockType: 'heading' },
+        path: 'layout.0.sections.0.blocks.0.columns.0.blocks.0.tabs.0.blocks.0',
+      },
+    ])
   })
 
   it('keeps the event-frame hierarchy and responsive menu layout in frontend styles', () => {

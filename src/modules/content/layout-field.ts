@@ -1,11 +1,45 @@
-import type { BlocksField } from 'payload'
+import type { Block, BlocksField } from 'payload'
 
 import {
-  ColumnLayoutBlock,
-  SectionGroupBlock,
-  TabbedContentBlock,
+  createColumnLayoutBlock,
+  createSectionGroupBlock,
+  createTabbedContentBlock,
   contentLeafBlocks,
 } from '@/blocks'
+
+import {
+  allowedChildLayouts,
+  enforceContentLayoutNesting,
+  maximumContentLayoutDepth,
+  type ContentLayoutSlug,
+} from './layout-nesting'
+
+const layoutBlockFactories = {
+  columnLayout: { create: createColumnLayoutBlock, interfaceName: 'ColumnLayoutBlock' },
+  sectionGroup: { create: createSectionGroupBlock, interfaceName: 'SectionGroupBlock' },
+  tabs: { create: createTabbedContentBlock, interfaceName: 'TabbedContentBlock' },
+}
+
+function createLayoutBlock(slug: ContentLayoutSlug, depth: number): Block {
+  const { create, interfaceName } = layoutBlockFactories[slug]
+  const canNestLayouts = depth < maximumContentLayoutDepth
+  const block = create({
+    interfaceName: depth === 1 ? interfaceName : `${interfaceName}Level${depth}`,
+    layoutBlocks: canNestLayouts
+      ? allowedChildLayouts[slug].map((child) => createLayoutBlock(child, depth + 1))
+      : [],
+  })
+  if (!canNestLayouts) {
+    // The deepest variants have the same SQL fields as their outer variants.
+    // All of their child block types are already registered at the top level.
+    block.custom = { ...block.custom, reuseAncestorBlockTable: true }
+  }
+  return block
+}
+
+const contentLayoutBlocks = (Object.keys(layoutBlockFactories) as ContentLayoutSlug[]).map((slug) =>
+  createLayoutBlock(slug, 1),
+)
 
 const emptyRichTextDocument = {
   root: {
@@ -36,7 +70,8 @@ export function createContentLayoutField(label: string): BlocksField {
     admin: {
       initCollapsed: false,
     },
-    blocks: [...contentLeafBlocks, ColumnLayoutBlock, SectionGroupBlock, TabbedContentBlock],
+    blocks: [...contentLeafBlocks, ...contentLayoutBlocks],
+    hooks: { beforeChange: [enforceContentLayoutNesting] },
     defaultValue: [
       {
         blockType: 'richText',

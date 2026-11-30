@@ -1,3 +1,4 @@
+import { sql } from '@payloadcms/db-postgres'
 import sharp from 'sharp'
 import { getPayload, type Payload } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
@@ -10,6 +11,7 @@ import { createIntegrationAuthor, deleteIntegrationAuthor } from '../helpers/int
 
 const pageSlug = 'integration-content-composition'
 const invalidPageSlug = 'integration-content-composition-pdf'
+const nestedPageSlug = 'integration-content-composition-nesting'
 const imageFilename = 'integration-content-surface.png'
 const imageAlt = 'Decorative integration surface'
 const pdfAlt = 'Integration PDF'
@@ -62,12 +64,33 @@ function richText(text: string) {
   }
 }
 
+function columnLayout<Block>(...blocks: Block[]) {
+  return {
+    blockType: 'columnLayout' as const,
+    columnSeparators: 'none' as const,
+    columns: [{ width: 6, blocks }, { width: 6 }],
+    verticalAlignment: 'start' as const,
+  }
+}
+
+function sectionGroup<Block>(...blocks: Block[]) {
+  return { blockType: 'sectionGroup' as const, sections: [{ blocks }] }
+}
+
+function tabbedContent<Block>(...blocks: Block[]) {
+  return {
+    blockType: 'tabs' as const,
+    footerAlignment: 'center' as const,
+    tabs: [{ label: 'Pierwsza', blocks }, { label: 'Druga' }],
+  }
+}
+
 async function cleanup(): Promise<void> {
   if (!payload) return
   await payload.delete({
     collection: 'pages',
     overrideAccess: true,
-    where: { slug: { in: [pageSlug, invalidPageSlug] } },
+    where: { slug: { in: [pageSlug, invalidPageSlug, nestedPageSlug] } },
   })
   await payload.delete({
     collection: 'media',
@@ -117,6 +140,67 @@ afterAll(async () => {
 })
 
 describe('content composition integration', () => {
+  it('round-trips new and existing layout placements through published content and versions', async () => {
+    const layout = [
+      columnLayout(tabbedContent(sectionGroup(richText('Grupa w zakładce w kolumnie')))),
+      columnLayout(tabbedContent(columnLayout(richText('Ponowny układ kolumnowy')))),
+      columnLayout(sectionGroup(richText('Grupa w kolumnie'))),
+      tabbedContent(sectionGroup(richText('Grupa w zakładce'))),
+      tabbedContent(columnLayout(tabbedContent(richText('Ponowne zakładki')))),
+      sectionGroup(tabbedContent(columnLayout(richText('Dotychczasowe zagnieżdżenie')))),
+    ] satisfies Page['layout']
+    const nestedPage = await payload.create({
+      collection: 'pages',
+      data: {
+        _status: 'published',
+        author: author.id,
+        layout,
+        slug: nestedPageSlug,
+        title: 'Zagnieżdżenia układów',
+      },
+    })
+
+    const restored = await payload.findByID({ collection: 'pages', id: nestedPage.id, depth: 0 })
+    expect(restored.layout).toMatchObject(layout)
+    const versions = await payload.findVersions({
+      collection: 'pages',
+      depth: 0,
+      where: { parent: { equals: nestedPage.id } },
+    })
+    expect(versions.docs[0]?.version.layout).toMatchObject(layout)
+
+    const innerColumnPath = 'layout.1.columns.0.blocks.0.tabs.0.blocks'
+    const publishedColumn = await payload.db.drizzle.execute(sql`
+      SELECT "_path"
+      FROM "pages_blocks_column_layout"
+      WHERE "_parent_id" = ${nestedPage.id} AND "_path" = ${innerColumnPath}
+    `)
+    const versionColumn = await payload.db.drizzle.execute(sql`
+      SELECT "_path"
+      FROM "_pages_v_blocks_column_layout"
+      WHERE "_parent_id" = ${versions.docs[0]?.id} AND "_path" = ${`version.${innerColumnPath}`}
+    `)
+    expect(publishedColumn.rows).toEqual([{ _path: innerColumnPath }])
+    expect(versionColumn.rows).toEqual([{ _path: `version.${innerColumnPath}` }])
+
+    const invalidLayout = [
+      columnLayout(tabbedContent(sectionGroup(tabbedContent(richText('Czwarty układ'))))),
+    ]
+    for (const draft of [false, true]) {
+      await expect(
+        payload.update({
+          collection: 'pages',
+          id: nestedPage.id,
+          draft,
+          data: { layout: invalidLayout as unknown as Page['layout'] },
+        }),
+      ).rejects.toMatchObject({
+        status: 400,
+        message: 'Można zagnieździć maksymalnie 3 bloki układu na jednej ścieżce.',
+      })
+    }
+  })
+
   it('saves and versions text blocks and rich content badge styles', async () => {
     const styles = ['plain', 'lead', 'compact', 'badge', 'emphasizedBadge'] as const
     const created = await payload.create({

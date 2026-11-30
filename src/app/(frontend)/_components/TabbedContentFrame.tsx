@@ -35,6 +35,7 @@ export function TabbedContentFrame({
   headerRight?: ReactNode
   tabs: TabbedContentFrameTab[]
 }) {
+  const parentTabHasOpened = useTabHasOpened()
   const [activeTabIndex, setActiveTabIndex] = useState(0)
   const [openedTabIDs, setOpenedTabIDs] = useState<string[]>([])
   const tabButtons = useRef<Array<HTMLButtonElement | null>>([])
@@ -125,7 +126,10 @@ export function TabbedContentFrame({
             >
               <div className="tabbedContentPanelInner">
                 <TabHasOpenedContext
-                  value={activeTabIndex === tabIndex || openedTabIDs.includes(tab.id)}
+                  value={
+                    parentTabHasOpened &&
+                    (activeTabIndex === tabIndex || openedTabIDs.includes(tab.id))
+                  }
                 >
                   {tab.content}
                 </TabHasOpenedContext>
