@@ -272,7 +272,10 @@ test('opens a saved Event draft with the standard preview button', async ({ page
   })
 
   try {
-    const anonymousPreview = await request.get(`/preview?collection=events&slug=${slug}`)
+    // Close the anonymous connection before the interactive preview opens.
+    const anonymousPreview = await request.get(`/preview?collection=events&slug=${slug}`, {
+      headers: { Connection: 'close' },
+    })
     expect(anonymousPreview.status()).toBe(403)
     await login({ page, user: editorTestUser })
     await page.goto(`/admin/collections/events/${event.id}`)
