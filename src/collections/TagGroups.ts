@@ -5,6 +5,7 @@ import {
   invalidateAllPublicDataAfterChange,
   invalidateAllPublicDataAfterDelete,
 } from '@/modules/cache/invalidate-public-data'
+import { currentJSONListingReferenceQueries } from '@/modules/content/layout-storage'
 import { getTransactionExecutor } from '@/modules/content/lock-content-owners'
 import { populateSlugFromName } from '@/modules/content/slug'
 import { createRasterIconField } from '@/modules/icons/fields'
@@ -70,15 +71,22 @@ export const TagGroups: CollectionConfig = {
       async ({ id, req }) => {
         const execute = await tagGroupExecutor(req)
         const usesGroup = sql`tag_groups_id = ${id} AND path ~ '(^|[.])(filterTagGroups|relationshipValue)$'`
-        const queries = listingOwners.flatMap((owner) => {
-          const versions = sql.identifier(`_${owner}_v`)
-          return [
-            sql`SELECT 1 FROM ${sql.identifier(`${owner}_rels`)} WHERE ${usesGroup}`,
-            sql`SELECT 1 FROM ${sql.identifier(`_${owner}_v_rels`)} relationship
+        const queries = req.payload.db.blocksAsJSON
+          ? currentJSONListingReferenceQueries(sql`
+              block.value @> jsonb_build_object('filterTagGroups', jsonb_build_array(${Number(id)}::integer))
+              OR block.value @> jsonb_build_object('conditions', jsonb_build_array(
+                jsonb_build_object('relationshipValue', jsonb_build_object('relationTo', 'tag-groups', 'value', ${Number(id)}::integer))
+              ))
+            `)
+          : listingOwners.flatMap((owner) => {
+              const versions = sql.identifier(`_${owner}_v`)
+              return [
+                sql`SELECT 1 FROM ${sql.identifier(`${owner}_rels`)} WHERE ${usesGroup}`,
+                sql`SELECT 1 FROM ${sql.identifier(`_${owner}_v_rels`)} relationship
                 JOIN ${versions} version ON relationship.parent_id = version.id
                 WHERE version.latest AND ${usesGroup}`,
-          ]
-        })
+              ]
+            })
         const result = await execute(sql`${sql.join(queries, sql` UNION ALL `)} LIMIT 1`)
         if (result.rows.length) {
           throw new APIError('Najpierw usuń odwołania do tej grupy z konfiguracji Listingów.', 400)

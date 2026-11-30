@@ -3,6 +3,7 @@ import { APIError, type PayloadRequest } from 'payload'
 
 import type { ListingView as ListingViewDocument } from '@/payload-types'
 
+import { layoutColumns } from './layout-storage'
 import { getTransactionExecutor } from './lock-content-owners'
 import {
   getAttachmentListingFallback,
@@ -10,6 +11,7 @@ import {
   parseListingAppearance,
   resolveListingView,
 } from './listing-view'
+import { walkContentLeafBlocks } from './walk-content-leaf-blocks'
 
 const owners = {
   pages: { table: 'pages', title: 'title', trash: true },
@@ -53,6 +55,12 @@ type ListingUseRow = Omit<ListingUse, 'key' | 'pathNames' | 'blockType'> & {
   surface_image_id: number | null
   surface_horizontal_position: string | null
   surface_vertical_position: string | null
+  storage?: {
+    column: string
+    path: string[]
+    block: Record<string, unknown>
+    pathNames: Record<number, string>
+  }
 }
 
 const listingBlockTypes = ['listing', 'attachments'] as const
@@ -106,16 +114,16 @@ export async function lockListingViewTemplate(
   return rows[0] as ViewReference | undefined
 }
 
-async function loadUsageRows(
-  req: PayloadRequest,
-  template: ViewReference,
-): Promise<ListingUseRow[]> {
-  const execute = await getUsageExecutor(req)
-  const queries = Object.entries(owners).flatMap(([collection, config]) =>
-    [false, true].flatMap((version) => {
-      const isGlobal = collection === 'homepage-sections'
+function listingOwnersSQL() {
+  return Object.entries(owners).flatMap(([collection, config]) =>
+    [false, true].map((version) => {
       const ownerTable = sql.identifier(version ? `_${config.table}_v` : config.table)
-      const ownerID = isGlobal ? sql`NULL::integer` : version ? sql`owner.parent_id` : sql`owner.id`
+      const ownerID =
+        collection === 'homepage-sections'
+          ? sql`NULL::integer`
+          : version
+            ? sql`owner.parent_id`
+            : sql`owner.id`
       const title = config.title
         ? sql`owner.${sql.identifier(`${version ? 'version_' : ''}${config.title}`)}::text`
         : sql`'Sekcje strony głównej'`
@@ -129,31 +137,142 @@ async function loadUsageRows(
           ? sql`live.deleted_at IS NOT NULL`
           : sql`owner.deleted_at IS NOT NULL`
         : sql`false`
-      return listingBlockTypes.map(
+      const columns = sql`${collection}::text AS collection, ${ownerID} AS id,
+        COALESCE(${title}, (${ownerID})::text) AS title, COALESCE(${status}::text, 'draft') AS status,
+        ${trash} AS "inTrash", owner.id AS version_id, ${version}::boolean AS version`
+      return {
+        collection: collection as keyof typeof owners,
+        version,
+        ownerTable,
+        columns,
+        original,
+        latest: version ? sql`AND owner.latest` : sql.empty(),
+      }
+    }),
+  )
+}
+
+async function loadUsageRows(
+  req: PayloadRequest,
+  template: ViewReference,
+): Promise<ListingUseRow[]> {
+  if (req.payload.db.blocksAsJSON) return loadJSONUsageRows(req, template)
+  const execute = await getUsageExecutor(req)
+  const queries = listingOwnersSQL().flatMap(
+    ({ collection, version, ownerTable, columns, original, latest }) =>
+      listingBlockTypes.map(
         (blockType) => sql`
-        SELECT ${blockType}::text AS block_type, ${collection}::text AS collection, ${ownerID} AS id,
-          COALESCE(${title}, (${ownerID})::text) AS title,
-          COALESCE((${status})::text, 'draft') AS status, ${trash} AS "inTrash",
+        SELECT ${columns}, ${blockType}::text AS block_type,
           block._path || '.' || (block._order - 1)::text AS path,
           block.id::text AS row_id,
           ${version ? sql`block._uuid` : sql`block.id`} AS block_id,
-          owner.id AS version_id, ${version}::boolean AS version,
           block.appearance, block.view::text, block.frame::text, block.surface::text,
           block.surface_image_id, block.surface_horizontal_position::text, block.surface_vertical_position::text
-        FROM ${blockTable(collection as keyof typeof owners, version, blockType)} block
+        FROM ${blockTable(collection, version, blockType)} block
         JOIN ${ownerTable} owner ON owner.id = block._parent_id
         ${original}
         WHERE ${templatePredicate(template, blockType)}
-        ${version ? sql`AND owner.latest` : sql.empty()}
+        ${latest}
       `,
-      )
-    }),
+      ),
   )
   const { rows } = await execute(sql`
     ${sql.join(queries, sql` UNION ALL `)}
     ORDER BY title, collection, id, path, status, version
   `)
   return rows as ListingUseRow[]
+}
+
+type JSONLayoutRow = Pick<
+  ListingUseRow,
+  'collection' | 'id' | 'title' | 'status' | 'inTrash' | 'version' | 'version_id'
+> & {
+  layout: unknown
+  root: string
+  column: string
+}
+
+async function loadJSONUsageRows(
+  req: PayloadRequest,
+  template: ViewReference,
+): Promise<ListingUseRow[]> {
+  const execute = await getUsageExecutor(req)
+  const queries = listingOwnersSQL().flatMap(
+    ({ collection, version, ownerTable, columns, original, latest }) =>
+      layoutColumns(collection, version).map(({ path, column }) => {
+        const layout = sql`owner.${sql.identifier(column)}`
+        return sql`
+          SELECT ${columns}, ${path}::text AS root,
+            ${column}::text AS "column", ${layout} AS layout
+          FROM ${ownerTable} owner ${original}
+          WHERE jsonb_path_exists(${layout}, 'strict $.** ? (@.blockType == "listing" || @.blockType == "attachments")', '{}', true)
+          ${latest}
+        `
+      }),
+  )
+  const { rows } = await execute(
+    sql`${sql.join(queries, sql` UNION ALL `)} ORDER BY title, collection, id`,
+  )
+  const matchesByOwner = new Map<string, ListingUseRow[]>()
+  for (const { layout, root, column, ...owner } of rows as JSONLayoutRow[]) {
+    const key = JSON.stringify([owner.title, owner.collection, owner.id])
+    const matches = matchesByOwner.get(key) ?? []
+    matchesByOwner.set(key, matches)
+    for (const { block, path } of walkContentLeafBlocks(layout, root)) {
+      const { blockType, appearance } = block
+      if (blockType !== 'listing' && blockType !== 'attachments') continue
+      if (blockType === 'attachments' && appearance == null) continue
+      const view = typeof block.view === 'string' ? block.view : null
+      const preset =
+        appearance && typeof appearance === 'object' && 'preset' in appearance
+          ? appearance.preset
+          : undefined
+      const fallback =
+        blockType === 'attachments' ? getAttachmentListingFallback(view) : (view ?? 'cards')
+      if (
+        preset !== `shared:${template.id}` &&
+        (!template.presetKey || (preset ?? fallback) !== template.presetKey)
+      )
+        continue
+
+      const prefixLength = root.split('.').length
+      const segments = path.split('.').slice(prefixLength)
+      const blockID = typeof block.id === 'string' ? block.id : ''
+      matches.push({
+        ...owner,
+        block_type: blockType,
+        block_id: blockID,
+        row_id: blockID,
+        path: owner.version ? 'version.' + path : path,
+        appearance,
+        view,
+        frame: typeof block.frame === 'string' ? block.frame : null,
+        surface: typeof block.surface === 'string' ? block.surface : null,
+        surface_image_id: typeof block.surfaceImage === 'number' ? block.surfaceImage : null,
+        surface_horizontal_position:
+          typeof block.surfaceHorizontalPosition === 'string'
+            ? block.surfaceHorizontalPosition
+            : null,
+        surface_vertical_position:
+          typeof block.surfaceVerticalPosition === 'string' ? block.surfaceVerticalPosition : null,
+        storage: {
+          column,
+          path: segments,
+          block,
+          pathNames: readPathNames(layout, segments, prefixLength),
+        },
+      })
+    }
+  }
+  // The SQL query sorts owners using the database collation. Preserve the
+  // relational path/status ordering within each owner after expanding its JSON.
+  return [...matchesByOwner.values()].flatMap((matches) =>
+    matches.sort((left, right) => {
+      if (left.path !== right.path) return left.path < right.path ? -1 : 1
+      if (left.status !== right.status) return left.status === 'draft' ? -1 : 1
+      return Number(left.version) - Number(right.version)
+    }),
+  )
 }
 
 function groupUses(rows: ListingUseRow[]) {
@@ -191,7 +310,7 @@ async function loadListingPathSource(req: PayloadRequest, row: ListingUseRow, ro
     : db.findOne({ collection: row.collection, req, select, where })
 }
 
-function readPathNames(document: unknown, segments: string[]): Record<number, string> {
+function readPathNames(document: unknown, segments: string[], offset = 0): Record<number, string> {
   const names: Record<number, string> = {}
   let value = document
   for (const [index, segment] of segments.entries()) {
@@ -202,7 +321,7 @@ function readPathNames(document: unknown, segments: string[]): Record<number, st
     const name = [row.name, row.blockName, row.label].find(
       (candidate): candidate is string => typeof candidate === 'string' && candidate.trim() !== '',
     )
-    if (name) names[index] = name.trim()
+    if (name) names[index + offset] = name.trim()
   }
   return names
 }
@@ -216,6 +335,7 @@ export async function findListingViewUses(
   return Promise.all(
     [...groups.values()].map(async ({ use, rows }) => {
       const row = rows.find(({ version }) => version === (use.status === 'draft')) ?? rows[0]
+      if (row.storage) return { ...use, pathNames: row.storage.pathNames }
       const segments = use.path.split('.')
       const root = segments[0]
       const key = JSON.stringify([row.collection, row.version, row.version_id, root])
@@ -289,6 +409,27 @@ export async function reassignListingViewUses(
               template._status === 'published' ? template.settings : undefined,
             )
           : { ...parseListingAppearance(row.appearance), preset: `shared:${targetId}` }
+      const jsonStorage = row.storage
+      if (jsonStorage) {
+        const ownerTable = owners[row.collection].table
+        const table = sql.identifier(row.version ? `_${ownerTable}_v` : ownerTable)
+        const column = sql.identifier(jsonStorage.column)
+        const path = sql`ARRAY[${sql.join(
+          jsonStorage.path.map((segment) => sql`${segment}`),
+          sql`, `,
+        )}]::text[]`
+        // Compare the chosen block at its original position to detect concurrent edits or moves.
+        const result = await execute(sql`
+          UPDATE ${table}
+          SET ${column} = jsonb_set(${column}, ${path} || ARRAY['appearance'], ${JSON.stringify(appearance)}::jsonb)
+          WHERE id = ${row.version_id} ${row.version ? sql`AND latest` : sql.empty()}
+            AND ${column} #> ${path} = ${JSON.stringify(jsonStorage.block)}::jsonb
+          RETURNING id
+        `)
+        if (result.rows.length !== 1)
+          throw new APIError('Lista użyć się zmieniła. Odśwież ją i ponów akcję.', 409)
+        continue
+      }
       const table = blockTable(row.collection, row.version, row.block_type)
       // Patch the chosen publication or draft without changing which version Payload treats as latest.
       const currentVersion = row.version

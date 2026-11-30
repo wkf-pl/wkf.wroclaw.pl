@@ -1,0 +1,7409 @@
+{
+  "nodes": [
+    {
+      "type": "select",
+      "name": "source",
+      "required": true,
+      "index": true,
+      "options": [
+        {
+          "label": "pages",
+          "value": "pages"
+        },
+        {
+          "label": "posts",
+          "value": "posts"
+        },
+        {
+          "label": "events",
+          "value": "events"
+        },
+        {
+          "label": "event-cycles",
+          "value": "event-cycles"
+        },
+        {
+          "label": "partners",
+          "value": "partners"
+        },
+        {
+          "label": "locations",
+          "value": "locations"
+        },
+        {
+          "label": "member-profiles",
+          "value": "member-profiles"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "name": "sourceDocumentId",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "date",
+      "name": "sourceUpdatedAt",
+      "required": true
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "normalizedTitle",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "tagSearchIndex",
+      "required": true
+    },
+    {
+      "type": "text",
+      "name": "relatedTargetSearchIndex",
+      "required": true
+    },
+    {
+      "type": "relationship",
+      "name": "relatedTargets",
+      "hasMany": true,
+      "relationTo": [
+        "pages",
+        "posts",
+        "events",
+        "event-cycles",
+        "partners",
+        "locations",
+        "member-profiles"
+      ]
+    },
+    {
+      "type": "text",
+      "name": "url",
+      "required": true
+    },
+    {
+      "type": "textarea",
+      "name": "excerpt"
+    },
+    {
+      "type": "checkbox",
+      "name": "hasSignificantDate",
+      "index": true,
+      "defaultValue": false
+    },
+    {
+      "type": "checkbox",
+      "name": "isInactiveLocation",
+      "defaultValue": false
+    },
+    {
+      "type": "date",
+      "name": "searchDate",
+      "index": true
+    },
+    {
+      "type": "relationship",
+      "name": "searchAuthor",
+      "index": true,
+      "relationTo": "users"
+    },
+    {
+      "type": "date",
+      "name": "significantDate",
+      "index": true
+    },
+    {
+      "type": "date",
+      "name": "eventStartAt",
+      "index": true
+    },
+    {
+      "type": "date",
+      "name": "eventEndAt",
+      "index": true
+    },
+    {
+      "type": "upload",
+      "name": "heroImage",
+      "relationTo": "media"
+    },
+    {
+      "type": "relationship",
+      "name": "topics",
+      "hasMany": true,
+      "relationTo": "topics"
+    },
+    {
+      "type": "relationship",
+      "name": "tags",
+      "hasMany": true,
+      "relationTo": "tags"
+    },
+    {
+      "type": "text",
+      "name": "contentParent",
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "ancestorSearchIndex",
+      "defaultValue": "|"
+    },
+    {
+      "type": "text",
+      "name": "topicSearchIndex",
+      "defaultValue": "|"
+    },
+    {
+      "type": "relationship",
+      "name": "parentPage",
+      "index": true,
+      "relationTo": "pages"
+    },
+    {
+      "type": "relationship",
+      "name": "eventCycle",
+      "index": true,
+      "relationTo": "event-cycles"
+    },
+    {
+      "type": "select",
+      "name": "templateKey",
+      "required": true,
+      "unique": true,
+      "index": true,
+      "options": [
+        {
+          "label": "Blog",
+          "value": "blog-index"
+        },
+        {
+          "label": "Wydarzenia",
+          "value": "events-index"
+        },
+        {
+          "label": "Klubowicze",
+          "value": "members-index"
+        },
+        {
+          "label": "Wpisy z tagiem",
+          "value": "tag-detail"
+        },
+        {
+          "label": "Wpisy na temat",
+          "value": "topic-detail"
+        },
+        {
+          "label": "Szczegóły wydarzenia",
+          "value": "event-detail"
+        },
+        {
+          "label": "Szczegóły cyklu wydarzeń",
+          "value": "event-cycle-detail"
+        },
+        {
+          "label": "Szczegóły partnera",
+          "value": "partner-detail"
+        },
+        {
+          "label": "Profil klubowicza",
+          "value": "member-detail"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "renderingMode",
+      "required": true,
+      "defaultValue": "legacy",
+      "options": [
+        {
+          "label": "Układ wbudowany",
+          "value": "legacy"
+        },
+        {
+          "label": "Układ z szablonu",
+          "value": "template"
+        }
+      ]
+    },
+    {
+      "type": "relationship",
+      "name": "previewTarget",
+      "relationTo": ["tags", "topics", "events", "event-cycles", "partners", "member-profiles"],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "upload",
+      "name": "heroImage",
+      "relationTo": "media",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "textStyle",
+      "defaultValue": "default",
+      "options": [
+        {
+          "label": "Tekst podstawowy",
+          "value": "default"
+        },
+        {
+          "label": "Tekst wprowadzający",
+          "value": "lead"
+        },
+        {
+          "label": "Tekst kompaktowy",
+          "value": "note"
+        },
+        {
+          "label": "Etykieta",
+          "value": "badge"
+        },
+        {
+          "label": "Etykieta wyróżniona",
+          "value": "emphasizedBadge"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "frame",
+      "dbName": "fr",
+      "defaultValue": "none",
+      "options": [
+        {
+          "label": "Brak",
+          "value": "none"
+        },
+        {
+          "label": "Obrys",
+          "value": "outline"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "surface",
+      "dbName": "sf",
+      "defaultValue": "transparent",
+      "options": [
+        {
+          "label": "Przezroczysta",
+          "value": "transparent"
+        },
+        {
+          "label": "Domyślna",
+          "value": "default"
+        },
+        {
+          "label": "Subtelna",
+          "value": "subtle"
+        },
+        {
+          "label": "Odwrócona",
+          "value": "inverse"
+        },
+        {
+          "label": "Obraz",
+          "value": "image"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [29, 30, 31]
+    },
+    {
+      "type": "upload",
+      "name": "surfaceImage",
+      "relationTo": "media",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "surfaceHorizontalPosition",
+      "dbName": "sf_x",
+      "defaultValue": "center",
+      "options": [
+        {
+          "label": "Lewa",
+          "value": "left"
+        },
+        {
+          "label": "Środek",
+          "value": "center"
+        },
+        {
+          "label": "Prawa",
+          "value": "right"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "surfaceVerticalPosition",
+      "dbName": "sf_y",
+      "defaultValue": "middle",
+      "options": [
+        {
+          "label": "Góra",
+          "value": "top"
+        },
+        {
+          "label": "Środek",
+          "value": "middle"
+        },
+        {
+          "label": "Dół",
+          "value": "bottom"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [33, 34, 35]
+    },
+    {
+      "type": "ui",
+      "name": "surfacePreview",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "richText",
+      "name": "content",
+      "required": true
+    },
+    {
+      "type": "text",
+      "name": "id"
+    },
+    {
+      "type": "text",
+      "name": "blockName",
+      "required": false
+    },
+    {
+      "slug": "richText",
+      "fields": [32, 36, 37, 38, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "style",
+      "defaultValue": "plain",
+      "options": [
+        {
+          "label": "Tekst wprowadzający",
+          "value": "lead"
+        },
+        {
+          "label": "Tekst podstawowy",
+          "value": "plain"
+        },
+        {
+          "label": "Tekst kompaktowy",
+          "value": "compact"
+        },
+        {
+          "label": "Etykieta",
+          "value": "badge"
+        },
+        {
+          "label": "Etykieta wyróżniona",
+          "value": "emphasizedBadge"
+        }
+      ]
+    },
+    {
+      "type": "richText",
+      "name": "text",
+      "required": true
+    },
+    {
+      "slug": "fieldRowText",
+      "fields": [42, 43, 39, 40]
+    },
+    {
+      "type": "text",
+      "name": "heading"
+    },
+    {
+      "type": "select",
+      "name": "headingLevel",
+      "required": true,
+      "defaultValue": "h2",
+      "options": [
+        {
+          "label": "H2",
+          "value": "h2"
+        },
+        {
+          "label": "H3",
+          "value": "h3"
+        },
+        {
+          "label": "H4",
+          "value": "h4"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [45, 46]
+    },
+    {
+      "type": "select",
+      "name": "headingIconName",
+      "options": [
+        {
+          "label": "Administrator",
+          "value": "admin"
+        },
+        {
+          "label": "Alias",
+          "value": "alias"
+        },
+        {
+          "label": "Aparat",
+          "value": "camera"
+        },
+        {
+          "label": "Astronauta",
+          "value": "astronaut"
+        },
+        {
+          "label": "Bilet",
+          "value": "ticket"
+        },
+        {
+          "label": "Bluesky",
+          "value": "bluesky"
+        },
+        {
+          "label": "Buława",
+          "value": "mace"
+        },
+        {
+          "label": "Butelka many",
+          "value": "bottle-mana"
+        },
+        {
+          "label": "Cthulhu",
+          "value": "cthulhu"
+        },
+        {
+          "label": "Czas",
+          "value": "time"
+        },
+        {
+          "label": "Czaszka",
+          "value": "skull"
+        },
+        {
+          "label": "D&D 5e",
+          "value": "dnd5"
+        },
+        {
+          "label": "Data i czas",
+          "value": "date-time"
+        },
+        {
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "label": "Dokument",
+          "value": "document"
+        },
+        {
+          "label": "Dynia halloweenowa",
+          "value": "pumpkin-halloween"
+        },
+        {
+          "label": "E-mail",
+          "value": "mail"
+        },
+        {
+          "label": "Edycja",
+          "value": "edit"
+        },
+        {
+          "label": "Facebook",
+          "value": "facebook"
+        },
+        {
+          "label": "Filtr",
+          "value": "filter"
+        },
+        {
+          "label": "Gitara",
+          "value": "guitar"
+        },
+        {
+          "label": "Globus",
+          "value": "globe"
+        },
+        {
+          "label": "Gra planszowa",
+          "value": "board-game"
+        },
+        {
+          "label": "Grupa użytkowników",
+          "value": "user-group"
+        },
+        {
+          "label": "Gwiazda",
+          "value": "star"
+        },
+        {
+          "label": "Instagram",
+          "value": "instagram"
+        },
+        {
+          "label": "Kalendarz",
+          "value": "calendar"
+        },
+        {
+          "label": "Kapelusz",
+          "value": "hat"
+        },
+        {
+          "label": "Karabin",
+          "value": "gun"
+        },
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Karty do gry",
+          "value": "playing-cards"
+        },
+        {
+          "label": "Klucz",
+          "value": "key"
+        },
+        {
+          "label": "Kolekcja",
+          "value": "collection"
+        },
+        {
+          "label": "Koło zębate",
+          "value": "cog"
+        },
+        {
+          "label": "Komedia",
+          "value": "comedy"
+        },
+        {
+          "label": "Komentarz",
+          "value": "comment"
+        },
+        {
+          "label": "Kompas",
+          "value": "compass"
+        },
+        {
+          "label": "Konfetti",
+          "value": "confetti"
+        },
+        {
+          "label": "Korona",
+          "value": "crown"
+        },
+        {
+          "label": "Kość",
+          "value": "dice"
+        },
+        {
+          "label": "Kość k10",
+          "value": "d10"
+        },
+        {
+          "label": "Kość k12",
+          "value": "d12"
+        },
+        {
+          "label": "Kość k20",
+          "value": "d20"
+        },
+        {
+          "label": "Kość k4",
+          "value": "d4"
+        },
+        {
+          "label": "Kość k6",
+          "value": "d6"
+        },
+        {
+          "label": "Kość k8",
+          "value": "d8"
+        },
+        {
+          "label": "Kropla wody",
+          "value": "water-drop"
+        },
+        {
+          "label": "Kryształowa kula",
+          "value": "crystal-ball"
+        },
+        {
+          "label": "Książka",
+          "value": "book"
+        },
+        {
+          "label": "Kula ognia",
+          "value": "fireball"
+        },
+        {
+          "label": "LARP",
+          "value": "larp"
+        },
+        {
+          "label": "Link zewnętrzny",
+          "value": "external-link"
+        },
+        {
+          "label": "LinkedIn",
+          "value": "linkedin"
+        },
+        {
+          "label": "Lokalizacja",
+          "value": "location"
+        },
+        {
+          "label": "Łuk",
+          "value": "bow"
+        },
+        {
+          "label": "Mag",
+          "value": "mage"
+        },
+        {
+          "label": "Mapa piracka",
+          "value": "pirate-map"
+        },
+        {
+          "label": "Maska Guya Fawkesa",
+          "value": "vendetta"
+        },
+        {
+          "label": "Messenger",
+          "value": "messenger"
+        },
+        {
+          "label": "Miecz",
+          "value": "sword"
+        },
+        {
+          "label": "Mikstura",
+          "value": "potion"
+        },
+        {
+          "label": "Muzyka",
+          "value": "music"
+        },
+        {
+          "label": "Nagłówek",
+          "value": "header"
+        },
+        {
+          "label": "Obraz",
+          "value": "image"
+        },
+        {
+          "label": "Ogłoszenie",
+          "value": "announcement"
+        },
+        {
+          "label": "Oko",
+          "value": "eye"
+        },
+        {
+          "label": "Partnerstwo",
+          "value": "partner"
+        },
+        {
+          "label": "PDF",
+          "value": "pdf"
+        },
+        {
+          "label": "Pieczęć",
+          "value": "seal"
+        },
+        {
+          "label": "Pionek",
+          "value": "pawn"
+        },
+        {
+          "label": "Pióro",
+          "value": "quill"
+        },
+        {
+          "label": "Płomień",
+          "value": "flame"
+        },
+        {
+          "label": "Pobieranie",
+          "value": "download"
+        },
+        {
+          "label": "Recenzja",
+          "value": "review"
+        },
+        {
+          "label": "Różdżka",
+          "value": "wand"
+        },
+        {
+          "label": "RSS",
+          "value": "rss"
+        },
+        {
+          "label": "Science fiction",
+          "value": "sf"
+        },
+        {
+          "label": "Seans",
+          "value": "seance"
+        },
+        {
+          "label": "Skrzyżowane strzały",
+          "value": "arrows"
+        },
+        {
+          "label": "Slack",
+          "value": "slack"
+        },
+        {
+          "label": "Społeczność",
+          "value": "users"
+        },
+        {
+          "label": "Star Trek",
+          "value": "star-trek"
+        },
+        {
+          "label": "Star Wars: Imperium",
+          "value": "star-wars-empire"
+        },
+        {
+          "label": "Star Wars: Rebelia",
+          "value": "star-wars-rebel-alliance"
+        },
+        {
+          "label": "Steampunk",
+          "value": "steampunk"
+        },
+        {
+          "label": "Strona główna",
+          "value": "home"
+        },
+        {
+          "label": "Strzała",
+          "value": "arrow"
+        },
+        {
+          "label": "Strzałka w lewo",
+          "value": "arrow-left"
+        },
+        {
+          "label": "Strzałka w prawo",
+          "value": "arrow-right"
+        },
+        {
+          "label": "Superbohater",
+          "value": "superhero"
+        },
+        {
+          "label": "Szablon",
+          "value": "template"
+        },
+        {
+          "label": "Szablon listingu",
+          "value": "listing-template"
+        },
+        {
+          "label": "Szturmowiec",
+          "value": "stormtrooper"
+        },
+        {
+          "label": "Ścieżka dźwiękowa",
+          "value": "soundtrack"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Tarcza",
+          "value": "shield"
+        },
+        {
+          "label": "Topór",
+          "value": "axe"
+        },
+        {
+          "label": "Treść",
+          "value": "content"
+        },
+        {
+          "label": "Twitch",
+          "value": "twitch"
+        },
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Użytkownik",
+          "value": "user"
+        },
+        {
+          "label": "Wahadłowiec",
+          "value": "shuttle"
+        },
+        {
+          "label": "Wizytówka",
+          "value": "profile-card"
+        },
+        {
+          "label": "Wojownik",
+          "value": "fighter"
+        },
+        {
+          "label": "Wpis na blogu",
+          "value": "blog-post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        },
+        {
+          "label": "Wypełniona gwiazda",
+          "value": "filled-star"
+        },
+        {
+          "label": "Wyszukiwanie",
+          "value": "search"
+        },
+        {
+          "label": "YouTube",
+          "value": "youtube"
+        },
+        {
+          "label": "Zablokowane",
+          "value": "locked"
+        },
+        {
+          "label": "Zmiana hasła",
+          "value": "change-password"
+        },
+        {
+          "label": "Zwój",
+          "value": "scroll"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "name": "iconInverted",
+      "defaultValue": false
+    },
+    {
+      "type": "row",
+      "fields": [48, 49]
+    },
+    {
+      "slug": "heading",
+      "fields": [47, 50, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "layout",
+      "required": true,
+      "defaultValue": "inline",
+      "options": [
+        {
+          "label": "W jednym wierszu",
+          "value": "inline"
+        },
+        {
+          "label": "Jeden pod drugim",
+          "value": "stacked"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "alignment",
+      "required": true,
+      "defaultValue": "start",
+      "options": [
+        {
+          "label": "Do początku",
+          "value": "start"
+        },
+        {
+          "label": "Do środka",
+          "value": "center"
+        },
+        {
+          "label": "Do końca",
+          "value": "end"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [52, 53]
+    },
+    {
+      "type": "text",
+      "name": "label"
+    },
+    {
+      "type": "select",
+      "name": "appearance",
+      "dbName": "appearance",
+      "required": true,
+      "defaultValue": "link",
+      "options": [
+        {
+          "label": "Odnośnik",
+          "value": "link"
+        },
+        {
+          "label": "Przycisk główny",
+          "value": "primaryButton"
+        },
+        {
+          "label": "Przycisk dodatkowy",
+          "value": "secondaryButton"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [55, 56]
+    },
+    {
+      "type": "select",
+      "name": "iconName",
+      "options": [
+        {
+          "label": "Administrator",
+          "value": "admin"
+        },
+        {
+          "label": "Alias",
+          "value": "alias"
+        },
+        {
+          "label": "Aparat",
+          "value": "camera"
+        },
+        {
+          "label": "Astronauta",
+          "value": "astronaut"
+        },
+        {
+          "label": "Bilet",
+          "value": "ticket"
+        },
+        {
+          "label": "Bluesky",
+          "value": "bluesky"
+        },
+        {
+          "label": "Buława",
+          "value": "mace"
+        },
+        {
+          "label": "Butelka many",
+          "value": "bottle-mana"
+        },
+        {
+          "label": "Cthulhu",
+          "value": "cthulhu"
+        },
+        {
+          "label": "Czas",
+          "value": "time"
+        },
+        {
+          "label": "Czaszka",
+          "value": "skull"
+        },
+        {
+          "label": "D&D 5e",
+          "value": "dnd5"
+        },
+        {
+          "label": "Data i czas",
+          "value": "date-time"
+        },
+        {
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "label": "Dokument",
+          "value": "document"
+        },
+        {
+          "label": "Dynia halloweenowa",
+          "value": "pumpkin-halloween"
+        },
+        {
+          "label": "E-mail",
+          "value": "mail"
+        },
+        {
+          "label": "Edycja",
+          "value": "edit"
+        },
+        {
+          "label": "Facebook",
+          "value": "facebook"
+        },
+        {
+          "label": "Filtr",
+          "value": "filter"
+        },
+        {
+          "label": "Gitara",
+          "value": "guitar"
+        },
+        {
+          "label": "Globus",
+          "value": "globe"
+        },
+        {
+          "label": "Gra planszowa",
+          "value": "board-game"
+        },
+        {
+          "label": "Grupa użytkowników",
+          "value": "user-group"
+        },
+        {
+          "label": "Gwiazda",
+          "value": "star"
+        },
+        {
+          "label": "Instagram",
+          "value": "instagram"
+        },
+        {
+          "label": "Kalendarz",
+          "value": "calendar"
+        },
+        {
+          "label": "Kapelusz",
+          "value": "hat"
+        },
+        {
+          "label": "Karabin",
+          "value": "gun"
+        },
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Karty do gry",
+          "value": "playing-cards"
+        },
+        {
+          "label": "Klucz",
+          "value": "key"
+        },
+        {
+          "label": "Kolekcja",
+          "value": "collection"
+        },
+        {
+          "label": "Koło zębate",
+          "value": "cog"
+        },
+        {
+          "label": "Komedia",
+          "value": "comedy"
+        },
+        {
+          "label": "Komentarz",
+          "value": "comment"
+        },
+        {
+          "label": "Kompas",
+          "value": "compass"
+        },
+        {
+          "label": "Konfetti",
+          "value": "confetti"
+        },
+        {
+          "label": "Korona",
+          "value": "crown"
+        },
+        {
+          "label": "Kość",
+          "value": "dice"
+        },
+        {
+          "label": "Kość k10",
+          "value": "d10"
+        },
+        {
+          "label": "Kość k12",
+          "value": "d12"
+        },
+        {
+          "label": "Kość k20",
+          "value": "d20"
+        },
+        {
+          "label": "Kość k4",
+          "value": "d4"
+        },
+        {
+          "label": "Kość k6",
+          "value": "d6"
+        },
+        {
+          "label": "Kość k8",
+          "value": "d8"
+        },
+        {
+          "label": "Kropla wody",
+          "value": "water-drop"
+        },
+        {
+          "label": "Kryształowa kula",
+          "value": "crystal-ball"
+        },
+        {
+          "label": "Książka",
+          "value": "book"
+        },
+        {
+          "label": "Kula ognia",
+          "value": "fireball"
+        },
+        {
+          "label": "LARP",
+          "value": "larp"
+        },
+        {
+          "label": "Link zewnętrzny",
+          "value": "external-link"
+        },
+        {
+          "label": "LinkedIn",
+          "value": "linkedin"
+        },
+        {
+          "label": "Lokalizacja",
+          "value": "location"
+        },
+        {
+          "label": "Łuk",
+          "value": "bow"
+        },
+        {
+          "label": "Mag",
+          "value": "mage"
+        },
+        {
+          "label": "Mapa piracka",
+          "value": "pirate-map"
+        },
+        {
+          "label": "Maska Guya Fawkesa",
+          "value": "vendetta"
+        },
+        {
+          "label": "Messenger",
+          "value": "messenger"
+        },
+        {
+          "label": "Miecz",
+          "value": "sword"
+        },
+        {
+          "label": "Mikstura",
+          "value": "potion"
+        },
+        {
+          "label": "Muzyka",
+          "value": "music"
+        },
+        {
+          "label": "Nagłówek",
+          "value": "header"
+        },
+        {
+          "label": "Obraz",
+          "value": "image"
+        },
+        {
+          "label": "Ogłoszenie",
+          "value": "announcement"
+        },
+        {
+          "label": "Oko",
+          "value": "eye"
+        },
+        {
+          "label": "Partnerstwo",
+          "value": "partner"
+        },
+        {
+          "label": "PDF",
+          "value": "pdf"
+        },
+        {
+          "label": "Pieczęć",
+          "value": "seal"
+        },
+        {
+          "label": "Pionek",
+          "value": "pawn"
+        },
+        {
+          "label": "Pióro",
+          "value": "quill"
+        },
+        {
+          "label": "Płomień",
+          "value": "flame"
+        },
+        {
+          "label": "Pobieranie",
+          "value": "download"
+        },
+        {
+          "label": "Recenzja",
+          "value": "review"
+        },
+        {
+          "label": "Różdżka",
+          "value": "wand"
+        },
+        {
+          "label": "RSS",
+          "value": "rss"
+        },
+        {
+          "label": "Science fiction",
+          "value": "sf"
+        },
+        {
+          "label": "Seans",
+          "value": "seance"
+        },
+        {
+          "label": "Skrzyżowane strzały",
+          "value": "arrows"
+        },
+        {
+          "label": "Slack",
+          "value": "slack"
+        },
+        {
+          "label": "Społeczność",
+          "value": "users"
+        },
+        {
+          "label": "Star Trek",
+          "value": "star-trek"
+        },
+        {
+          "label": "Star Wars: Imperium",
+          "value": "star-wars-empire"
+        },
+        {
+          "label": "Star Wars: Rebelia",
+          "value": "star-wars-rebel-alliance"
+        },
+        {
+          "label": "Steampunk",
+          "value": "steampunk"
+        },
+        {
+          "label": "Strona główna",
+          "value": "home"
+        },
+        {
+          "label": "Strzała",
+          "value": "arrow"
+        },
+        {
+          "label": "Strzałka w lewo",
+          "value": "arrow-left"
+        },
+        {
+          "label": "Strzałka w prawo",
+          "value": "arrow-right"
+        },
+        {
+          "label": "Superbohater",
+          "value": "superhero"
+        },
+        {
+          "label": "Szablon",
+          "value": "template"
+        },
+        {
+          "label": "Szablon listingu",
+          "value": "listing-template"
+        },
+        {
+          "label": "Szturmowiec",
+          "value": "stormtrooper"
+        },
+        {
+          "label": "Ścieżka dźwiękowa",
+          "value": "soundtrack"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Tarcza",
+          "value": "shield"
+        },
+        {
+          "label": "Topór",
+          "value": "axe"
+        },
+        {
+          "label": "Treść",
+          "value": "content"
+        },
+        {
+          "label": "Twitch",
+          "value": "twitch"
+        },
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Użytkownik",
+          "value": "user"
+        },
+        {
+          "label": "Wahadłowiec",
+          "value": "shuttle"
+        },
+        {
+          "label": "Wizytówka",
+          "value": "profile-card"
+        },
+        {
+          "label": "Wojownik",
+          "value": "fighter"
+        },
+        {
+          "label": "Wpis na blogu",
+          "value": "blog-post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        },
+        {
+          "label": "Wypełniona gwiazda",
+          "value": "filled-star"
+        },
+        {
+          "label": "Wyszukiwanie",
+          "value": "search"
+        },
+        {
+          "label": "YouTube",
+          "value": "youtube"
+        },
+        {
+          "label": "Zablokowane",
+          "value": "locked"
+        },
+        {
+          "label": "Zmiana hasła",
+          "value": "change-password"
+        },
+        {
+          "label": "Zwój",
+          "value": "scroll"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "actionSource",
+      "dbName": "action_source",
+      "required": true,
+      "defaultValue": "standard",
+      "options": [
+        {
+          "label": "Standardowy",
+          "value": "standard"
+        },
+        {
+          "label": "Akcja bieżącego elementu",
+          "value": "contextAction"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "contextAction",
+      "dbName": "context_action",
+      "options": [
+        {
+          "label": "Dodaj do kalendarza",
+          "value": "eventCalendar"
+        },
+        {
+          "label": "Otwórz w Mapach",
+          "value": "eventMap"
+        },
+        {
+          "label": "Subskrybuj cykl",
+          "value": "eventCycleCalendar"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [59, 60]
+    },
+    {
+      "type": "select",
+      "name": "targetType",
+      "dbName": "target",
+      "required": true,
+      "defaultValue": "custom",
+      "options": [
+        {
+          "label": "Cykl wydarzeń",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Główny adres serwisu",
+          "value": "siteContactEmail"
+        },
+        {
+          "label": "Partner",
+          "value": "partner"
+        },
+        {
+          "label": "Strona",
+          "value": "page"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Temat",
+          "value": "topic"
+        },
+        {
+          "label": "Własny adres",
+          "value": "custom"
+        },
+        {
+          "label": "Wpis",
+          "value": "post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "eventCycle",
+      "dbName": "cycle",
+      "relationTo": "event-cycles",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "topic",
+      "dbName": "cat",
+      "relationTo": "topics",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "partner",
+      "dbName": "partner",
+      "relationTo": "partners",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "page",
+      "dbName": "page",
+      "relationTo": "pages",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "tag",
+      "dbName": "tag",
+      "relationTo": "tags",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "post",
+      "dbName": "post",
+      "relationTo": "posts",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "event",
+      "dbName": "event",
+      "relationTo": "events",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [62, 63, 64, 65, 66, 67, 68, 69]
+    },
+    {
+      "type": "select",
+      "name": "customScheme",
+      "dbName": "scheme",
+      "defaultValue": "https",
+      "options": [
+        {
+          "label": "https://",
+          "value": "https"
+        },
+        {
+          "label": "http://",
+          "value": "http"
+        },
+        {
+          "label": "mailto:",
+          "value": "mailto"
+        },
+        {
+          "label": "tel:",
+          "value": "tel"
+        },
+        {
+          "label": "/",
+          "value": "path"
+        },
+        {
+          "label": "#",
+          "value": "anchor"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "text",
+      "name": "customAddress",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [71, 72]
+    },
+    {
+      "type": "text",
+      "name": "emailSubject",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "textarea",
+      "name": "emailBody",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [74, 75]
+    },
+    {
+      "type": "checkbox",
+      "name": "openInNewTab",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "array",
+      "name": "items",
+      "required": true,
+      "fields": [57, 58, 61, 70, 73, 76, 77, 39]
+    },
+    {
+      "slug": "actionLinks",
+      "fields": [54, 78, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "field",
+      "required": true,
+      "options": [
+        {
+          "label": "Nazwa",
+          "value": "name"
+        },
+        {
+          "label": "Opis",
+          "value": "description"
+        },
+        {
+          "label": "Hierarchia tematów",
+          "value": "hierarchy"
+        },
+        {
+          "label": "Typ wydarzenia",
+          "value": "eventType"
+        },
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Opis",
+          "value": "excerpt"
+        },
+        {
+          "label": "Cykl",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Termin",
+          "value": "eventTime"
+        },
+        {
+          "label": "Miejsce",
+          "value": "eventLocation"
+        },
+        {
+          "label": "Publiczność",
+          "value": "eventAudience"
+        },
+        {
+          "label": "Liczba miejsc",
+          "value": "eventCapacity"
+        },
+        {
+          "label": "Partnerzy",
+          "value": "partners"
+        },
+        {
+          "label": "Organizatorzy",
+          "value": "organizers"
+        },
+        {
+          "label": "Strona internetowa",
+          "value": "website"
+        },
+        {
+          "label": "Nazwa publiczna",
+          "value": "publicName"
+        },
+        {
+          "label": "Funkcja w klubie",
+          "value": "clubFunction"
+        },
+        {
+          "label": "O mnie",
+          "value": "about"
+        },
+        {
+          "label": "Kanały kontaktu",
+          "value": "contactChannels"
+        },
+        {
+          "label": "Powiązane strony",
+          "value": "relatedPages"
+        },
+        {
+          "label": "Powiązane wpisy",
+          "value": "relatedPosts"
+        },
+        {
+          "label": "Powiązane wydarzenia",
+          "value": "relatedEvents"
+        },
+        {
+          "label": "Powiązane cykle wydarzeń",
+          "value": "relatedEventCycles"
+        },
+        {
+          "label": "Data modyfikacji",
+          "value": "updatedAt"
+        },
+        {
+          "label": "Temat nadrzędny",
+          "value": "parent"
+        },
+        {
+          "label": "Pełna ścieżka",
+          "value": "fullTitle"
+        },
+        {
+          "label": "Ścieżka nawigacji",
+          "value": "breadcrumbs"
+        },
+        {
+          "label": "Obraz główny",
+          "value": "heroImage"
+        },
+        {
+          "label": "Treść",
+          "value": "layout"
+        },
+        {
+          "label": "Autor",
+          "value": "author"
+        },
+        {
+          "label": "Data publikacji",
+          "value": "publishedAt"
+        },
+        {
+          "label": "Tematy",
+          "value": "topics"
+        },
+        {
+          "label": "Sposób podania czasu",
+          "value": "timeMode"
+        },
+        {
+          "label": "Początek",
+          "value": "startAt"
+        },
+        {
+          "label": "Koniec",
+          "value": "endAt"
+        },
+        {
+          "label": "Nazwa miejsca",
+          "value": "location.venueName"
+        },
+        {
+          "label": "Strona WWW miejsca",
+          "value": "location.venueWebsite"
+        },
+        {
+          "label": "Ulica i numer",
+          "value": "location.streetAddress"
+        },
+        {
+          "label": "Kod pocztowy",
+          "value": "location.postalCode"
+        },
+        {
+          "label": "Miejscowość",
+          "value": "location.city"
+        },
+        {
+          "label": "Mapa Google",
+          "value": "location.mapEmbedURL"
+        },
+        {
+          "label": "Kraj",
+          "value": "location.country"
+        },
+        {
+          "label": "Uczestnictwo",
+          "value": "participation"
+        },
+        {
+          "label": "Tryb limitu miejsc",
+          "value": "capacityMode"
+        },
+        {
+          "label": "Limit miejsc",
+          "value": "capacity"
+        },
+        {
+          "label": "Linki zewnętrzne",
+          "value": "externalLinks"
+        },
+        {
+          "label": "Cykl użyty do ustawienia danych domyślnych",
+          "value": "defaultsAppliedCycle"
+        },
+        {
+          "label": "UID wpisu w kalendarzu",
+          "value": "calendarUID"
+        },
+        {
+          "label": "Wersja wpisu w kalendarzu",
+          "value": "calendarRevision"
+        },
+        {
+          "label": "Sygnatura wpisu w kalendarzu",
+          "value": "calendarFingerprint"
+        },
+        {
+          "label": "Klucz subskrypcji kalendarza",
+          "value": "calendarFeedKey"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Tytuł",
+          "value": "eventDefaults.title"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Rodzaj wydarzenia",
+          "value": "eventDefaults.eventType"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Obraz główny",
+          "value": "eventDefaults.heroImage"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Streszczenie",
+          "value": "eventDefaults.excerpt"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Treść",
+          "value": "eventDefaults.layout"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Tematy",
+          "value": "eventDefaults.topics"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Tagi",
+          "value": "eventDefaults.tags"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Interwał",
+          "value": "eventDefaults.recurrenceType"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Co ile tygodni",
+          "value": "eventDefaults.weekInterval"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Dzień miesiąca",
+          "value": "eventDefaults.monthDay"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Tydzień miesiąca",
+          "value": "eventDefaults.weekOfMonth"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Dzień tygodnia",
+          "value": "eventDefaults.recurrenceWeekday"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Liczba dni",
+          "value": "eventDefaults.defaultDayCount"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Godzina rozpoczęcia",
+          "value": "eventDefaults.defaultStartTime"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Godzina zakończenia",
+          "value": "eventDefaults.defaultEndTime"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Nazwa miejsca",
+          "value": "eventDefaults.location.venueName"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Strona WWW miejsca",
+          "value": "eventDefaults.location.venueWebsite"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Ulica i numer",
+          "value": "eventDefaults.location.streetAddress"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Kod pocztowy",
+          "value": "eventDefaults.location.postalCode"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Miejscowość",
+          "value": "eventDefaults.location.city"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Mapa Google",
+          "value": "eventDefaults.location.mapEmbedURL"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Kraj",
+          "value": "eventDefaults.location.country"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Uczestnictwo",
+          "value": "eventDefaults.participation"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Tryb limitu miejsc",
+          "value": "eventDefaults.capacityMode"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Limit miejsc",
+          "value": "eventDefaults.capacity"
+        },
+        {
+          "label": "Domyślne dane wydarzenia — Linki zewnętrzne",
+          "value": "eventDefaults.externalLinks"
+        },
+        {
+          "label": "Zdjęcie",
+          "value": "photo"
+        },
+        {
+          "label": "Zainteresowania",
+          "value": "interests"
+        },
+        {
+          "label": "Gry",
+          "value": "games"
+        },
+        {
+          "label": "Tematy kontaktu",
+          "value": "contactTopics"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "variant",
+      "required": true,
+      "options": [
+        {
+          "label": "Nagłówek główny",
+          "value": "primaryHeading"
+        },
+        {
+          "label": "Nagłówek sekcji",
+          "value": "sectionHeading"
+        },
+        {
+          "label": "Nadtytuł",
+          "value": "eyebrow"
+        },
+        {
+          "label": "Tekst wprowadzający",
+          "value": "lead"
+        },
+        {
+          "label": "Tekst podstawowy",
+          "value": "body"
+        },
+        {
+          "label": "Tekst kompaktowy",
+          "value": "compact"
+        },
+        {
+          "label": "W jednym wierszu",
+          "value": "inline"
+        },
+        {
+          "label": "Lista",
+          "value": "list"
+        },
+        {
+          "label": "Pastylki",
+          "value": "pills"
+        },
+        {
+          "label": "Etykieta",
+          "value": "badge"
+        },
+        {
+          "label": "Etykieta wyróżniona",
+          "value": "emphasizedBadge"
+        },
+        {
+          "label": "Standardowo",
+          "legacy": true,
+          "value": "icon"
+        },
+        {
+          "label": "Standardowo",
+          "value": "plain"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [80, 81]
+    },
+    {
+      "slug": "currentItemField",
+      "fields": [82, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "iconName",
+      "required": true,
+      "options": [
+        {
+          "label": "Administrator",
+          "value": "admin"
+        },
+        {
+          "label": "Alias",
+          "value": "alias"
+        },
+        {
+          "label": "Aparat",
+          "value": "camera"
+        },
+        {
+          "label": "Astronauta",
+          "value": "astronaut"
+        },
+        {
+          "label": "Bilet",
+          "value": "ticket"
+        },
+        {
+          "label": "Bluesky",
+          "value": "bluesky"
+        },
+        {
+          "label": "Buława",
+          "value": "mace"
+        },
+        {
+          "label": "Butelka many",
+          "value": "bottle-mana"
+        },
+        {
+          "label": "Cthulhu",
+          "value": "cthulhu"
+        },
+        {
+          "label": "Czas",
+          "value": "time"
+        },
+        {
+          "label": "Czaszka",
+          "value": "skull"
+        },
+        {
+          "label": "D&D 5e",
+          "value": "dnd5"
+        },
+        {
+          "label": "Data i czas",
+          "value": "date-time"
+        },
+        {
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "label": "Dokument",
+          "value": "document"
+        },
+        {
+          "label": "Dynia halloweenowa",
+          "value": "pumpkin-halloween"
+        },
+        {
+          "label": "E-mail",
+          "value": "mail"
+        },
+        {
+          "label": "Edycja",
+          "value": "edit"
+        },
+        {
+          "label": "Facebook",
+          "value": "facebook"
+        },
+        {
+          "label": "Filtr",
+          "value": "filter"
+        },
+        {
+          "label": "Gitara",
+          "value": "guitar"
+        },
+        {
+          "label": "Globus",
+          "value": "globe"
+        },
+        {
+          "label": "Gra planszowa",
+          "value": "board-game"
+        },
+        {
+          "label": "Grupa użytkowników",
+          "value": "user-group"
+        },
+        {
+          "label": "Gwiazda",
+          "value": "star"
+        },
+        {
+          "label": "Instagram",
+          "value": "instagram"
+        },
+        {
+          "label": "Kalendarz",
+          "value": "calendar"
+        },
+        {
+          "label": "Kapelusz",
+          "value": "hat"
+        },
+        {
+          "label": "Karabin",
+          "value": "gun"
+        },
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Karty do gry",
+          "value": "playing-cards"
+        },
+        {
+          "label": "Klucz",
+          "value": "key"
+        },
+        {
+          "label": "Kolekcja",
+          "value": "collection"
+        },
+        {
+          "label": "Koło zębate",
+          "value": "cog"
+        },
+        {
+          "label": "Komedia",
+          "value": "comedy"
+        },
+        {
+          "label": "Komentarz",
+          "value": "comment"
+        },
+        {
+          "label": "Kompas",
+          "value": "compass"
+        },
+        {
+          "label": "Konfetti",
+          "value": "confetti"
+        },
+        {
+          "label": "Korona",
+          "value": "crown"
+        },
+        {
+          "label": "Kość",
+          "value": "dice"
+        },
+        {
+          "label": "Kość k10",
+          "value": "d10"
+        },
+        {
+          "label": "Kość k12",
+          "value": "d12"
+        },
+        {
+          "label": "Kość k20",
+          "value": "d20"
+        },
+        {
+          "label": "Kość k4",
+          "value": "d4"
+        },
+        {
+          "label": "Kość k6",
+          "value": "d6"
+        },
+        {
+          "label": "Kość k8",
+          "value": "d8"
+        },
+        {
+          "label": "Kropla wody",
+          "value": "water-drop"
+        },
+        {
+          "label": "Kryształowa kula",
+          "value": "crystal-ball"
+        },
+        {
+          "label": "Książka",
+          "value": "book"
+        },
+        {
+          "label": "Kula ognia",
+          "value": "fireball"
+        },
+        {
+          "label": "LARP",
+          "value": "larp"
+        },
+        {
+          "label": "Link zewnętrzny",
+          "value": "external-link"
+        },
+        {
+          "label": "LinkedIn",
+          "value": "linkedin"
+        },
+        {
+          "label": "Lokalizacja",
+          "value": "location"
+        },
+        {
+          "label": "Łuk",
+          "value": "bow"
+        },
+        {
+          "label": "Mag",
+          "value": "mage"
+        },
+        {
+          "label": "Mapa piracka",
+          "value": "pirate-map"
+        },
+        {
+          "label": "Maska Guya Fawkesa",
+          "value": "vendetta"
+        },
+        {
+          "label": "Messenger",
+          "value": "messenger"
+        },
+        {
+          "label": "Miecz",
+          "value": "sword"
+        },
+        {
+          "label": "Mikstura",
+          "value": "potion"
+        },
+        {
+          "label": "Muzyka",
+          "value": "music"
+        },
+        {
+          "label": "Nagłówek",
+          "value": "header"
+        },
+        {
+          "label": "Obraz",
+          "value": "image"
+        },
+        {
+          "label": "Ogłoszenie",
+          "value": "announcement"
+        },
+        {
+          "label": "Oko",
+          "value": "eye"
+        },
+        {
+          "label": "Partnerstwo",
+          "value": "partner"
+        },
+        {
+          "label": "PDF",
+          "value": "pdf"
+        },
+        {
+          "label": "Pieczęć",
+          "value": "seal"
+        },
+        {
+          "label": "Pionek",
+          "value": "pawn"
+        },
+        {
+          "label": "Pióro",
+          "value": "quill"
+        },
+        {
+          "label": "Płomień",
+          "value": "flame"
+        },
+        {
+          "label": "Pobieranie",
+          "value": "download"
+        },
+        {
+          "label": "Recenzja",
+          "value": "review"
+        },
+        {
+          "label": "Różdżka",
+          "value": "wand"
+        },
+        {
+          "label": "RSS",
+          "value": "rss"
+        },
+        {
+          "label": "Science fiction",
+          "value": "sf"
+        },
+        {
+          "label": "Seans",
+          "value": "seance"
+        },
+        {
+          "label": "Skrzyżowane strzały",
+          "value": "arrows"
+        },
+        {
+          "label": "Slack",
+          "value": "slack"
+        },
+        {
+          "label": "Społeczność",
+          "value": "users"
+        },
+        {
+          "label": "Star Trek",
+          "value": "star-trek"
+        },
+        {
+          "label": "Star Wars: Imperium",
+          "value": "star-wars-empire"
+        },
+        {
+          "label": "Star Wars: Rebelia",
+          "value": "star-wars-rebel-alliance"
+        },
+        {
+          "label": "Steampunk",
+          "value": "steampunk"
+        },
+        {
+          "label": "Strona główna",
+          "value": "home"
+        },
+        {
+          "label": "Strzała",
+          "value": "arrow"
+        },
+        {
+          "label": "Strzałka w lewo",
+          "value": "arrow-left"
+        },
+        {
+          "label": "Strzałka w prawo",
+          "value": "arrow-right"
+        },
+        {
+          "label": "Superbohater",
+          "value": "superhero"
+        },
+        {
+          "label": "Szablon",
+          "value": "template"
+        },
+        {
+          "label": "Szablon listingu",
+          "value": "listing-template"
+        },
+        {
+          "label": "Szturmowiec",
+          "value": "stormtrooper"
+        },
+        {
+          "label": "Ścieżka dźwiękowa",
+          "value": "soundtrack"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Tarcza",
+          "value": "shield"
+        },
+        {
+          "label": "Topór",
+          "value": "axe"
+        },
+        {
+          "label": "Treść",
+          "value": "content"
+        },
+        {
+          "label": "Twitch",
+          "value": "twitch"
+        },
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Użytkownik",
+          "value": "user"
+        },
+        {
+          "label": "Wahadłowiec",
+          "value": "shuttle"
+        },
+        {
+          "label": "Wizytówka",
+          "value": "profile-card"
+        },
+        {
+          "label": "Wojownik",
+          "value": "fighter"
+        },
+        {
+          "label": "Wpis na blogu",
+          "value": "blog-post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        },
+        {
+          "label": "Wypełniona gwiazda",
+          "value": "filled-star"
+        },
+        {
+          "label": "Wyszukiwanie",
+          "value": "search"
+        },
+        {
+          "label": "YouTube",
+          "value": "youtube"
+        },
+        {
+          "label": "Zablokowane",
+          "value": "locked"
+        },
+        {
+          "label": "Zmiana hasła",
+          "value": "change-password"
+        },
+        {
+          "label": "Zwój",
+          "value": "scroll"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [84, 49]
+    },
+    {
+      "type": "checkbox",
+      "name": "hanging",
+      "defaultValue": false
+    },
+    {
+      "slug": "pageTemplateIcon",
+      "fields": [85, 86, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "size",
+      "required": true,
+      "defaultValue": "32",
+      "options": [
+        {
+          "label": "Bardzo mały",
+          "value": "16"
+        },
+        {
+          "label": "Mały",
+          "value": "24"
+        },
+        {
+          "label": "Średni",
+          "value": "32"
+        },
+        {
+          "label": "Duży",
+          "value": "48"
+        },
+        {
+          "label": "Bardzo duży",
+          "value": "64"
+        }
+      ]
+    },
+    {
+      "slug": "spacer",
+      "fields": [88, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "items",
+      "required": true,
+      "blocks": [83, 44, 87, 79, 89]
+    },
+    {
+      "slug": "currentItemFieldRow",
+      "fields": [90, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "hero",
+      "blocks": [41, 44, 51, 79, 83, 91, 87, 89]
+    },
+    {
+      "fields": [92]
+    },
+    {
+      "type": "text",
+      "name": "title",
+      "required": true
+    },
+    {
+      "type": "relationship",
+      "name": "destinationPage",
+      "relationTo": "pages"
+    },
+    {
+      "type": "upload",
+      "name": "image",
+      "relationTo": "media"
+    },
+    {
+      "type": "select",
+      "name": "targetType",
+      "dbName": "target",
+      "required": true,
+      "defaultValue": "custom",
+      "options": [
+        {
+          "label": "Cykl wydarzeń",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Główny adres serwisu",
+          "value": "siteContactEmail"
+        },
+        {
+          "label": "Partner",
+          "value": "partner"
+        },
+        {
+          "label": "Strona",
+          "value": "page"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Temat",
+          "value": "topic"
+        },
+        {
+          "label": "Własny adres",
+          "value": "custom"
+        },
+        {
+          "label": "Wpis",
+          "value": "post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [97, 63, 64, 65, 66, 67, 68, 69]
+    },
+    {
+      "type": "array",
+      "name": "links",
+      "fields": [57, 58, 98, 73, 76, 77, 39]
+    },
+    {
+      "slug": "card",
+      "fields": [94, 95, 96, 99, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "selectionMode",
+      "required": true,
+      "defaultValue": "filters",
+      "options": [
+        {
+          "label": "Ręczny",
+          "value": "manual"
+        },
+        {
+          "label": "Filtry",
+          "value": "filters"
+        },
+        {
+          "label": "Relacja bieżącego elementu",
+          "value": "contextRelation"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "sources",
+      "hasMany": true,
+      "options": [
+        {
+          "label": "Strony",
+          "value": "pages"
+        },
+        {
+          "label": "Wpisy",
+          "value": "posts"
+        },
+        {
+          "label": "Wydarzenia",
+          "value": "events"
+        },
+        {
+          "label": "Cykle wydarzeń",
+          "value": "event-cycles"
+        },
+        {
+          "label": "Partnerzy",
+          "value": "partners"
+        },
+        {
+          "label": "Miejsca",
+          "value": "locations"
+        },
+        {
+          "label": "Wizytówki",
+          "value": "member-profiles"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "contextRelation",
+      "options": [
+        {
+          "label": "Partnerzy bieżącego wydarzenia",
+          "value": "eventPartners"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [101, 102, 103]
+    },
+    {
+      "type": "checkbox",
+      "name": "includeInactiveLocations",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "item",
+      "required": true,
+      "relationTo": [
+        "pages",
+        "posts",
+        "events",
+        "event-cycles",
+        "partners",
+        "locations",
+        "member-profiles"
+      ]
+    },
+    {
+      "type": "text",
+      "name": "contextLabel",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "array",
+      "name": "items",
+      "fields": [106, 107, 39],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "ui",
+      "name": "connector"
+    },
+    {
+      "type": "select",
+      "name": "field",
+      "required": true,
+      "options": [
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Temat",
+          "value": "topic"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Strona nadrzędna",
+          "value": "parentPage"
+        },
+        {
+          "label": "Element nadrzędny",
+          "value": "contentParent"
+        },
+        {
+          "label": "Grupa tagów",
+          "value": "tagGroup"
+        },
+        {
+          "label": "Cykl wydarzeń",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Termin wydarzenia",
+          "value": "eventTime"
+        },
+        {
+          "label": "Powiązane z",
+          "value": "relatedTo"
+        },
+        {
+          "label": "Data treści",
+          "value": "significantDate"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "operator",
+      "required": true,
+      "options": [
+        "contains",
+        "equals",
+        "inSubtree",
+        "notOlderThan",
+        "before",
+        "after",
+        "between",
+        "isEmpty"
+      ]
+    },
+    {
+      "type": "relationship",
+      "name": "relationshipValue",
+      "relationTo": ["topics", "tags", "pages", "event-cycles", "tag-groups"],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "relatedTargetMode",
+      "dbName": "related_mode",
+      "defaultValue": "current",
+      "options": [
+        {
+          "label": "Bieżący element",
+          "value": "current"
+        },
+        {
+          "label": "Wybrany element",
+          "value": "selected"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "relatedTargetValue",
+      "relationTo": [
+        "pages",
+        "posts",
+        "events",
+        "event-cycles",
+        "partners",
+        "locations",
+        "member-profiles"
+      ]
+    },
+    {
+      "type": "text",
+      "name": "textValue",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "number",
+      "name": "numberValue",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "eventTimeValue",
+      "dbName": "event_time",
+      "options": [
+        {
+          "label": "Trwające i nadchodzące",
+          "value": "upcoming"
+        },
+        {
+          "label": "Minione",
+          "value": "past"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "text",
+      "name": "dateValue",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "text",
+      "name": "endDateValue",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119]
+    },
+    {
+      "type": "ui",
+      "name": "scope"
+    },
+    {
+      "type": "array",
+      "name": "conditions",
+      "fields": [120, 121, 39],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "sort",
+      "required": true,
+      "defaultValue": "newest",
+      "options": [
+        {
+          "label": "Najnowsze",
+          "value": "newest"
+        },
+        {
+          "label": "Najstarsze",
+          "value": "oldest"
+        },
+        {
+          "label": "Tytuł A–Z",
+          "value": "titleAscending"
+        },
+        {
+          "label": "Tytuł Z–A",
+          "value": "titleDescending"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "number",
+      "name": "pageSize",
+      "required": true,
+      "defaultValue": 12
+    },
+    {
+      "type": "checkbox",
+      "name": "pagination",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [123, 124, 125]
+    },
+    {
+      "type": "checkbox",
+      "name": "hideWhenEmpty",
+      "defaultValue": false
+    },
+    {
+      "type": "text",
+      "name": "emptyMessage",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "fields": [104, 105, 108, 122, 126, 127, 128]
+    },
+    {
+      "type": "checkbox",
+      "name": "searchEnabled",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "legacySearchParameters",
+      "defaultValue": false
+    },
+    {
+      "type": "checkbox",
+      "name": "filterPhrase",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "filterDate",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "filterTags",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "filterTopic",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "filterBranch",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "filterAuthor",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "filterContentType",
+      "defaultValue": true,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [132, 133, 134, 135, 136, 137, 138]
+    },
+    {
+      "type": "relationship",
+      "name": "filterTagGroups",
+      "hasMany": true,
+      "relationTo": "tag-groups",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "fields": [130, 131, 139, 140]
+    },
+    {
+      "type": "select",
+      "name": "view",
+      "required": true,
+      "defaultValue": "cards",
+      "options": [
+        {
+          "label": "Kafelki",
+          "value": "tiles"
+        },
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Karuzela",
+          "value": "carousel"
+        },
+        {
+          "label": "Lista kompaktowa",
+          "value": "compact"
+        },
+        {
+          "label": "Siatka",
+          "value": "grid"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [30, 31],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [33, 34, 35],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "json",
+      "name": "appearance"
+    },
+    {
+      "fields": [142, 143, 144, 37, 145]
+    },
+    {
+      "type": "tabs",
+      "tabs": [129, 141, 146]
+    },
+    {
+      "slug": "listing",
+      "fields": [147, 39, 40]
+    },
+    {
+      "type": "row",
+      "fields": [30, 31]
+    },
+    {
+      "type": "select",
+      "name": "sources",
+      "required": true,
+      "hasMany": true,
+      "defaultValue": ["events", "posts"],
+      "options": [
+        {
+          "label": "Wydarzenia",
+          "value": "events"
+        },
+        {
+          "label": "Wpisy",
+          "value": "posts"
+        }
+      ]
+    },
+    {
+      "type": "relationship",
+      "name": "topic",
+      "relationTo": "topics"
+    },
+    {
+      "type": "relationship",
+      "name": "tag",
+      "relationTo": "tags"
+    },
+    {
+      "type": "relationship",
+      "name": "eventCycle",
+      "relationTo": "event-cycles"
+    },
+    {
+      "type": "row",
+      "fields": [151, 152, 153]
+    },
+    {
+      "slug": "contentCalendar",
+      "fields": [149, 36, 37, 150, 154, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "selectionMode",
+      "required": true,
+      "defaultValue": "filters",
+      "options": [
+        {
+          "label": "Ręczny",
+          "value": "manual"
+        },
+        {
+          "label": "Filtry",
+          "value": "filters"
+        }
+      ]
+    },
+    {
+      "type": "upload",
+      "name": "media",
+      "required": true,
+      "relationTo": "media"
+    },
+    {
+      "type": "array",
+      "name": "items",
+      "fields": [157, 39],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "topic",
+      "relationTo": "topics",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "tag",
+      "relationTo": "tags",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [159, 160]
+    },
+    {
+      "type": "select",
+      "name": "sort",
+      "required": true,
+      "defaultValue": "newest",
+      "options": [
+        {
+          "label": "Najnowsze",
+          "value": "newest"
+        },
+        {
+          "label": "Najstarsze",
+          "value": "oldest"
+        },
+        {
+          "label": "Nazwa A–Z",
+          "value": "nameAscending"
+        },
+        {
+          "label": "Nazwa Z–A",
+          "value": "nameDescending"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "view",
+      "required": true,
+      "defaultValue": "grid",
+      "options": [
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Lista",
+          "value": "list"
+        },
+        {
+          "label": "Siatka",
+          "value": "grid"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [162, 163]
+    },
+    {
+      "type": "checkbox",
+      "name": "pagination",
+      "defaultValue": true
+    },
+    {
+      "type": "row",
+      "fields": [124, 165]
+    },
+    {
+      "slug": "mediaGallery",
+      "fields": [149, 36, 37, 156, 158, 161, 164, 166, 128, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "view",
+      "required": true,
+      "defaultValue": "list",
+      "options": [
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Lista",
+          "value": "list"
+        },
+        {
+          "label": "Siatka",
+          "value": "grid"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [162, 168]
+    },
+    {
+      "slug": "attachments",
+      "fields": [149, 36, 37, 156, 158, 161, 169, 166, 128, 145, 39, 40]
+    },
+    {
+      "slug": "currentItemContent",
+      "fields": [39, 40]
+    },
+    {
+      "type": "text",
+      "name": "name"
+    },
+    {
+      "type": "row",
+      "fields": [172]
+    },
+    {
+      "type": "select",
+      "name": "verticalAlignment",
+      "enumName": "column_layout_vertical_alignment",
+      "required": true,
+      "defaultValue": "start",
+      "options": [
+        {
+          "label": "Do początku",
+          "value": "start"
+        },
+        {
+          "label": "Do środka",
+          "value": "center"
+        },
+        {
+          "label": "Do końca",
+          "value": "end"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "columnSeparators",
+      "enumName": "column_layout_separators",
+      "required": true,
+      "defaultValue": "none",
+      "options": [
+        {
+          "label": "Bez separatorów",
+          "value": "none"
+        },
+        {
+          "label": "Pomiędzy kolumnami",
+          "value": "between"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [174, 175]
+    },
+    {
+      "type": "number",
+      "name": "width",
+      "required": true,
+      "defaultValue": 2
+    },
+    {
+      "type": "row",
+      "fields": [177, 30, 31]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 79, 100, 148, 155, 167, 170, 83, 91, 171, 87, 89]
+    },
+    {
+      "type": "array",
+      "name": "columns",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        },
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        }
+      ],
+      "fields": [178, 36, 37, 179, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 176, 180]
+    },
+    {
+      "slug": "infoColumns",
+      "fields": [181, 39, 40]
+    },
+    {
+      "type": "select",
+      "name": "emptyChildBehavior",
+      "dbName": "empty_child",
+      "defaultValue": "show",
+      "options": [
+        {
+          "label": "Pokaż grupę",
+          "value": "show"
+        },
+        {
+          "label": "Ukryj całą grupę",
+          "value": "hideGroup"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "iconName",
+      "enumName": "tab_header_icon_name",
+      "options": [
+        {
+          "label": "Administrator",
+          "value": "admin"
+        },
+        {
+          "label": "Alias",
+          "value": "alias"
+        },
+        {
+          "label": "Aparat",
+          "value": "camera"
+        },
+        {
+          "label": "Astronauta",
+          "value": "astronaut"
+        },
+        {
+          "label": "Bilet",
+          "value": "ticket"
+        },
+        {
+          "label": "Bluesky",
+          "value": "bluesky"
+        },
+        {
+          "label": "Buława",
+          "value": "mace"
+        },
+        {
+          "label": "Butelka many",
+          "value": "bottle-mana"
+        },
+        {
+          "label": "Cthulhu",
+          "value": "cthulhu"
+        },
+        {
+          "label": "Czas",
+          "value": "time"
+        },
+        {
+          "label": "Czaszka",
+          "value": "skull"
+        },
+        {
+          "label": "D&D 5e",
+          "value": "dnd5"
+        },
+        {
+          "label": "Data i czas",
+          "value": "date-time"
+        },
+        {
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "label": "Dokument",
+          "value": "document"
+        },
+        {
+          "label": "Dynia halloweenowa",
+          "value": "pumpkin-halloween"
+        },
+        {
+          "label": "E-mail",
+          "value": "mail"
+        },
+        {
+          "label": "Edycja",
+          "value": "edit"
+        },
+        {
+          "label": "Facebook",
+          "value": "facebook"
+        },
+        {
+          "label": "Filtr",
+          "value": "filter"
+        },
+        {
+          "label": "Gitara",
+          "value": "guitar"
+        },
+        {
+          "label": "Globus",
+          "value": "globe"
+        },
+        {
+          "label": "Gra planszowa",
+          "value": "board-game"
+        },
+        {
+          "label": "Grupa użytkowników",
+          "value": "user-group"
+        },
+        {
+          "label": "Gwiazda",
+          "value": "star"
+        },
+        {
+          "label": "Instagram",
+          "value": "instagram"
+        },
+        {
+          "label": "Kalendarz",
+          "value": "calendar"
+        },
+        {
+          "label": "Kapelusz",
+          "value": "hat"
+        },
+        {
+          "label": "Karabin",
+          "value": "gun"
+        },
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Karty do gry",
+          "value": "playing-cards"
+        },
+        {
+          "label": "Klucz",
+          "value": "key"
+        },
+        {
+          "label": "Kolekcja",
+          "value": "collection"
+        },
+        {
+          "label": "Koło zębate",
+          "value": "cog"
+        },
+        {
+          "label": "Komedia",
+          "value": "comedy"
+        },
+        {
+          "label": "Komentarz",
+          "value": "comment"
+        },
+        {
+          "label": "Kompas",
+          "value": "compass"
+        },
+        {
+          "label": "Konfetti",
+          "value": "confetti"
+        },
+        {
+          "label": "Korona",
+          "value": "crown"
+        },
+        {
+          "label": "Kość",
+          "value": "dice"
+        },
+        {
+          "label": "Kość k10",
+          "value": "d10"
+        },
+        {
+          "label": "Kość k12",
+          "value": "d12"
+        },
+        {
+          "label": "Kość k20",
+          "value": "d20"
+        },
+        {
+          "label": "Kość k4",
+          "value": "d4"
+        },
+        {
+          "label": "Kość k6",
+          "value": "d6"
+        },
+        {
+          "label": "Kość k8",
+          "value": "d8"
+        },
+        {
+          "label": "Kropla wody",
+          "value": "water-drop"
+        },
+        {
+          "label": "Kryształowa kula",
+          "value": "crystal-ball"
+        },
+        {
+          "label": "Książka",
+          "value": "book"
+        },
+        {
+          "label": "Kula ognia",
+          "value": "fireball"
+        },
+        {
+          "label": "LARP",
+          "value": "larp"
+        },
+        {
+          "label": "Link zewnętrzny",
+          "value": "external-link"
+        },
+        {
+          "label": "LinkedIn",
+          "value": "linkedin"
+        },
+        {
+          "label": "Lokalizacja",
+          "value": "location"
+        },
+        {
+          "label": "Łuk",
+          "value": "bow"
+        },
+        {
+          "label": "Mag",
+          "value": "mage"
+        },
+        {
+          "label": "Mapa piracka",
+          "value": "pirate-map"
+        },
+        {
+          "label": "Maska Guya Fawkesa",
+          "value": "vendetta"
+        },
+        {
+          "label": "Messenger",
+          "value": "messenger"
+        },
+        {
+          "label": "Miecz",
+          "value": "sword"
+        },
+        {
+          "label": "Mikstura",
+          "value": "potion"
+        },
+        {
+          "label": "Muzyka",
+          "value": "music"
+        },
+        {
+          "label": "Nagłówek",
+          "value": "header"
+        },
+        {
+          "label": "Obraz",
+          "value": "image"
+        },
+        {
+          "label": "Ogłoszenie",
+          "value": "announcement"
+        },
+        {
+          "label": "Oko",
+          "value": "eye"
+        },
+        {
+          "label": "Partnerstwo",
+          "value": "partner"
+        },
+        {
+          "label": "PDF",
+          "value": "pdf"
+        },
+        {
+          "label": "Pieczęć",
+          "value": "seal"
+        },
+        {
+          "label": "Pionek",
+          "value": "pawn"
+        },
+        {
+          "label": "Pióro",
+          "value": "quill"
+        },
+        {
+          "label": "Płomień",
+          "value": "flame"
+        },
+        {
+          "label": "Pobieranie",
+          "value": "download"
+        },
+        {
+          "label": "Recenzja",
+          "value": "review"
+        },
+        {
+          "label": "Różdżka",
+          "value": "wand"
+        },
+        {
+          "label": "RSS",
+          "value": "rss"
+        },
+        {
+          "label": "Science fiction",
+          "value": "sf"
+        },
+        {
+          "label": "Seans",
+          "value": "seance"
+        },
+        {
+          "label": "Skrzyżowane strzały",
+          "value": "arrows"
+        },
+        {
+          "label": "Slack",
+          "value": "slack"
+        },
+        {
+          "label": "Społeczność",
+          "value": "users"
+        },
+        {
+          "label": "Star Trek",
+          "value": "star-trek"
+        },
+        {
+          "label": "Star Wars: Imperium",
+          "value": "star-wars-empire"
+        },
+        {
+          "label": "Star Wars: Rebelia",
+          "value": "star-wars-rebel-alliance"
+        },
+        {
+          "label": "Steampunk",
+          "value": "steampunk"
+        },
+        {
+          "label": "Strona główna",
+          "value": "home"
+        },
+        {
+          "label": "Strzała",
+          "value": "arrow"
+        },
+        {
+          "label": "Strzałka w lewo",
+          "value": "arrow-left"
+        },
+        {
+          "label": "Strzałka w prawo",
+          "value": "arrow-right"
+        },
+        {
+          "label": "Superbohater",
+          "value": "superhero"
+        },
+        {
+          "label": "Szablon",
+          "value": "template"
+        },
+        {
+          "label": "Szablon listingu",
+          "value": "listing-template"
+        },
+        {
+          "label": "Szturmowiec",
+          "value": "stormtrooper"
+        },
+        {
+          "label": "Ścieżka dźwiękowa",
+          "value": "soundtrack"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Tarcza",
+          "value": "shield"
+        },
+        {
+          "label": "Topór",
+          "value": "axe"
+        },
+        {
+          "label": "Treść",
+          "value": "content"
+        },
+        {
+          "label": "Twitch",
+          "value": "twitch"
+        },
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Użytkownik",
+          "value": "user"
+        },
+        {
+          "label": "Wahadłowiec",
+          "value": "shuttle"
+        },
+        {
+          "label": "Wizytówka",
+          "value": "profile-card"
+        },
+        {
+          "label": "Wojownik",
+          "value": "fighter"
+        },
+        {
+          "label": "Wpis na blogu",
+          "value": "blog-post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        },
+        {
+          "label": "Wypełniona gwiazda",
+          "value": "filled-star"
+        },
+        {
+          "label": "Wyszukiwanie",
+          "value": "search"
+        },
+        {
+          "label": "YouTube",
+          "value": "youtube"
+        },
+        {
+          "label": "Zablokowane",
+          "value": "locked"
+        },
+        {
+          "label": "Zmiana hasła",
+          "value": "change-password"
+        },
+        {
+          "label": "Zwój",
+          "value": "scroll"
+        }
+      ]
+    },
+    {
+      "type": "array",
+      "name": "headerLeftItems",
+      "fields": [57, 184, 98, 73, 76, 77, 39]
+    },
+    {
+      "type": "array",
+      "name": "headerRightItems",
+      "fields": [57, 184, 98, 73, 76, 77, 39]
+    },
+    {
+      "type": "array",
+      "name": "footerItems",
+      "fields": [57, 58, 98, 73, 76, 77, 39]
+    },
+    {
+      "type": "select",
+      "name": "footerAlignment",
+      "required": true,
+      "defaultValue": "center",
+      "options": [
+        {
+          "label": "Do lewej",
+          "value": "start"
+        },
+        {
+          "label": "Do środka",
+          "value": "center"
+        },
+        {
+          "label": "Do prawej",
+          "value": "end"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "text",
+      "name": "label",
+      "required": true
+    },
+    {
+      "slug": "columnLayout",
+      "fields": [181, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 79, 100, 148, 155, 167, 170, 83, 91, 171, 87, 89, 190]
+    },
+    {
+      "type": "array",
+      "name": "tabs",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "label": "Najbliższe"
+        },
+        {
+          "blocks": [],
+          "label": "Kalendarz"
+        }
+      ],
+      "fields": [189, 191, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 185, 186, 187, 188, 192]
+    },
+    {
+      "slug": "tabs",
+      "fields": [193, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "required": true,
+      "blocks": [41, 44, 51, 79, 100, 148, 155, 167, 170, 83, 91, 171, 87, 89, 182, 194]
+    },
+    {
+      "type": "array",
+      "name": "sections",
+      "required": true,
+      "fields": [149, 36, 37, 195, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 183, 196]
+    },
+    {
+      "slug": "infoGroup",
+      "fields": [197, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "informationPanel",
+      "blocks": [41, 44, 51, 79, 100, 148, 155, 167, 170, 83, 91, 171, 87, 89, 182, 198, 194]
+    },
+    {
+      "fields": [199]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "required": true,
+      "blocks": [41, 44, 51, 79, 100, 148, 155, 167, 170, 83, 91, 171, 87, 89, 190, 194]
+    },
+    {
+      "type": "array",
+      "name": "sections",
+      "required": true,
+      "fields": [149, 36, 37, 201, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 183, 202]
+    },
+    {
+      "slug": "sectionGroup",
+      "fields": [203, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "content",
+      "blocks": [41, 44, 51, 79, 100, 148, 155, 167, 170, 83, 91, 171, 87, 89, 190, 204, 194]
+    },
+    {
+      "fields": [205]
+    },
+    {
+      "type": "text",
+      "name": "title"
+    },
+    {
+      "type": "textarea",
+      "name": "description"
+    },
+    {
+      "type": "group",
+      "name": "seo",
+      "fields": [207, 208, 96]
+    },
+    {
+      "fields": [209],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "tabs",
+      "tabs": [93, 200, 206, 210]
+    },
+    {
+      "type": "date",
+      "name": "updatedAt",
+      "index": true
+    },
+    {
+      "type": "date",
+      "name": "createdAt",
+      "index": true
+    },
+    {
+      "type": "select",
+      "name": "_status",
+      "index": true,
+      "localized": false,
+      "defaultValue": "draft",
+      "options": [
+        {
+          "value": "draft"
+        },
+        {
+          "value": "published"
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "name": "presetKey",
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "name",
+      "required": true
+    },
+    {
+      "type": "checkbox",
+      "name": "active",
+      "defaultValue": true
+    },
+    {
+      "type": "row",
+      "fields": [216, 217]
+    },
+    {
+      "type": "json",
+      "name": "settings",
+      "required": true,
+      "defaultValue": {
+        "layout": "static",
+        "columns": 3,
+        "form": "vertical",
+        "dateFormat": "full",
+        "information": {
+          "image": true,
+          "kind": false,
+          "date": true,
+          "venue": true,
+          "cycle": false,
+          "excerpt": true,
+          "taxonomy": false,
+          "context": false,
+          "interests": false,
+          "calendar": false
+        }
+      }
+    },
+    {
+      "type": "ui",
+      "name": "usage"
+    },
+    {
+      "type": "text",
+      "name": "fullTitle",
+      "index": true
+    },
+    {
+      "type": "textarea",
+      "name": "listingExcerpt"
+    },
+    {
+      "type": "array",
+      "name": "items",
+      "required": true,
+      "fields": [57, 58, 98, 73, 76, 77, 39]
+    },
+    {
+      "slug": "actionLinks",
+      "fields": [54, 223, 39, 40]
+    },
+    {
+      "type": "row",
+      "fields": [156, 102]
+    },
+    {
+      "fields": [225, 105, 108, 122, 126, 127, 128]
+    },
+    {
+      "type": "tabs",
+      "tabs": [226, 141, 146]
+    },
+    {
+      "slug": "listing",
+      "fields": [227, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89]
+    },
+    {
+      "type": "array",
+      "name": "columns",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        },
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        }
+      ],
+      "fields": [178, 36, 37, 229, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 176, 230]
+    },
+    {
+      "slug": "columnLayout",
+      "custom": {
+        "reuseAncestorBlockTable": true
+      },
+      "fields": [231, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "required": true,
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89]
+    },
+    {
+      "type": "array",
+      "name": "sections",
+      "required": true,
+      "fields": [149, 36, 37, 233, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 183, 234]
+    },
+    {
+      "slug": "sectionGroup",
+      "custom": {
+        "reuseAncestorBlockTable": true
+      },
+      "fields": [235, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 232, 236]
+    },
+    {
+      "type": "array",
+      "name": "tabs",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "label": "Najbliższe"
+        },
+        {
+          "blocks": [],
+          "label": "Kalendarz"
+        }
+      ],
+      "fields": [189, 237, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 185, 186, 187, 188, 238]
+    },
+    {
+      "slug": "tabs",
+      "fields": [239, 39, 40]
+    },
+    {
+      "type": "array",
+      "name": "tabs",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "label": "Najbliższe"
+        },
+        {
+          "blocks": [],
+          "label": "Kalendarz"
+        }
+      ],
+      "fields": [189, 229, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 185, 186, 187, 188, 241]
+    },
+    {
+      "slug": "tabs",
+      "custom": {
+        "reuseAncestorBlockTable": true
+      },
+      "fields": [242, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "required": true,
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 232, 243]
+    },
+    {
+      "type": "array",
+      "name": "sections",
+      "required": true,
+      "fields": [149, 36, 37, 244, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 183, 245]
+    },
+    {
+      "slug": "sectionGroup",
+      "fields": [246, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 240, 247]
+    },
+    {
+      "type": "array",
+      "name": "columns",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        },
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        }
+      ],
+      "fields": [178, 36, 37, 248, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 176, 249]
+    },
+    {
+      "slug": "columnLayout",
+      "fields": [250, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 243, 236]
+    },
+    {
+      "type": "array",
+      "name": "columns",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        },
+        {
+          "blocks": [],
+          "frame": "none",
+          "surface": "transparent",
+          "width": 6
+        }
+      ],
+      "fields": [178, 36, 37, 252, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 176, 253]
+    },
+    {
+      "slug": "columnLayout",
+      "fields": [254, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "required": true,
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 255, 240]
+    },
+    {
+      "type": "array",
+      "name": "sections",
+      "required": true,
+      "fields": [149, 36, 37, 256, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 149, 36, 37, 183, 257]
+    },
+    {
+      "slug": "sectionGroup",
+      "fields": [258, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "blocks",
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 255, 247]
+    },
+    {
+      "type": "array",
+      "name": "tabs",
+      "required": true,
+      "defaultValue": [
+        {
+          "blocks": [],
+          "label": "Najbliższe"
+        },
+        {
+          "blocks": [],
+          "label": "Kalendarz"
+        }
+      ],
+      "fields": [189, 260, 39]
+    },
+    {
+      "type": "group",
+      "fields": [173, 185, 186, 187, 188, 261]
+    },
+    {
+      "slug": "tabs",
+      "fields": [262, 39, 40]
+    },
+    {
+      "type": "blocks",
+      "name": "layout",
+      "required": true,
+      "defaultValue": [
+        {
+          "blockType": "richText",
+          "content": {
+            "root": {
+              "children": [
+                {
+                  "children": [],
+                  "direction": null,
+                  "format": "",
+                  "indent": 0,
+                  "textFormat": 0,
+                  "textStyle": "",
+                  "type": "paragraph",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "type": "root",
+              "version": 1
+            }
+          }
+        }
+      ],
+      "blocks": [41, 44, 51, 224, 100, 228, 155, 167, 170, 89, 251, 259, 263]
+    },
+    {
+      "fields": [94, 221, 17, 222, 264]
+    },
+    {
+      "fields": [209]
+    },
+    {
+      "type": "tabs",
+      "tabs": [265, 266]
+    },
+    {
+      "type": "text",
+      "name": "slug",
+      "required": true,
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "relationship",
+      "name": "doc",
+      "relationTo": "pages"
+    },
+    {
+      "type": "text",
+      "name": "url"
+    },
+    {
+      "type": "row",
+      "fields": [270, 55]
+    },
+    {
+      "type": "array",
+      "name": "breadcrumbs",
+      "fields": [269, 271, 39]
+    },
+    {
+      "type": "ui",
+      "name": "hierarchyPath"
+    },
+    {
+      "type": "relationship",
+      "name": "parent",
+      "index": true,
+      "relationTo": "pages"
+    },
+    {
+      "type": "relationship",
+      "name": "topics",
+      "index": true,
+      "hasMany": true,
+      "relationTo": "topics"
+    },
+    {
+      "type": "relationship",
+      "name": "tags",
+      "index": true,
+      "hasMany": true,
+      "relationTo": "tags"
+    },
+    {
+      "type": "relationship",
+      "name": "author",
+      "relationTo": "users"
+    },
+    {
+      "type": "relationship",
+      "name": "owners",
+      "hasMany": true,
+      "relationTo": ["users", "user-groups"]
+    },
+    {
+      "type": "date",
+      "name": "publishedAt",
+      "index": true
+    },
+    {
+      "type": "date",
+      "name": "deletedAt",
+      "index": true
+    },
+    {
+      "type": "textarea",
+      "name": "excerpt",
+      "required": true
+    },
+    {
+      "type": "relationship",
+      "name": "relatedContent",
+      "hasMany": true,
+      "relationTo": [
+        "pages",
+        "posts",
+        "events",
+        "event-cycles",
+        "partners",
+        "locations",
+        "member-profiles"
+      ]
+    },
+    {
+      "fields": [94, 17, 281, 282, 264]
+    },
+    {
+      "type": "tabs",
+      "tabs": [283, 266]
+    },
+    {
+      "type": "relationship",
+      "name": "cycle",
+      "relationTo": "event-cycles"
+    },
+    {
+      "type": "relationship",
+      "name": "eventType",
+      "required": true,
+      "relationTo": "event-types"
+    },
+    {
+      "type": "row",
+      "fields": [285, 94, 286]
+    },
+    {
+      "type": "richText",
+      "name": "excerpt",
+      "required": true
+    },
+    {
+      "type": "select",
+      "name": "timeMode",
+      "required": true,
+      "defaultValue": "timed",
+      "options": [
+        {
+          "label": "Określone godziny",
+          "value": "timed"
+        },
+        {
+          "label": "Cały dzień",
+          "value": "allDay"
+        }
+      ]
+    },
+    {
+      "type": "date",
+      "name": "startAt",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "date",
+      "name": "endAt",
+      "index": true
+    },
+    {
+      "type": "row",
+      "fields": [290, 291]
+    },
+    {
+      "type": "collapsible",
+      "fields": [289, 292]
+    },
+    {
+      "type": "relationship",
+      "name": "location",
+      "hasMany": false,
+      "relationTo": "locations"
+    },
+    {
+      "type": "select",
+      "name": "participation",
+      "required": true,
+      "defaultValue": "public",
+      "options": [
+        {
+          "label": "Publiczne",
+          "value": "public"
+        },
+        {
+          "label": "Dla klubowiczów",
+          "value": "members"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "capacityMode",
+      "required": true,
+      "defaultValue": "unlimited",
+      "options": [
+        {
+          "label": "Bez limitu",
+          "value": "unlimited"
+        },
+        {
+          "label": "Dokładnie",
+          "value": "exact"
+        },
+        {
+          "label": "Około",
+          "value": "approximate"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "name": "capacity",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [294, 295, 296, 297]
+    },
+    {
+      "type": "text",
+      "name": "onlineEventURL"
+    },
+    {
+      "type": "json",
+      "name": "legacyLocation",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "confirmedMissingLocation",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "profile",
+      "required": true,
+      "relationTo": "member-profiles"
+    },
+    {
+      "type": "text",
+      "name": "role"
+    },
+    {
+      "type": "textarea",
+      "name": "responsibilities"
+    },
+    {
+      "type": "text",
+      "name": "contactFor"
+    },
+    {
+      "type": "checkbox",
+      "name": "showContactChannels",
+      "defaultValue": false
+    },
+    {
+      "type": "array",
+      "name": "organizers",
+      "fields": [302, 303, 304, 305, 306, 39]
+    },
+    {
+      "type": "relationship",
+      "name": "partner",
+      "required": true,
+      "relationTo": "partners"
+    },
+    {
+      "type": "select",
+      "name": "roles",
+      "required": true,
+      "hasMany": true,
+      "options": [
+        {
+          "label": "Współorganizator",
+          "value": "coOrganizer"
+        },
+        {
+          "label": "Sponsor",
+          "value": "sponsor"
+        },
+        {
+          "label": "Partner",
+          "value": "partner"
+        },
+        {
+          "label": "Patron",
+          "value": "patron"
+        },
+        {
+          "label": "Gospodarz miejsca",
+          "value": "venueHost"
+        },
+        {
+          "label": "Wsparcie",
+          "value": "support"
+        }
+      ]
+    },
+    {
+      "type": "textarea",
+      "name": "contribution"
+    },
+    {
+      "type": "array",
+      "name": "partners",
+      "fields": [308, 309, 310, 39]
+    },
+    {
+      "type": "select",
+      "name": "targetType",
+      "dbName": "target",
+      "required": true,
+      "defaultValue": "custom",
+      "options": [
+        {
+          "label": "Cykl wydarzeń",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Partner",
+          "value": "partner"
+        },
+        {
+          "label": "Strona",
+          "value": "page"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Temat",
+          "value": "topic"
+        },
+        {
+          "label": "Własny adres",
+          "value": "custom"
+        },
+        {
+          "label": "Wpis",
+          "value": "post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [312, 63, 64, 65, 66, 67, 68, 69]
+    },
+    {
+      "type": "checkbox",
+      "name": "openInNewTab",
+      "defaultValue": false
+    },
+    {
+      "type": "array",
+      "name": "externalLinks",
+      "fields": [189, 313, 73, 314, 39]
+    },
+    {
+      "fields": [287, 17, 288, 264, 293, 298, 299, 300, 301, 307, 311, 315]
+    },
+    {
+      "type": "tabs",
+      "tabs": [316, 266]
+    },
+    {
+      "type": "relationship",
+      "name": "parent",
+      "index": true,
+      "relationTo": "pages",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "ui",
+      "name": "eventCycleParentPath",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "defaultsAppliedCycle",
+      "relationTo": "event-cycles"
+    },
+    {
+      "type": "text",
+      "name": "calendarUID",
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "number",
+      "name": "calendarRevision",
+      "required": true,
+      "defaultValue": 0
+    },
+    {
+      "type": "text",
+      "name": "calendarFingerprint"
+    },
+    {
+      "fields": [94, 17, 288, 264]
+    },
+    {
+      "type": "row",
+      "fields": [207, 286]
+    },
+    {
+      "type": "richText",
+      "name": "excerpt"
+    },
+    {
+      "type": "row",
+      "fields": [18, 19]
+    },
+    {
+      "type": "select",
+      "name": "recurrenceType",
+      "defaultValue": "weekly",
+      "options": [
+        {
+          "label": "Codziennie",
+          "value": "daily"
+        },
+        {
+          "label": "Co określoną liczbę tygodni",
+          "value": "weekly"
+        },
+        {
+          "label": "Co miesiąc określonego dnia",
+          "value": "monthlyDate"
+        },
+        {
+          "label": "W określonym tygodniu miesiąca",
+          "value": "monthlyWeekday"
+        }
+      ]
+    },
+    {
+      "type": "number",
+      "name": "weekInterval",
+      "defaultValue": 2,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "number",
+      "name": "monthDay",
+      "defaultValue": 1,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "number",
+      "name": "weekOfMonth",
+      "defaultValue": 1,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "select",
+      "name": "recurrenceWeekday",
+      "defaultValue": "tuesday",
+      "options": [
+        {
+          "label": "poniedziałek",
+          "value": "monday"
+        },
+        {
+          "label": "wtorek",
+          "value": "tuesday"
+        },
+        {
+          "label": "środa",
+          "value": "wednesday"
+        },
+        {
+          "label": "czwartek",
+          "value": "thursday"
+        },
+        {
+          "label": "piątek",
+          "value": "friday"
+        },
+        {
+          "label": "sobota",
+          "value": "saturday"
+        },
+        {
+          "label": "niedziela",
+          "value": "sunday"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [328, 329, 330, 331, 332]
+    },
+    {
+      "type": "number",
+      "name": "defaultDayCount",
+      "defaultValue": 1
+    },
+    {
+      "type": "text",
+      "name": "defaultStartTime"
+    },
+    {
+      "type": "text",
+      "name": "defaultEndTime"
+    },
+    {
+      "type": "row",
+      "fields": [334, 335, 336]
+    },
+    {
+      "type": "group",
+      "name": "eventDefaults",
+      "fields": [278, 325, 17, 326, 264, 327, 333, 337, 298, 300, 301, 307, 311, 315]
+    },
+    {
+      "fields": [338]
+    },
+    {
+      "type": "tabs",
+      "tabs": [324, 266, 339]
+    },
+    {
+      "type": "text",
+      "name": "calendarFeedKey",
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "name",
+      "required": true,
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "select",
+      "name": "iconName",
+      "required": true,
+      "options": [
+        {
+          "label": "Ogłoszenie",
+          "value": "announcement"
+        },
+        {
+          "label": "Strzałka w prawo",
+          "value": "arrow-right"
+        },
+        {
+          "label": "Strzała",
+          "value": "arrow"
+        },
+        {
+          "label": "Strzałka w lewo",
+          "value": "arrow-left"
+        },
+        {
+          "label": "Skrzyżowane strzały",
+          "value": "arrows"
+        },
+        {
+          "label": "Kalendarz",
+          "value": "calendar"
+        },
+        {
+          "label": "Pobieranie",
+          "value": "download"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        },
+        {
+          "label": "Link zewnętrzny",
+          "value": "external-link"
+        },
+        {
+          "label": "Oko",
+          "value": "eye"
+        },
+        {
+          "label": "Wypełniona gwiazda",
+          "value": "filled-star"
+        },
+        {
+          "label": "Globus",
+          "value": "globe"
+        },
+        {
+          "label": "Strona główna",
+          "value": "home"
+        },
+        {
+          "label": "Lokalizacja",
+          "value": "location"
+        },
+        {
+          "label": "Kompas",
+          "value": "compass"
+        },
+        {
+          "label": "Konfetti",
+          "value": "confetti"
+        },
+        {
+          "label": "Gwiazda",
+          "value": "star"
+        },
+        {
+          "label": "Bilet",
+          "value": "ticket"
+        },
+        {
+          "label": "Czas",
+          "value": "time"
+        },
+        {
+          "label": "Alias",
+          "value": "alias"
+        },
+        {
+          "label": "Zmiana hasła",
+          "value": "change-password"
+        },
+        {
+          "label": "Koło zębate",
+          "value": "cog"
+        },
+        {
+          "label": "Data i czas",
+          "value": "date-time"
+        },
+        {
+          "label": "Edycja",
+          "value": "edit"
+        },
+        {
+          "label": "Filtr",
+          "value": "filter"
+        },
+        {
+          "label": "Klucz",
+          "value": "key"
+        },
+        {
+          "label": "Zablokowane",
+          "value": "locked"
+        },
+        {
+          "label": "Wyszukiwanie",
+          "value": "search"
+        },
+        {
+          "label": "Książka",
+          "value": "book"
+        },
+        {
+          "label": "Aparat",
+          "value": "camera"
+        },
+        {
+          "label": "Kolekcja",
+          "value": "collection"
+        },
+        {
+          "label": "Dokument",
+          "value": "document"
+        },
+        {
+          "label": "Gitara",
+          "value": "guitar"
+        },
+        {
+          "label": "Obraz",
+          "value": "image"
+        },
+        {
+          "label": "Muzyka",
+          "value": "music"
+        },
+        {
+          "label": "PDF",
+          "value": "pdf"
+        },
+        {
+          "label": "Pióro",
+          "value": "quill"
+        },
+        {
+          "label": "Recenzja",
+          "value": "review"
+        },
+        {
+          "label": "Seans",
+          "value": "seance"
+        },
+        {
+          "label": "Ścieżka dźwiękowa",
+          "value": "soundtrack"
+        },
+        {
+          "label": "Zwój",
+          "value": "scroll"
+        },
+        {
+          "label": "Pieczęć",
+          "value": "seal"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Wpis na blogu",
+          "value": "blog-post"
+        },
+        {
+          "label": "Komedia",
+          "value": "comedy"
+        },
+        {
+          "label": "Komentarz",
+          "value": "comment"
+        },
+        {
+          "label": "Treść",
+          "value": "content"
+        },
+        {
+          "label": "Nagłówek",
+          "value": "header"
+        },
+        {
+          "label": "Szablon listingu",
+          "value": "listing-template"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Szablon",
+          "value": "template"
+        },
+        {
+          "label": "Tytuł",
+          "value": "title"
+        },
+        {
+          "label": "Gra planszowa",
+          "value": "board-game"
+        },
+        {
+          "label": "Karty",
+          "value": "cards"
+        },
+        {
+          "label": "Kość",
+          "value": "dice"
+        },
+        {
+          "label": "Kość k4",
+          "value": "d4"
+        },
+        {
+          "label": "Kość k6",
+          "value": "d6"
+        },
+        {
+          "label": "Kość k8",
+          "value": "d8"
+        },
+        {
+          "label": "Kość k10",
+          "value": "d10"
+        },
+        {
+          "label": "Kość k12",
+          "value": "d12"
+        },
+        {
+          "label": "Kość k20",
+          "value": "d20"
+        },
+        {
+          "label": "D&D 5e",
+          "value": "dnd5"
+        },
+        {
+          "label": "Pionek",
+          "value": "pawn"
+        },
+        {
+          "label": "Karty do gry",
+          "value": "playing-cards"
+        },
+        {
+          "label": "LARP",
+          "value": "larp"
+        },
+        {
+          "label": "Miecz",
+          "value": "sword"
+        },
+        {
+          "label": "Topór",
+          "value": "axe"
+        },
+        {
+          "label": "Łuk",
+          "value": "bow"
+        },
+        {
+          "label": "Wojownik",
+          "value": "fighter"
+        },
+        {
+          "label": "Kula ognia",
+          "value": "fireball"
+        },
+        {
+          "label": "Butelka many",
+          "value": "bottle-mana"
+        },
+        {
+          "label": "Kryształowa kula",
+          "value": "crystal-ball"
+        },
+        {
+          "label": "Płomień",
+          "value": "flame"
+        },
+        {
+          "label": "Cthulhu",
+          "value": "cthulhu"
+        },
+        {
+          "label": "Kapelusz",
+          "value": "hat"
+        },
+        {
+          "label": "Buława",
+          "value": "mace"
+        },
+        {
+          "label": "Mag",
+          "value": "mage"
+        },
+        {
+          "label": "Mapa piracka",
+          "value": "pirate-map"
+        },
+        {
+          "label": "Mikstura",
+          "value": "potion"
+        },
+        {
+          "label": "Dynia halloweenowa",
+          "value": "pumpkin-halloween"
+        },
+        {
+          "label": "Tarcza",
+          "value": "shield"
+        },
+        {
+          "label": "Różdżka",
+          "value": "wand"
+        },
+        {
+          "label": "Astronauta",
+          "value": "astronaut"
+        },
+        {
+          "label": "Karabin",
+          "value": "gun"
+        },
+        {
+          "label": "Science fiction",
+          "value": "sf"
+        },
+        {
+          "label": "Wahadłowiec",
+          "value": "shuttle"
+        },
+        {
+          "label": "Czaszka",
+          "value": "skull"
+        },
+        {
+          "label": "Star Trek",
+          "value": "star-trek"
+        },
+        {
+          "label": "Star Wars: Imperium",
+          "value": "star-wars-empire"
+        },
+        {
+          "label": "Star Wars: Rebelia",
+          "value": "star-wars-rebel-alliance"
+        },
+        {
+          "label": "Steampunk",
+          "value": "steampunk"
+        },
+        {
+          "label": "Szturmowiec",
+          "value": "stormtrooper"
+        },
+        {
+          "label": "Superbohater",
+          "value": "superhero"
+        },
+        {
+          "label": "Maska Guya Fawkesa",
+          "value": "vendetta"
+        },
+        {
+          "label": "Kropla wody",
+          "value": "water-drop"
+        },
+        {
+          "label": "Korona",
+          "value": "crown"
+        },
+        {
+          "label": "Partnerstwo",
+          "value": "partner"
+        },
+        {
+          "label": "Społeczność",
+          "value": "users"
+        },
+        {
+          "label": "Administrator",
+          "value": "admin"
+        },
+        {
+          "label": "Wizytówka",
+          "value": "profile-card"
+        },
+        {
+          "label": "Użytkownik",
+          "value": "user"
+        },
+        {
+          "label": "Grupa użytkowników",
+          "value": "user-group"
+        },
+        {
+          "label": "Bluesky",
+          "value": "bluesky"
+        },
+        {
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "label": "Facebook",
+          "value": "facebook"
+        },
+        {
+          "label": "Instagram",
+          "value": "instagram"
+        },
+        {
+          "label": "LinkedIn",
+          "value": "linkedin"
+        },
+        {
+          "label": "E-mail",
+          "value": "mail"
+        },
+        {
+          "label": "Messenger",
+          "value": "messenger"
+        },
+        {
+          "label": "Slack",
+          "value": "slack"
+        },
+        {
+          "label": "Twitch",
+          "value": "twitch"
+        },
+        {
+          "label": "YouTube",
+          "value": "youtube"
+        },
+        {
+          "label": "RSS",
+          "value": "rss"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "iconColor",
+      "required": true,
+      "options": [
+        {
+          "label": "Bursztynowy",
+          "value": "lantern-glow"
+        },
+        {
+          "label": "Srebrny",
+          "value": "mist-silver"
+        },
+        {
+          "label": "Kość słoniowa",
+          "value": "parchment-ivory"
+        }
+      ]
+    },
+    {
+      "type": "relationship",
+      "name": "parent",
+      "relationTo": "topics"
+    },
+    {
+      "type": "join",
+      "name": "relatedPages",
+      "hasMany": true,
+      "on": "topics",
+      "collection": "pages"
+    },
+    {
+      "type": "join",
+      "name": "relatedPosts",
+      "hasMany": true,
+      "on": "topics",
+      "collection": "posts"
+    },
+    {
+      "type": "join",
+      "name": "relatedEvents",
+      "hasMany": true,
+      "on": "topics",
+      "collection": "events"
+    },
+    {
+      "type": "join",
+      "name": "relatedEventCycles",
+      "hasMany": true,
+      "on": "topics",
+      "collection": "event-cycles"
+    },
+    {
+      "type": "relationship",
+      "name": "doc",
+      "relationTo": "topics"
+    },
+    {
+      "type": "array",
+      "name": "breadcrumbs",
+      "fields": [350, 271, 39]
+    },
+    {
+      "type": "text",
+      "name": "groupIcon",
+      "virtual": true
+    },
+    {
+      "type": "text",
+      "name": "displayName"
+    },
+    {
+      "type": "relationship",
+      "name": "group",
+      "index": true,
+      "relationTo": "tag-groups"
+    },
+    {
+      "type": "row",
+      "fields": [216, 354]
+    },
+    {
+      "type": "join",
+      "name": "relatedPages",
+      "hasMany": true,
+      "on": "tags",
+      "collection": "pages"
+    },
+    {
+      "type": "join",
+      "name": "relatedPosts",
+      "hasMany": true,
+      "on": "tags",
+      "collection": "posts"
+    },
+    {
+      "type": "join",
+      "name": "relatedEvents",
+      "hasMany": true,
+      "on": "tags",
+      "collection": "events"
+    },
+    {
+      "type": "join",
+      "name": "relatedEventCycles",
+      "hasMany": true,
+      "on": "tags",
+      "collection": "event-cycles"
+    },
+    {
+      "type": "text",
+      "name": "slug",
+      "required": true,
+      "unique": true
+    },
+    {
+      "type": "join",
+      "name": "tags",
+      "on": "group",
+      "collection": "tags"
+    },
+    {
+      "type": "ui",
+      "name": "mediaUploadHelp"
+    },
+    {
+      "type": "checkbox",
+      "name": "removeImageMetadata",
+      "virtual": true
+    },
+    {
+      "type": "json",
+      "name": "imageVariants"
+    },
+    {
+      "type": "text",
+      "name": "filename",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "array",
+      "name": "legacyImageFiles",
+      "fields": [365, 39]
+    },
+    {
+      "type": "json",
+      "name": "imageConversionSource"
+    },
+    {
+      "type": "text",
+      "name": "alt",
+      "required": true
+    },
+    {
+      "type": "relationship",
+      "name": "uploadedBy",
+      "relationTo": "users"
+    },
+    {
+      "type": "text",
+      "name": "_objectKey"
+    },
+    {
+      "type": "text",
+      "name": "thumbnailURL"
+    },
+    {
+      "type": "text",
+      "name": "filename",
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "mimeType"
+    },
+    {
+      "type": "number",
+      "name": "filesize"
+    },
+    {
+      "type": "number",
+      "name": "width"
+    },
+    {
+      "type": "number",
+      "name": "height"
+    },
+    {
+      "type": "number",
+      "name": "focalX"
+    },
+    {
+      "type": "number",
+      "name": "focalY"
+    },
+    {
+      "type": "relationship",
+      "name": "owner",
+      "required": true,
+      "unique": true,
+      "index": true,
+      "relationTo": "users"
+    },
+    {
+      "type": "text",
+      "name": "publicName",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "richText",
+      "name": "about"
+    },
+    {
+      "type": "text",
+      "name": "clubFunction"
+    },
+    {
+      "type": "json",
+      "name": "photoChange",
+      "virtual": true
+    },
+    {
+      "type": "json",
+      "name": "photo"
+    },
+    {
+      "type": "json",
+      "name": "draftPhoto"
+    },
+    {
+      "type": "text",
+      "name": "interests"
+    },
+    {
+      "type": "checkbox",
+      "name": "plays"
+    },
+    {
+      "type": "checkbox",
+      "name": "runs"
+    },
+    {
+      "type": "row",
+      "fields": [387, 388]
+    },
+    {
+      "type": "array",
+      "name": "games",
+      "fields": [94, 389, 39]
+    },
+    {
+      "fields": [380, 381, 382, 383, 384, 385, 386, 390]
+    },
+    {
+      "type": "textarea",
+      "name": "contactTopics"
+    },
+    {
+      "type": "select",
+      "name": "type",
+      "required": true,
+      "options": [
+        {
+          "label": "E-mail",
+          "value": "email"
+        },
+        {
+          "label": "Facebook",
+          "value": "facebook"
+        },
+        {
+          "label": "Messenger",
+          "value": "messenger"
+        },
+        {
+          "label": "Discord",
+          "value": "discord"
+        },
+        {
+          "label": "Instagram",
+          "value": "instagram"
+        },
+        {
+          "label": "Bluesky",
+          "value": "bluesky"
+        },
+        {
+          "label": "Mastodon",
+          "value": "mastodon"
+        },
+        {
+          "label": "LinkedIn",
+          "value": "linkedin"
+        },
+        {
+          "label": "YouTube",
+          "value": "youtube"
+        },
+        {
+          "label": "Twitch",
+          "value": "twitch"
+        },
+        {
+          "label": "Strona WWW",
+          "value": "website"
+        },
+        {
+          "label": "Inny link",
+          "value": "other"
+        }
+      ]
+    },
+    {
+      "type": "array",
+      "name": "contactChannels",
+      "fields": [393, 8, 39]
+    },
+    {
+      "fields": [392, 394]
+    },
+    {
+      "type": "tabs",
+      "tabs": [391, 395]
+    },
+    {
+      "type": "ui",
+      "name": "profileAddress"
+    },
+    {
+      "type": "checkbox",
+      "name": "moderatorHidden",
+      "defaultValue": false
+    },
+    {
+      "type": "textarea",
+      "name": "moderationReason"
+    },
+    {
+      "type": "relationship",
+      "name": "target",
+      "required": true,
+      "relationTo": [
+        "pages",
+        "posts",
+        "events",
+        "event-cycles",
+        "partners",
+        "topics",
+        "tags",
+        "media"
+      ]
+    },
+    {
+      "type": "text",
+      "name": "venueName",
+      "required": true
+    },
+    {
+      "type": "checkbox",
+      "name": "isActive",
+      "index": true,
+      "defaultValue": true
+    },
+    {
+      "type": "row",
+      "fields": [401, 402]
+    },
+    {
+      "type": "text",
+      "name": "venueWebsite"
+    },
+    {
+      "type": "text",
+      "name": "streetAddress",
+      "required": true
+    },
+    {
+      "type": "text",
+      "name": "postalCode",
+      "required": true
+    },
+    {
+      "type": "text",
+      "name": "city",
+      "required": true,
+      "defaultValue": "Wrocław"
+    },
+    {
+      "type": "text",
+      "name": "country",
+      "required": true,
+      "defaultValue": "Polska"
+    },
+    {
+      "type": "row",
+      "fields": [405, 406, 407, 408]
+    },
+    {
+      "type": "text",
+      "name": "mapEmbedURL",
+      "required": true
+    },
+    {
+      "type": "text",
+      "name": "website"
+    },
+    {
+      "type": "relationship",
+      "name": "locations",
+      "hasMany": true,
+      "relationTo": "locations"
+    },
+    {
+      "fields": [216, 17, 281, 411, 412, 264]
+    },
+    {
+      "type": "tabs",
+      "tabs": [413, 266]
+    },
+    {
+      "type": "text",
+      "name": "displayName",
+      "required": true,
+      "unique": true
+    },
+    {
+      "type": "relationship",
+      "name": "roles",
+      "required": true,
+      "hasMany": true,
+      "relationTo": "roles"
+    },
+    {
+      "type": "email",
+      "name": "email",
+      "required": true,
+      "unique": true
+    },
+    {
+      "type": "text",
+      "name": "resetPasswordToken"
+    },
+    {
+      "type": "date",
+      "name": "resetPasswordExpiration"
+    },
+    {
+      "type": "text",
+      "name": "salt"
+    },
+    {
+      "type": "text",
+      "name": "hash"
+    },
+    {
+      "type": "date",
+      "name": "resetPasswordRequestedAt"
+    },
+    {
+      "type": "number",
+      "name": "loginAttempts",
+      "defaultValue": 0
+    },
+    {
+      "type": "date",
+      "name": "lockUntil"
+    },
+    {
+      "type": "text",
+      "name": "id",
+      "required": true
+    },
+    {
+      "type": "date",
+      "name": "createdAt"
+    },
+    {
+      "type": "date",
+      "name": "expiresAt",
+      "required": true
+    },
+    {
+      "type": "array",
+      "name": "sessions",
+      "fields": [425, 426, 427]
+    },
+    {
+      "type": "text",
+      "name": "name",
+      "required": true,
+      "unique": true
+    },
+    {
+      "type": "relationship",
+      "name": "members",
+      "hasMany": true,
+      "relationTo": "users"
+    },
+    {
+      "type": "ui",
+      "name": "assignments"
+    },
+    {
+      "type": "text",
+      "name": "key",
+      "required": true,
+      "unique": true,
+      "index": true
+    },
+    {
+      "type": "checkbox",
+      "name": "isSystem",
+      "defaultValue": false
+    },
+    {
+      "type": "select",
+      "name": "resource",
+      "required": true,
+      "options": [
+        {
+          "label": "Użytkownicy",
+          "value": "users"
+        },
+        {
+          "label": "Grupy użytkowników",
+          "value": "user-groups"
+        },
+        {
+          "label": "Media",
+          "value": "media"
+        },
+        {
+          "label": "Wizytówki klubowiczów",
+          "value": "member-profiles"
+        },
+        {
+          "label": "Strony",
+          "value": "pages"
+        },
+        {
+          "label": "Wpisy",
+          "value": "posts"
+        },
+        {
+          "label": "Wydarzenia",
+          "value": "events"
+        },
+        {
+          "label": "Cykle wydarzeń",
+          "value": "event-cycles"
+        },
+        {
+          "label": "Rodzaje wydarzeń",
+          "value": "event-types"
+        },
+        {
+          "label": "Miejsca",
+          "value": "locations"
+        },
+        {
+          "label": "Partnerzy",
+          "value": "partners"
+        },
+        {
+          "label": "Aliasy adresów",
+          "value": "url-aliases"
+        },
+        {
+          "label": "Tematy",
+          "value": "topics"
+        },
+        {
+          "label": "Tagi",
+          "value": "tags"
+        },
+        {
+          "label": "Szablony stron",
+          "value": "page-templates"
+        },
+        {
+          "label": "Nagłówek, Hero i Stopka",
+          "value": "navigation"
+        },
+        {
+          "label": "Strona główna",
+          "value": "site-settings"
+        },
+        {
+          "label": "Rejestr zmian treści",
+          "value": "content-audit-log"
+        }
+      ]
+    },
+    {
+      "type": "checkbox",
+      "name": "readAllowed",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "readOwn",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "readPublished",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [435, 436, 437]
+    },
+    {
+      "type": "checkbox",
+      "name": "canCreate",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "updateAllowed",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "updateOwn",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "updatePublished",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [440, 441, 442]
+    },
+    {
+      "type": "checkbox",
+      "name": "deleteAllowed",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "deleteOwn",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "deletePublished",
+      "defaultValue": false,
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [444, 445, 446],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "checkbox",
+      "name": "restoreAllowed",
+      "defaultValue": false
+    },
+    {
+      "type": "checkbox",
+      "name": "permanentDeleteAllowed",
+      "defaultValue": false
+    },
+    {
+      "type": "row",
+      "fields": [448, 449],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "array",
+      "name": "permissions",
+      "fields": [434, 438, 439, 443, 447, 450, 39]
+    },
+    {
+      "type": "text",
+      "name": "actor",
+      "required": true
+    },
+    {
+      "type": "date",
+      "name": "occurredAt",
+      "required": true,
+      "index": true
+    },
+    {
+      "type": "row",
+      "fields": [452, 453]
+    },
+    {
+      "type": "select",
+      "name": "action",
+      "required": true,
+      "options": [
+        {
+          "label": "Dodanie",
+          "value": "create"
+        },
+        {
+          "label": "Edycja",
+          "value": "update"
+        },
+        {
+          "label": "Przeniesienie do kosza",
+          "value": "trash"
+        },
+        {
+          "label": "Przywrócenie z kosza",
+          "value": "restore"
+        },
+        {
+          "label": "Przywrócenie wersji",
+          "value": "restore-version"
+        },
+        {
+          "label": "Usunięcie",
+          "value": "delete"
+        }
+      ]
+    },
+    {
+      "type": "select",
+      "name": "saveMode",
+      "options": [
+        {
+          "label": "Zapis szkicu",
+          "value": "draft"
+        },
+        {
+          "label": "Publikacja",
+          "value": "publish"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [455, 456]
+    },
+    {
+      "type": "select",
+      "name": "target",
+      "required": true,
+      "options": [
+        {
+          "label": "Strona",
+          "value": "pages"
+        },
+        {
+          "label": "Wpis",
+          "value": "posts"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "events"
+        },
+        {
+          "label": "Cykl wydarzeń",
+          "value": "event-cycles"
+        },
+        {
+          "label": "Rodzaj wydarzenia",
+          "value": "event-types"
+        },
+        {
+          "label": "Temat",
+          "value": "topics"
+        },
+        {
+          "label": "Tag",
+          "value": "tags"
+        },
+        {
+          "label": "Media",
+          "value": "media"
+        },
+        {
+          "label": "Partner",
+          "value": "partners"
+        },
+        {
+          "label": "Wizytówka",
+          "value": "member-profiles"
+        },
+        {
+          "label": "Ustawienia strony głównej",
+          "value": "site-settings"
+        },
+        {
+          "label": "Nagłówek",
+          "value": "navigation"
+        },
+        {
+          "label": "Hero strony głównej",
+          "value": "homepage-hero"
+        },
+        {
+          "label": "Treści strony głównej",
+          "value": "homepage-sections"
+        },
+        {
+          "label": "Stopka",
+          "value": "footer"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [458, 94]
+    },
+    {
+      "type": "text",
+      "name": "actorId",
+      "index": true
+    },
+    {
+      "type": "text",
+      "name": "targetId"
+    },
+    {
+      "type": "text",
+      "name": "versionId",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "json",
+      "name": "data",
+      "required": true
+    },
+    {
+      "type": "relationship",
+      "name": "document",
+      "index": true,
+      "relationTo": [
+        "page-templates",
+        "listing-views",
+        "pages",
+        "posts",
+        "events",
+        "event-cycles",
+        "event-types",
+        "topics",
+        "tags",
+        "tag-groups",
+        "media",
+        "member-profiles",
+        "url-aliases",
+        "locations",
+        "partners",
+        "users",
+        "user-groups",
+        "roles"
+      ]
+    },
+    {
+      "type": "text",
+      "name": "globalSlug",
+      "index": true
+    },
+    {
+      "type": "relationship",
+      "name": "user",
+      "required": true,
+      "relationTo": ["users"]
+    },
+    {
+      "type": "relationship",
+      "name": "user",
+      "required": true,
+      "index": true,
+      "relationTo": ["users"]
+    },
+    {
+      "type": "text",
+      "name": "key",
+      "index": true
+    },
+    {
+      "type": "json",
+      "name": "value"
+    },
+    {
+      "type": "number",
+      "name": "batch"
+    },
+    {
+      "type": "text",
+      "name": "siteName",
+      "required": true,
+      "defaultValue": "Wrocławski Klub Fantastyki"
+    },
+    {
+      "type": "textarea",
+      "name": "siteDescription"
+    },
+    {
+      "type": "email",
+      "name": "contactEmail"
+    },
+    {
+      "type": "date",
+      "name": "updatedAt"
+    },
+    {
+      "type": "upload",
+      "name": "logo",
+      "relationTo": "media"
+    },
+    {
+      "type": "select",
+      "name": "appearance",
+      "required": true,
+      "defaultValue": "link",
+      "options": [
+        {
+          "label": "Odnośnik",
+          "value": "link"
+        },
+        {
+          "label": "Przycisk główny",
+          "value": "primaryButton"
+        },
+        {
+          "label": "Przycisk dodatkowy",
+          "value": "secondaryButton"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [55, 476]
+    },
+    {
+      "type": "select",
+      "name": "targetType",
+      "required": true,
+      "defaultValue": "custom",
+      "options": [
+        {
+          "label": "Cykl wydarzeń",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Główny adres serwisu",
+          "value": "siteContactEmail"
+        },
+        {
+          "label": "Partner",
+          "value": "partner"
+        },
+        {
+          "label": "Strona",
+          "value": "page"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Temat",
+          "value": "topic"
+        },
+        {
+          "label": "Własny adres",
+          "value": "custom"
+        },
+        {
+          "label": "Wpis",
+          "value": "post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        }
+      ]
+    },
+    {
+      "type": "relationship",
+      "name": "eventCycle",
+      "relationTo": "event-cycles",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "partner",
+      "relationTo": "partners",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "page",
+      "relationTo": "pages",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "post",
+      "relationTo": "posts",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "relationship",
+      "name": "event",
+      "relationTo": "events",
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [478, 479, 159, 480, 481, 160, 482, 483]
+    },
+    {
+      "type": "select",
+      "name": "customScheme",
+      "defaultValue": "https",
+      "options": [
+        {
+          "label": "https://",
+          "value": "https"
+        },
+        {
+          "label": "http://",
+          "value": "http"
+        },
+        {
+          "label": "mailto:",
+          "value": "mailto"
+        },
+        {
+          "label": "tel:",
+          "value": "tel"
+        },
+        {
+          "label": "/",
+          "value": "path"
+        },
+        {
+          "label": "#",
+          "value": "anchor"
+        }
+      ],
+      "admin": {
+        "condition": true
+      }
+    },
+    {
+      "type": "row",
+      "fields": [485, 72]
+    },
+    {
+      "type": "array",
+      "name": "headerItems",
+      "fields": [477, 58, 484, 486, 76, 77, 39]
+    },
+    {
+      "type": "richText",
+      "name": "title",
+      "required": true,
+      "defaultValue": {
+        "root": {
+          "children": [
+            {
+              "children": [
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "Witaj w klubie",
+                  "type": "text",
+                  "version": 1
+                },
+                {
+                  "type": "linebreak",
+                  "version": 1
+                },
+                {
+                  "detail": 0,
+                  "format": 0,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "ludzi z ",
+                  "type": "text",
+                  "version": 1
+                },
+                {
+                  "detail": 0,
+                  "format": 2,
+                  "mode": "normal",
+                  "style": "",
+                  "text": "wyobraźnią",
+                  "type": "text",
+                  "version": 1
+                }
+              ],
+              "direction": "ltr",
+              "format": "",
+              "indent": 0,
+              "textFormat": 0,
+              "textStyle": "",
+              "type": "paragraph",
+              "version": 1
+            }
+          ],
+          "direction": "ltr",
+          "format": "",
+          "indent": 0,
+          "type": "root",
+          "version": 1
+        }
+      }
+    },
+    {
+      "type": "richText",
+      "name": "content"
+    },
+    {
+      "type": "select",
+      "name": "targetType",
+      "required": true,
+      "defaultValue": "custom",
+      "options": [
+        {
+          "label": "Cykl wydarzeń",
+          "value": "eventCycle"
+        },
+        {
+          "label": "Partner",
+          "value": "partner"
+        },
+        {
+          "label": "Strona",
+          "value": "page"
+        },
+        {
+          "label": "Tag",
+          "value": "tag"
+        },
+        {
+          "label": "Temat",
+          "value": "topic"
+        },
+        {
+          "label": "Własny adres",
+          "value": "custom"
+        },
+        {
+          "label": "Wpis",
+          "value": "post"
+        },
+        {
+          "label": "Wydarzenie",
+          "value": "event"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [490, 479, 159, 480, 481, 160, 482, 483]
+    },
+    {
+      "type": "array",
+      "name": "items",
+      "fields": [477, 58, 491, 486, 314, 39]
+    },
+    {
+      "type": "richText",
+      "name": "copyright"
+    },
+    {
+      "fields": [493, 489]
+    },
+    {
+      "type": "text",
+      "name": "contactHeading"
+    },
+    {
+      "type": "array",
+      "name": "socialItems",
+      "fields": [477, 58, 491, 486, 314, 39]
+    },
+    {
+      "fields": [495, 496]
+    },
+    {
+      "type": "select",
+      "name": "alignment",
+      "required": true,
+      "defaultValue": "left",
+      "options": [
+        {
+          "label": "Do lewej",
+          "value": "left"
+        },
+        {
+          "label": "Wycentrowane",
+          "value": "center"
+        },
+        {
+          "label": "Do prawej",
+          "value": "right"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [94, 498]
+    },
+    {
+      "type": "array",
+      "name": "items",
+      "fields": [477, 58, 484, 486, 76, 77, 39]
+    },
+    {
+      "type": "array",
+      "name": "columns",
+      "fields": [499, 500, 39]
+    },
+    {
+      "fields": [501]
+    },
+    {
+      "type": "tabs",
+      "tabs": [494, 497, 502]
+    },
+    {
+      "type": "checkbox",
+      "name": "enabled",
+      "defaultValue": false
+    },
+    {
+      "type": "textarea",
+      "name": "message"
+    },
+    {
+      "type": "date",
+      "name": "startsAt"
+    },
+    {
+      "type": "select",
+      "name": "startsAt_tz",
+      "required": true,
+      "defaultValue": "Europe/Warsaw",
+      "options": [
+        {
+          "label": "Czas polski",
+          "value": "Europe/Warsaw"
+        }
+      ]
+    },
+    {
+      "type": "date",
+      "name": "endsAt"
+    },
+    {
+      "type": "select",
+      "name": "endsAt_tz",
+      "required": true,
+      "defaultValue": "Europe/Warsaw",
+      "options": [
+        {
+          "label": "Czas polski",
+          "value": "Europe/Warsaw"
+        }
+      ]
+    },
+    {
+      "type": "row",
+      "fields": [506, 507, 508, 509]
+    }
+  ],
+  "collections": [
+    {
+      "slug": "content-listing-items",
+      "timestamps": false,
+      "sanitizedIndexes": [
+        {
+          "fields": [
+            {
+              "field": {
+                "name": "source",
+                "type": "select",
+                "index": true,
+                "options": [
+                  {
+                    "label": "pages",
+                    "value": "pages"
+                  },
+                  {
+                    "label": "posts",
+                    "value": "posts"
+                  },
+                  {
+                    "label": "events",
+                    "value": "events"
+                  },
+                  {
+                    "label": "event-cycles",
+                    "value": "event-cycles"
+                  },
+                  {
+                    "label": "partners",
+                    "value": "partners"
+                  },
+                  {
+                    "label": "locations",
+                    "value": "locations"
+                  },
+                  {
+                    "label": "member-profiles",
+                    "value": "member-profiles"
+                  }
+                ],
+                "required": true,
+                "label": "Source",
+                "hooks": {},
+                "access": {},
+                "admin": {}
+              },
+              "localizedPath": "source",
+              "path": "source",
+              "pathHasLocalized": false
+            },
+            {
+              "field": {
+                "name": "sourceDocumentId",
+                "type": "number",
+                "index": true,
+                "required": true,
+                "label": "Source Document Id",
+                "hooks": {},
+                "access": {},
+                "admin": {}
+              },
+              "localizedPath": "sourceDocumentId",
+              "path": "sourceDocumentId",
+              "pathHasLocalized": false
+            }
+          ],
+          "unique": true
+        },
+        {
+          "fields": [
+            {
+              "field": {
+                "name": "source",
+                "type": "select",
+                "index": true,
+                "options": [
+                  {
+                    "label": "pages",
+                    "value": "pages"
+                  },
+                  {
+                    "label": "posts",
+                    "value": "posts"
+                  },
+                  {
+                    "label": "events",
+                    "value": "events"
+                  },
+                  {
+                    "label": "event-cycles",
+                    "value": "event-cycles"
+                  },
+                  {
+                    "label": "partners",
+                    "value": "partners"
+                  },
+                  {
+                    "label": "locations",
+                    "value": "locations"
+                  },
+                  {
+                    "label": "member-profiles",
+                    "value": "member-profiles"
+                  }
+                ],
+                "required": true,
+                "label": "Source",
+                "hooks": {},
+                "access": {},
+                "admin": {}
+              },
+              "localizedPath": "source",
+              "path": "source",
+              "pathHasLocalized": false
+            },
+            {
+              "field": {
+                "name": "significantDate",
+                "type": "date",
+                "index": true,
+                "label": "Significant Date",
+                "hooks": {},
+                "access": {},
+                "admin": {}
+              },
+              "localizedPath": "significantDate",
+              "path": "significantDate",
+              "pathHasLocalized": false
+            }
+          ],
+          "unique": false
+        },
+        {
+          "fields": [
+            {
+              "field": {
+                "name": "source",
+                "type": "select",
+                "index": true,
+                "options": [
+                  {
+                    "label": "pages",
+                    "value": "pages"
+                  },
+                  {
+                    "label": "posts",
+                    "value": "posts"
+                  },
+                  {
+                    "label": "events",
+                    "value": "events"
+                  },
+                  {
+                    "label": "event-cycles",
+                    "value": "event-cycles"
+                  },
+                  {
+                    "label": "partners",
+                    "value": "partners"
+                  },
+                  {
+                    "label": "locations",
+                    "value": "locations"
+                  },
+                  {
+                    "label": "member-profiles",
+                    "value": "member-profiles"
+                  }
+                ],
+                "required": true,
+                "label": "Source",
+                "hooks": {},
+                "access": {},
+                "admin": {}
+              },
+              "localizedPath": "source",
+              "path": "source",
+              "pathHasLocalized": false
+            },
+            {
+              "field": {
+                "name": "title",
+                "type": "text",
+                "index": true,
+                "required": true,
+                "label": "Title",
+                "hooks": {},
+                "access": {},
+                "admin": {}
+              },
+              "localizedPath": "title",
+              "path": "title",
+              "pathHasLocalized": false
+            }
+          ],
+          "unique": false
+        }
+      ],
+      "upload": false,
+      "custom": {},
+      "fields": [
+        0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+      ]
+    },
+    {
+      "slug": "page-templates",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [25, 26, 27, 28, 211, 212, 213, 214]
+    },
+    {
+      "slug": "listing-views",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": false,
+          "validate": false
+        },
+        "maxPerDoc": 100
+      },
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [215, 218, 219, 220, 212, 213, 214]
+    },
+    {
+      "slug": "pages",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [267, 268, 272, 273, 274, 275, 276, 277, 278, 279, 212, 213, 280, 214]
+    },
+    {
+      "slug": "posts",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [284, 268, 274, 275, 276, 277, 278, 279, 212, 213, 280, 214]
+    },
+    {
+      "slug": "events",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [
+        317, 268, 318, 319, 275, 276, 277, 278, 320, 321, 322, 323, 279, 212, 213, 280, 214
+      ]
+    },
+    {
+      "slug": "event-cycles",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [340, 268, 274, 275, 276, 277, 278, 341, 279, 212, 213, 280, 214]
+    },
+    {
+      "slug": "event-types",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [342, 343, 344, 212, 213]
+    },
+    {
+      "slug": "topics",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [216, 268, 208, 345, 221, 346, 347, 348, 349, 351, 273, 212, 213]
+    },
+    {
+      "slug": "tags",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [352, 353, 355, 268, 208, 356, 357, 358, 359, 212, 213]
+    },
+    {
+      "slug": "tag-groups",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [216, 58, 360, 361, 212, 213]
+    },
+    {
+      "slug": "media",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": {
+        "handlers": [null, null],
+        "mimeTypes": [
+          "image/avif",
+          "image/gif",
+          "image/jpeg",
+          "image/png",
+          "image/webp",
+          "application/epub+zip",
+          "application/msword",
+          "application/pdf",
+          "application/rtf",
+          "application/vnd.ms-excel",
+          "application/vnd.ms-powerpoint",
+          "application/vnd.oasis.opendocument.presentation",
+          "application/vnd.oasis.opendocument.spreadsheet",
+          "application/vnd.oasis.opendocument.text",
+          "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "application/x-mobipocket-ebook",
+          "application/xml",
+          "text/csv",
+          "text/markdown",
+          "text/plain",
+          "text/xml",
+          "application/zip",
+          "application/x-zip-compressed"
+        ],
+        "disableLocalStorage": true,
+        "adapter": "azure",
+        "requiresClientUploadReceipt": true,
+        "skipSafeFetch": false,
+        "cacheTags": true,
+        "bulkUpload": true,
+        "staticDir": "media"
+      },
+      "custom": {},
+      "fields": [
+        362, 363, 364, 366, 367, 368, 208, 18, 19, 277, 278, 369, 370, 212, 213, 270, 371, 372, 373,
+        374, 375, 376, 377, 378
+      ]
+    },
+    {
+      "slug": "member-profiles",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": false,
+          "validate": false
+        },
+        "maxPerDoc": 20
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [379, 396, 268, 397, 220, 398, 399, 212, 213, 280, 214]
+    },
+    {
+      "slug": "url-aliases",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [268, 400, 212, 213]
+    },
+    {
+      "slug": "locations",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": false,
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [403, 404, 409, 410, 212, 213, 280, 214]
+    },
+    {
+      "slug": "partners",
+      "timestamps": true,
+      "versions": {
+        "drafts": {
+          "autosave": false,
+          "validate": false
+        },
+        "maxPerDoc": 50
+      },
+      "trash": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [414, 268, 277, 278, 279, 212, 213, 280, 214]
+    },
+    {
+      "slug": "users",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [415, 416, 212, 213, 417, 418, 419, 420, 421, 422, 423, 424, 428]
+    },
+    {
+      "slug": "user-groups",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [429, 430, 431, 212, 213]
+    },
+    {
+      "slug": "roles",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [429, 208, 432, 433, 451, 212, 213]
+    },
+    {
+      "slug": "content-audit-log",
+      "timestamps": false,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [454, 457, 459, 460, 461, 462]
+    },
+    {
+      "slug": "payload-kv",
+      "timestamps": false,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [432, 463]
+    },
+    {
+      "slug": "payload-locked-documents",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [464, 465, 466, 212, 213]
+    },
+    {
+      "slug": "payload-preferences",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [467, 468, 469, 212, 213]
+    },
+    {
+      "slug": "payload-migrations",
+      "timestamps": true,
+      "sanitizedIndexes": [],
+      "upload": false,
+      "custom": {},
+      "fields": [172, 470, 212, 213]
+    }
+  ],
+  "globals": [
+    {
+      "slug": "site-settings",
+      "custom": {},
+      "fields": [471, 472, 473, 474, 426]
+    },
+    {
+      "slug": "navigation",
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "localizeStatus": false,
+          "validate": false
+        },
+        "max": 50
+      },
+      "custom": {},
+      "fields": [475, 487, 214, 474, 426]
+    },
+    {
+      "slug": "homepage-hero",
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "localizeStatus": false,
+          "validate": false
+        },
+        "max": 50
+      },
+      "custom": {},
+      "fields": [96, 488, 489, 492, 214, 474, 426]
+    },
+    {
+      "slug": "homepage-sections",
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "localizeStatus": false,
+          "validate": false
+        },
+        "max": 50
+      },
+      "custom": {},
+      "fields": [264, 214, 474, 426]
+    },
+    {
+      "slug": "footer",
+      "versions": {
+        "drafts": {
+          "autosave": {
+            "showSaveDraftButton": true
+          },
+          "localizeStatus": false,
+          "validate": false
+        },
+        "max": 50
+      },
+      "custom": {},
+      "fields": [503, 214, 474, 426]
+    },
+    {
+      "slug": "admin-notice",
+      "custom": {},
+      "fields": [504, 505, 510, 474, 426]
+    }
+  ],
+  "blocks": []
+}

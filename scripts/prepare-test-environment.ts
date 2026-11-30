@@ -5,7 +5,15 @@ import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import { loadIntegrationTestEnvironment } from '../tests/helpers/test-environment'
+import type { MigrateDownArgs, MigrateUpArgs, PostgresAdapter } from '@payloadcms/db-postgres'
+
+import {
+  legacyBlockTestDatabaseName,
+  legacyBlockTestDatabaseURL,
+  loadIntegrationTestEnvironment,
+} from '../tests/helpers/test-environment'
+
+const jsonMigrationName = '20261130_120000_blocks_as_json'
 
 type SchemaPreparationOptions = {
   expectedMigrationNames: readonly string[]
@@ -49,11 +57,69 @@ async function main(): Promise<void> {
     'postgres-test',
     'azurite',
   ])
+  const databaseURL = process.env.DATABASE_URL!
+  const relationalURL = legacyBlockTestDatabaseURL(databaseURL)
+  const user = decodeURIComponent(new URL(databaseURL).username)
+  const legacyExists = await runDatabaseQuery(
+    user,
+    'postgres',
+    `SELECT 1 FROM pg_database WHERE datname = '${legacyBlockTestDatabaseName}'`,
+  )
+  if (legacyExists.trim() !== '1') {
+    await runDatabaseQuery(user, 'postgres', `CREATE DATABASE "${legacyBlockTestDatabaseName}"`)
+  }
+  const expectedMigrations = getExpectedMigrationNames()
+  const cutover = expectedMigrations.indexOf(jsonMigrationName)
+  if (cutover === -1) throw new Error('Missing JSON blocks migration.')
   await prepareFreshTestSchema({
-    expectedMigrationNames: getExpectedMigrationNames(),
-    getAppliedMigrationNames,
+    expectedMigrationNames: expectedMigrations.slice(0, cutover),
+    getAppliedMigrationNames: () => getAppliedMigrationNames(relationalURL),
+    migrateFresh: () => migrateLegacyTestDatabase(relationalURL),
+  })
+  await prepareFreshTestSchema({
+    expectedMigrationNames: expectedMigrations,
+    getAppliedMigrationNames: () => getAppliedMigrationNames(databaseURL),
     migrateFresh: migrateFreshTestDatabase,
   })
+}
+
+async function migrateLegacyTestDatabase(connectionString: string): Promise<void> {
+  process.env.PAYLOAD_MIGRATING = 'true'
+  const [{ getPayload }, { postgresAdapter }, { default: configPromise }, { migrations }] =
+    await Promise.all([
+      import('payload'),
+      import('@payloadcms/db-postgres'),
+      import('../src/payload.config'),
+      import('../migrations'),
+    ])
+  const cutover = migrations.findIndex(({ name }) => name === jsonMigrationName)
+  if (cutover === -1) throw new Error('Missing JSON blocks migration.')
+  const config = await configPromise
+  const payload = await getPayload({
+    key: 'wkf-legacy-block-tests',
+    config: {
+      ...config,
+      typescript: { ...config.typescript, autoGenerate: false },
+      db: postgresAdapter({
+        push: false,
+        pool: { connectionString },
+      }) as unknown as typeof config.db,
+    },
+    disableOnInit: true,
+  })
+  try {
+    const adapter = payload.db as unknown as PostgresAdapter
+    await adapter.dropDatabase({ adapter })
+    await adapter.migrate({
+      migrations: migrations.slice(0, cutover).map(({ name, up, down }) => ({
+        name,
+        up: (args) => up(args as MigrateUpArgs),
+        down: (args) => down(args as MigrateDownArgs),
+      })),
+    })
+  } finally {
+    await payload.destroy()
+  }
 }
 
 async function migrateFreshTestDatabase(): Promise<void> {
@@ -80,8 +146,8 @@ function getExpectedMigrationNames(): string[] {
     .sort()
 }
 
-async function getAppliedMigrationNames(): Promise<string[]> {
-  const databaseURL = new URL(process.env.DATABASE_URL!)
+async function getAppliedMigrationNames(connectionString: string): Promise<string[]> {
+  const databaseURL = new URL(connectionString)
   const databaseName = decodeURIComponent(databaseURL.pathname.replace(/^\//, ''))
   const databaseUser = decodeURIComponent(databaseURL.username)
   const migrationTableExists = await runDatabaseQuery(

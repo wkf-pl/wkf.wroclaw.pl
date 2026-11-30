@@ -1,6 +1,7 @@
 import { sql, type MigrateUpArgs } from '@payloadcms/db-postgres'
 
 import { ensureAttachmentListingAppearance } from './20261129_203309_attachment_listing_views'
+import { withRelationalBlockAdapter } from './lib/block-layout-json'
 import { migrateDocumentFiles, retireDocumentRegistry } from './lib/migrate-document-files'
 import { retireDocumentContent } from './lib/retire-document-content'
 import { rebuildTopicListingIndex } from './lib/topic-listing-data'
@@ -17,7 +18,9 @@ export async function up(arguments_: MigrateUpArgs): Promise<void> {
     CREATE INDEX url_aliases_rels_media_id_idx ON url_aliases_rels (media_id);
   `)
 
-  const targets = await migrateDocumentFiles(arguments_)
+  const targets = await withRelationalBlockAdapter(arguments_, () =>
+    migrateDocumentFiles(arguments_),
+  )
   await retireDocumentContent(db, targets)
   await retireDocumentRegistry(db, targets.retiredPageID)
   await db.execute(sql`
@@ -98,7 +101,7 @@ export async function up(arguments_: MigrateUpArgs): Promise<void> {
     $migration$;
   `)
 
-  await rebuildTopicListingIndex(arguments_)
+  await withRelationalBlockAdapter(arguments_, () => rebuildTopicListingIndex(arguments_))
 }
 
 export async function down(): Promise<void> {

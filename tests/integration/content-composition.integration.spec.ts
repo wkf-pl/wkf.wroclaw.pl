@@ -12,6 +12,7 @@ import { createIntegrationAuthor, deleteIntegrationAuthor } from '../helpers/int
 const pageSlug = 'integration-content-composition'
 const invalidPageSlug = 'integration-content-composition-pdf'
 const nestedPageSlug = 'integration-content-composition-nesting'
+const versionedPageSlug = 'integration-content-composition-versions'
 const imageFilename = 'integration-content-surface.png'
 const imageAlt = 'Decorative integration surface'
 const pdfAlt = 'Integration PDF'
@@ -90,7 +91,7 @@ async function cleanup(): Promise<void> {
   await payload.delete({
     collection: 'pages',
     overrideAccess: true,
-    where: { slug: { in: [pageSlug, invalidPageSlug, nestedPageSlug] } },
+    where: { slug: { in: [pageSlug, invalidPageSlug, nestedPageSlug, versionedPageSlug] } },
   })
   await payload.delete({
     collection: 'media',
@@ -169,19 +170,16 @@ describe('content composition integration', () => {
     })
     expect(versions.docs[0]?.version.layout).toMatchObject(layout)
 
-    const innerColumnPath = 'layout.1.columns.0.blocks.0.tabs.0.blocks'
     const publishedColumn = await payload.db.drizzle.execute(sql`
-      SELECT "_path"
-      FROM "pages_blocks_column_layout"
-      WHERE "_parent_id" = ${nestedPage.id} AND "_path" = ${innerColumnPath}
+      SELECT layout #>> '{1,columns,0,blocks,0,tabs,0,blocks,0,blockType}' AS block_type
+      FROM pages WHERE id = ${nestedPage.id}
     `)
     const versionColumn = await payload.db.drizzle.execute(sql`
-      SELECT "_path"
-      FROM "_pages_v_blocks_column_layout"
-      WHERE "_parent_id" = ${versions.docs[0]?.id} AND "_path" = ${`version.${innerColumnPath}`}
+      SELECT version_layout #>> '{1,columns,0,blocks,0,tabs,0,blocks,0,blockType}' AS block_type
+      FROM _pages_v WHERE id = ${versions.docs[0]?.id}
     `)
-    expect(publishedColumn.rows).toEqual([{ _path: innerColumnPath }])
-    expect(versionColumn.rows).toEqual([{ _path: `version.${innerColumnPath}` }])
+    expect(publishedColumn.rows).toEqual([{ block_type: 'columnLayout' }])
+    expect(versionColumn.rows).toEqual([{ block_type: 'columnLayout' }])
 
     const invalidLayout = [
       columnLayout(tabbedContent(sectionGroup(tabbedContent(richText('Czwarty układ'))))),
@@ -199,6 +197,72 @@ describe('content composition integration', () => {
         message: 'Można zagnieździć maksymalnie 3 bloki układu na jednej ścieżce.',
       })
     }
+  })
+
+  it('restores removed nested blocks and media from an older version independently of an autosave', async () => {
+    const originalLayout = [
+      columnLayout(
+        tabbedContent(
+          sectionGroup({
+            ...richText('Historical text'),
+            surface: 'image' as const,
+            surfaceImage: image.id,
+          }),
+        ),
+      ),
+      richText('Second block'),
+    ] satisfies Page['layout']
+    const original = await payload.create({
+      collection: 'pages',
+      depth: 0,
+      data: {
+        _status: 'published',
+        author: author.id,
+        layout: originalLayout,
+        slug: versionedPageSlug,
+        title: 'Versioned layout',
+      },
+    })
+    const versions = await payload.findVersions({
+      collection: 'pages',
+      depth: 0,
+      where: { parent: { equals: original.id } },
+      sort: '-id',
+      limit: 1,
+    })
+    const snapshot = versions.docs[0]!
+    const reordered = [...original.layout].reverse()
+    await payload.update({
+      collection: 'pages',
+      id: original.id,
+      depth: 0,
+      data: { layout: reordered, _status: 'published' },
+    })
+    await payload.update({
+      collection: 'pages',
+      id: original.id,
+      depth: 0,
+      draft: true,
+      autosave: true,
+      data: { layout: [reordered[0]] },
+    })
+    const read = (draft: boolean) =>
+      payload.findByID({ collection: 'pages', id: original.id, depth: 0, draft })
+    expect((await read(false)).layout).toEqual(reordered)
+    expect((await read(true)).layout).toEqual([reordered[0]])
+    const historical = await payload.findVersionByID({
+      collection: 'pages',
+      id: snapshot.id,
+      depth: 0,
+    })
+    expect(historical.version.layout).toEqual(original.layout)
+    const restored = await payload.restoreVersion({
+      collection: 'pages',
+      id: snapshot.id,
+      depth: 0,
+    })
+    expect(restored.layout).toEqual(original.layout)
+    expect((await read(false)).layout).toEqual(original.layout)
   })
 
   it('saves and versions text blocks and rich content badge styles', async () => {
