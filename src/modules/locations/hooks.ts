@@ -7,6 +7,7 @@ import {
 } from 'payload'
 
 import type { Location } from '@/payload-types'
+import { currentJSONListingReferenceQueries } from '@/modules/content/layout-storage'
 import { getTransactionExecutor } from '@/modules/content/lock-content-owners'
 
 const relationshipTables = [
@@ -22,17 +23,40 @@ const relationshipTables = [
 async function assertLocationUnused(req: PayloadRequest, id: number | string) {
   const execute = await getTransactionExecutor(req)
   await execute(sql`SELECT id FROM locations WHERE id = ${id} FOR UPDATE`)
+  const { blocksAsJSON, rawTables } = req.payload.db
   const queries = [
     sql`SELECT 1 FROM events WHERE location_id = ${id}`,
     sql`SELECT 1 FROM _events_v WHERE latest AND version_location_id = ${id}`,
     sql`SELECT 1 FROM event_cycles WHERE event_defaults_location_id = ${id}`,
     sql`SELECT 1 FROM _event_cycles_v WHERE latest AND version_event_defaults_location_id = ${id}`,
-    ...relationshipTables.flatMap((table) => [
-      sql`SELECT 1 FROM ${sql.identifier(table + '_rels')} WHERE locations_id = ${id}`,
-      sql`SELECT 1 FROM ${sql.identifier('_' + table + '_v_rels')} AS relation
-        JOIN ${sql.identifier('_' + table + '_v')} AS version ON version.id = relation.parent_id
-        WHERE version.latest AND relation.locations_id = ${id}`,
-    ]),
+    ...relationshipTables.flatMap((table) =>
+      [false, true].flatMap((version) => {
+        const tableName = version ? `_${table}_v` : table
+        const relation = tableName + '_rels'
+        if (
+          blocksAsJSON &&
+          !Object.values(rawTables[relation]?.columns ?? {}).some(
+            ({ name }) => name === 'locations_id',
+          )
+        )
+          return []
+        const storage = sql.identifier(relation)
+        return [
+          version
+            ? sql`SELECT 1 FROM ${storage} AS relation
+                JOIN ${sql.identifier(tableName)} AS version ON version.id = relation.parent_id
+                WHERE version.latest AND relation.locations_id = ${id}`
+            : sql`SELECT 1 FROM ${storage} WHERE locations_id = ${id}`,
+        ]
+      }),
+    ),
+    ...(blocksAsJSON
+      ? currentJSONListingReferenceQueries(sql`
+          block.value @> jsonb_build_object('items', jsonb_build_array(
+            jsonb_build_object('item', jsonb_build_object('relationTo', 'locations', 'value', ${Number(id)}::integer))
+          ))
+        `)
+      : []),
   ]
   const result: { rows: { in_use: boolean }[] } = await execute(sql`
     SELECT EXISTS (${sql.join(queries, sql` UNION ALL `)}) AS in_use

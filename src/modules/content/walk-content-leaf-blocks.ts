@@ -65,8 +65,11 @@ function* walkBlocks(value: unknown, path: string): Generator<LayoutEntry> {
   }
 }
 
-export function* walkContentLeafBlocks(layout: unknown): Generator<ContentBlockReference> {
-  for (const { block, path, leaf } of walkBlocks(layout, 'layout')) {
+export function* walkContentLeafBlocks(
+  layout: unknown,
+  root = 'layout',
+): Generator<ContentBlockReference> {
+  for (const { block, path, leaf } of walkBlocks(layout, root)) {
     if (leaf) yield { block, path }
   }
 }

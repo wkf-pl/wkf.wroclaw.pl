@@ -180,6 +180,7 @@ export default buildConfig({
     outputFile: path.resolve(directoryName, 'payload-types.ts'),
   },
   db: postgresAdapter({
+    blocksAsJSON: process.env.WKF_TEST_LEGACY_BLOCKS !== 'true',
     disableCreateDatabase: true,
     migrationDir: path.resolve(directoryName, '../migrations'),
     push: false,

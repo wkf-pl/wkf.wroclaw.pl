@@ -42,12 +42,26 @@ const resolveApplicationRoutes: MemberProfileUsageResolver = ({ isPublic, slug }
 ]
 
 const resolvePageBlocks: MemberProfileUsageResolver = async ({ id, payload }) => {
-  const relationshipResult = await payload.db.drizzle.execute(sql`
-    SELECT DISTINCT "parent_id" AS "pageId"
-    FROM "pages_rels"
-    WHERE "member_profiles_id" = ${Number(id)}
-      AND "path" LIKE '%.items.%.item'
-  `)
+  const memberID = Number(id)
+  const relationshipResult = await payload.db.drizzle.execute(
+    payload.db.blocksAsJSON
+      ? sql`
+          SELECT page.id AS "pageId"
+          FROM _block_layout_references reference
+          JOIN pages page ON page.id = reference.owner_id
+          WHERE reference.owner_table = 'pages' AND reference.layout_column = 'layout'
+            AND reference.member_profiles_id = ${memberID}
+            AND jsonb_path_exists(page.layout,
+              'strict $.** ? (@.blockType == "listing").items[*].item ? (@.relationTo == "member-profiles" && @.value == $memberID)',
+              jsonb_build_object('memberID', ${memberID}::integer), true)
+        `
+      : sql`
+          SELECT DISTINCT "parent_id" AS "pageId"
+          FROM "pages_rels"
+          WHERE "member_profiles_id" = ${memberID}
+            AND "path" LIKE '%.items.%.item'
+        `,
+  )
   const pageIDs = relationshipResult.rows.flatMap((row) => {
     const pageID = (row as { pageId?: unknown }).pageId
     return typeof pageID === 'number' ? [pageID] : []

@@ -2,6 +2,14 @@ import { config } from 'dotenv'
 import { resolve } from 'node:path'
 
 export const integrationTestDatabaseName = 'wkf_test'
+export const legacyBlockTestDatabaseName = 'wkf_test_legacy_blocks'
+
+export function legacyBlockTestDatabaseURL(databaseURL: string): string {
+  assertIntegrationTestDatabaseURL(databaseURL)
+  const parsedURL = new URL(databaseURL)
+  parsedURL.pathname = '/' + legacyBlockTestDatabaseName
+  return parsedURL.href
+}
 
 export function assertIntegrationTestDatabaseURL(databaseURL: string): void {
   const parsedURL = new URL(databaseURL)
@@ -30,4 +38,7 @@ export function loadIntegrationTestEnvironment(): void {
   }
 
   assertIntegrationTestDatabaseURL(databaseURL)
+  if (process.env.WKF_TEST_LEGACY_BLOCKS === 'true') {
+    process.env.DATABASE_URL = legacyBlockTestDatabaseURL(databaseURL)
+  }
 }
