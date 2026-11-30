@@ -64,8 +64,10 @@ describe('CI and runtime images', () => {
       ?.split('\n  validate-container:')[0]
 
     expect(endToEndJob).toBeDefined()
-    expect(endToEndJob).toContain('sudo bash scripts/configure-ci-ubuntu-mirror.sh')
-    expect(endToEndJob!.indexOf('Use global Ubuntu package mirror')).toBeLessThan(
+    expect(endToEndJob).toContain(
+      'sudo bash scripts/configure-ci-ubuntu-mirror.sh /etc/apt/sources.list.d/ubuntu.sources --probe',
+    )
+    expect(endToEndJob!.indexOf('Select a reachable Ubuntu package mirror')).toBeLessThan(
       endToEndJob!.indexOf('playwright install --with-deps chromium'),
     )
   })
@@ -98,6 +100,49 @@ describe('CI and runtime images', () => {
       })
       expect(readFileSync(ubuntuSourcesPath, 'utf8')).toBe(
         sources('https://archive.ubuntu.com/ubuntu/'),
+      )
+    } finally {
+      rmSync(fixtureDirectory, { force: true, recursive: true })
+    }
+  })
+
+  it('uses a reachable fallback if the global Ubuntu archive times out', () => {
+    const fixtureDirectory = mkdtempSync(join(tmpdir(), 'wkf-apt-mirror-'))
+    const ubuntuSourcesPath = join(fixtureDirectory, 'ubuntu.sources')
+    const sources = [
+      'Types: deb',
+      'URIs: https://archive.ubuntu.com/ubuntu/',
+      'Suites: noble noble-updates noble-backports noble-security',
+      'Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg',
+      '',
+      'Types: deb',
+      'URIs: http://security.ubuntu.com/ubuntu/',
+      'Suites: noble-security',
+      '',
+    ].join('\n')
+
+    try {
+      writeFileSync(ubuntuSourcesPath, sources)
+      writeFileSync(
+        join(fixtureDirectory, 'curl'),
+        '#!/bin/bash\n[[ ${@: -1} == https://mirrors.edge.kernel.org/ubuntu/dists/*/InRelease ]]\n',
+        {
+          mode: 0o755,
+        },
+      )
+      execFileSync(
+        'bash',
+        ['scripts/configure-ci-ubuntu-mirror.sh', ubuntuSourcesPath, '--probe'],
+        {
+          env: { ...process.env, PATH: `${fixtureDirectory}:${process.env.PATH}` },
+          stdio: 'pipe',
+        },
+      )
+      expect(readFileSync(ubuntuSourcesPath, 'utf8')).toBe(
+        sources.replace(
+          'https://archive.ubuntu.com/ubuntu/',
+          'https://mirrors.edge.kernel.org/ubuntu/',
+        ),
       )
     } finally {
       rmSync(fixtureDirectory, { force: true, recursive: true })
