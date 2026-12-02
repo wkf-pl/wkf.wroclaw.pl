@@ -13,8 +13,10 @@ export type ContentLayoutSlug = keyof typeof allowedChildLayouts
 export function getContentLayoutContainer(blockType: unknown) {
   switch (blockType) {
     case 'columnLayout':
+    case 'infoColumns':
       return 'columns'
     case 'sectionGroup':
+    case 'infoGroup':
       return 'sections'
     case 'tabs':
       return 'tabs'

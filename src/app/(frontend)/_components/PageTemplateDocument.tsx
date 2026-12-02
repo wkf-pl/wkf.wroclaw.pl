@@ -1,3 +1,4 @@
+import { LiveDataSection } from './LiveDataSection'
 import type { ReactNode } from 'react'
 
 import { RasterIcon } from '@/components/RasterIcon'
@@ -73,6 +74,18 @@ export async function PageTemplateDocument({
   const renderCustomBlock = async (
     properties: ContentLayoutCustomBlockProperties,
   ): Promise<ContentLayoutCustomBlockResolution | undefined> => {
+    if (properties.block.blockType === 'liveData') {
+      return {
+        content: (
+          <LiveDataSection
+            {...properties}
+            block={properties.block}
+            template={template.templateKey}
+          />
+        ),
+      }
+    }
+
     if (properties.block.blockType === 'heading' && properties.path === `hero.${heroTitleIndex}`) {
       return {
         content: <ContentHeading as="h1" heading={normalizeContentHeading(properties.block)} />,

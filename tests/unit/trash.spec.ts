@@ -122,7 +122,7 @@ describe('trash access', () => {
     await expect(checkAccess(readAccess, request)).resolves.toBe(false)
   })
 
-  it('uses explicit restore permission for a restore request', async () => {
+  it('distinguishes restoring a trashed document from saving an active document', async () => {
     const allowedUpdateAccess = createTrashUpdateAccess(
       () => false,
       () => true,
@@ -139,10 +139,10 @@ describe('trash access', () => {
 
     await expect(
       checkAccess(allowedUpdateAccess, allowedRequest, { deletedAt: null }),
-    ).resolves.toBe(true)
+    ).resolves.toEqual({ deletedAt: { exists: true } })
     await expect(
       checkAccess(deniedUpdateAccess, deniedRequest, { deletedAt: null, id: 1 }),
-    ).resolves.toBe(false)
+    ).resolves.toEqual({ deletedAt: { exists: false } })
   })
 
   it('uses restore permission when checking a trashed document', async () => {

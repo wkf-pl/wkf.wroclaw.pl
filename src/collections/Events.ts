@@ -1,3 +1,5 @@
+import { liveDataSchemaEnabled } from '@/modules/live-data/schema'
+import { createIntegrationFields } from '@/modules/live-data/document-field'
 import { createDraftPreviewURL } from '@/modules/content/draft-preview'
 import {
   lockContentHierarchyForWrite,
@@ -146,6 +148,7 @@ export const Events: CollectionConfig = {
             createOrganizerField(),
             createPartnersField(),
             createExternalLinksField(),
+            ...(liveDataSchemaEnabled ? createIntegrationFields('events') : []),
           ],
         },
         { label: 'SEO', fields: [getEditorialField(editorialFields, 'seo')] },

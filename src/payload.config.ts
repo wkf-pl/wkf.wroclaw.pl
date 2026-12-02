@@ -1,3 +1,4 @@
+import { liveDataSchemaEnabled } from '@/modules/live-data/schema'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor, LinkFeature } from '@payloadcms/richtext-lexical'
 import { pl } from '@payloadcms/translations/languages/pl'
@@ -28,6 +29,7 @@ import {
   Users,
   UrlAliases,
 } from './collections'
+import { IntegrationSecrets, LiveDataIntegrations, LiveDataSources } from './collections/LiveData'
 import { ListingViews } from './collections/ListingViews'
 import { ContentAuditLog } from './collections/ContentAuditLog'
 import { mediaZipMegabyteLimit } from '@/modules/media/media-upload-limits'
@@ -132,6 +134,7 @@ export default buildConfig({
     ContentListingItems,
     PageTemplates,
     ListingViews,
+    ...(liveDataSchemaEnabled ? [LiveDataIntegrations, LiveDataSources, IntegrationSecrets] : []),
     Pages,
     Posts,
     Events,
@@ -177,6 +180,7 @@ export default buildConfig({
     responseOnLimit: `Plik jest za duży. Jeśli przesyłasz obraz, zmniejsz go lub udostępnij w archiwum ZIP do ${mediaZipMegabyteLimit} MB.`,
   },
   typescript: {
+    autoGenerate: liveDataSchemaEnabled,
     outputFile: path.resolve(directoryName, 'payload-types.ts'),
   },
   db: postgresAdapter({

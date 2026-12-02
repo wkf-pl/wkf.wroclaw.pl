@@ -19,6 +19,7 @@ import { ContentCalendarBlockSection } from './ContentCalendarBlockSection'
 import { ContentHeading, ContentPresentation } from './ContentPresentation'
 import { resolveListingBlockSection } from './ListingBlockSection'
 import { resolveMediaBlockSection } from './MediaBlockSection'
+import { LiveDataSection } from './LiveDataSection'
 import { TextBlockContent } from './TextBlockContent'
 import type {
   ContentBlockResolution,
@@ -58,6 +59,21 @@ export async function resolveContentLeafBlock({
     return {
       content: customResolution.content,
       hasEmptyFilterBlock: customResolution.hasEmptyFilterBlock ?? false,
+    }
+  }
+
+  if (block.blockType === 'liveData') {
+    return {
+      content: (
+        <LiveDataSection
+          block={block}
+          currentTarget={currentTarget}
+          document={document}
+          path={path}
+          pathname={pathname}
+        />
+      ),
+      hasEmptyFilterBlock: false,
     }
   }
 

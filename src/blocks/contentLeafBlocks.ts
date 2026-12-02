@@ -1,4 +1,7 @@
+import { liveDataSchemaEnabled } from '@/modules/live-data/schema'
 import type { Block } from 'payload'
+
+import { LiveDataBlock } from './LiveData'
 
 import { ContentCalendarBlock } from './ContentCalendar'
 import { ListingBlock } from './Listing'
@@ -12,6 +15,7 @@ import { SpacerBlock } from './Spacer'
 
 export const contentLeafBlocks: Block[] = [
   RichTextBlock,
+  ...(liveDataSchemaEnabled ? [LiveDataBlock] : []),
   FieldRowTextBlock,
   HeadingBlock,
   ActionLinksBlock,

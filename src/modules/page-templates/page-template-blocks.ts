@@ -1,3 +1,5 @@
+import { liveDataSchemaEnabled } from '@/modules/live-data/schema'
+import { LiveDataBlock } from '@/blocks/LiveData'
 import type { Block, BlocksField } from 'payload'
 
 import { createBooleanSwitchAdmin } from '@/components/admin/boolean-switch-config'
@@ -211,6 +213,7 @@ export const CurrentItemFieldRowBlock: Block = {
 }
 
 const contentLeafBlocks = [
+  ...(liveDataSchemaEnabled ? [LiveDataBlock] : []),
   RichTextBlock,
   FieldRowTextBlock,
   HeadingBlock,

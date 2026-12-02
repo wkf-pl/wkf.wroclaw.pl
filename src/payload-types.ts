@@ -147,6 +147,9 @@ export interface Config {
     'content-listing-items': ContentListingItem;
     'page-templates': PageTemplate;
     'listing-views': ListingView;
+    'live-data-integrations': LiveDataIntegration;
+    'live-data-sources': LiveDataSource;
+    'integration-secrets': IntegrationSecret;
     pages: Page;
     posts: Post;
     events: Event;
@@ -190,6 +193,9 @@ export interface Config {
     'content-listing-items': ContentListingItemsSelect<false> | ContentListingItemsSelect<true>;
     'page-templates': PageTemplatesSelect<false> | PageTemplatesSelect<true>;
     'listing-views': ListingViewsSelect<false> | ListingViewsSelect<true>;
+    'live-data-integrations': LiveDataIntegrationsSelect<false> | LiveDataIntegrationsSelect<true>;
+    'live-data-sources': LiveDataSourcesSelect<false> | LiveDataSourcesSelect<true>;
+    'integration-secrets': IntegrationSecretsSelect<false> | IntegrationSecretsSelect<true>;
     pages: PagesSelect<false> | PagesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     events: EventsSelect<false> | EventsSelect<true>;
@@ -338,6 +344,7 @@ export interface Page {
   listingExcerpt?: string | null;
   layout: (
     | RichTextBlock
+    | LiveDataBlock
     | FieldRowTextBlock
     | HeadingBlock
     | ActionLinksBlock
@@ -596,6 +603,7 @@ export interface Post {
     | null;
   layout: (
     | RichTextBlock
+    | LiveDataBlock
     | FieldRowTextBlock
     | HeadingBlock
     | ActionLinksBlock
@@ -691,6 +699,7 @@ export interface Event {
   };
   layout: (
     | RichTextBlock
+    | LiveDataBlock
     | FieldRowTextBlock
     | HeadingBlock
     | ActionLinksBlock
@@ -757,6 +766,30 @@ export interface Event {
          */
         customAddress?: string | null;
         openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  integrationData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  integrationRows?:
+    | {
+        key: string;
+        values?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
         id?: string | null;
       }[]
     | null;
@@ -844,6 +877,7 @@ export interface EventCycle {
   };
   layout: (
     | RichTextBlock
+    | LiveDataBlock
     | FieldRowTextBlock
     | HeadingBlock
     | ActionLinksBlock
@@ -904,6 +938,7 @@ export interface EventCycle {
     } | null;
     layout: (
       | RichTextBlock
+      | LiveDataBlock
       | FieldRowTextBlock
       | HeadingBlock
       | ActionLinksBlock
@@ -1063,6 +1098,109 @@ export interface RichTextBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'richText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LiveDataBlock".
+ */
+export interface LiveDataBlock {
+  source: number | LiveDataSource;
+  trigger: 'click' | 'auto';
+  buttonLabel?: string | null;
+  bindings?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  /**
+   * Użyj {value} w miejscu, w którym ma się pojawić wynik, np. „Zostało {value} miejsc”.
+   */
+  message?: string | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'liveData';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-data-sources".
+ */
+export interface LiveDataSource {
+  id: number;
+  name: string;
+  active?: boolean | null;
+  integration: number | LiveDataIntegration;
+  /**
+   * Przykład /events/{eventId}/availability.
+   */
+  path: string;
+  /**
+   * Przykład data.remaining. Puste pole oznacza odpowiedź tekstową.
+   */
+  responseField?: string | null;
+  parameters?:
+    | {
+        key: string;
+        name: string;
+        placement: 'path' | 'query';
+        required?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-data-integrations".
+ */
+export interface LiveDataIntegration {
+  id: number;
+  name: string;
+  key: string;
+  active?: boolean | null;
+  /**
+   * Adresy dopuszczone przez konfigurację wdrożenia.
+   */
+  origin: string;
+  authentication: 'none' | 'bearer' | 'header';
+  keyHeader?: string | null;
+  parameters?:
+    | {
+        key: string;
+        label: string;
+        type: 'text' | 'integer' | 'date' | 'boolean';
+        origin: 'record' | 'block' | 'override';
+        collection?: ('events' | 'locations') | null;
+        defaultValue?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        /**
+         * Opcjonalna lista wartości JSON.
+         */
+        options?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1383,6 +1521,7 @@ export interface Partner {
   locations?: (number | Location)[] | null;
   layout: (
     | RichTextBlock
+    | LiveDataBlock
     | FieldRowTextBlock
     | HeadingBlock
     | ActionLinksBlock
@@ -1456,6 +1595,30 @@ export interface Location {
    * W Mapach Google wybierz „Udostępnij → Umieść mapę” i wklej skopiowany kod HTML.
    */
   mapEmbedURL: string;
+  integrationData?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  integrationRows?:
+    | {
+        key: string;
+        values?:
+          | {
+              [k: string]: unknown;
+            }
+          | unknown[]
+          | string
+          | number
+          | boolean
+          | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -2203,6 +2366,7 @@ export interface ColumnLayoutBlock {
     blocks?:
       | (
           | RichTextBlock
+          | LiveDataBlock
           | FieldRowTextBlock
           | HeadingBlock
           | ActionLinksBlock
@@ -2666,6 +2830,7 @@ export interface TabbedContentBlockLevel2 {
     blocks?:
       | (
           | RichTextBlock
+          | LiveDataBlock
           | FieldRowTextBlock
           | HeadingBlock
           | ActionLinksBlock
@@ -2714,6 +2879,7 @@ export interface ColumnLayoutBlockLevel3 {
     blocks?:
       | (
           | RichTextBlock
+          | LiveDataBlock
           | FieldRowTextBlock
           | HeadingBlock
           | ActionLinksBlock
@@ -2760,6 +2926,7 @@ export interface SectionGroupBlockLevel3 {
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks: (
       | RichTextBlock
+      | LiveDataBlock
       | FieldRowTextBlock
       | HeadingBlock
       | ActionLinksBlock
@@ -2805,6 +2972,7 @@ export interface SectionGroupBlockLevel2 {
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks: (
       | RichTextBlock
+      | LiveDataBlock
       | FieldRowTextBlock
       | HeadingBlock
       | ActionLinksBlock
@@ -3267,6 +3435,7 @@ export interface TabbedContentBlockLevel3 {
     blocks?:
       | (
           | RichTextBlock
+          | LiveDataBlock
           | FieldRowTextBlock
           | HeadingBlock
           | ActionLinksBlock
@@ -3313,6 +3482,7 @@ export interface SectionGroupBlock {
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks: (
       | RichTextBlock
+      | LiveDataBlock
       | FieldRowTextBlock
       | HeadingBlock
       | ActionLinksBlock
@@ -3360,6 +3530,7 @@ export interface ColumnLayoutBlockLevel2 {
     blocks?:
       | (
           | RichTextBlock
+          | LiveDataBlock
           | FieldRowTextBlock
           | HeadingBlock
           | ActionLinksBlock
@@ -3823,6 +3994,7 @@ export interface TabbedContentBlock {
     blocks?:
       | (
           | RichTextBlock
+          | LiveDataBlock
           | FieldRowTextBlock
           | HeadingBlock
           | ActionLinksBlock
@@ -4046,6 +4218,7 @@ export interface PageTemplate {
     | null;
   informationPanel?:
     | (
+        | LiveDataBlock
         | RichTextBlock
         | FieldRowTextBlock
         | HeadingBlock
@@ -4067,6 +4240,7 @@ export interface PageTemplate {
     | null;
   content?:
     | (
+        | LiveDataBlock
         | RichTextBlock
         | FieldRowTextBlock
         | HeadingBlock
@@ -4623,6 +4797,7 @@ export interface InformationPanelColumnsBlock {
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks?:
       | (
+          | LiveDataBlock
           | RichTextBlock
           | FieldRowTextBlock
           | HeadingBlock
@@ -4673,6 +4848,7 @@ export interface InformationPanelGroupBlock {
     surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks: (
+      | LiveDataBlock
       | RichTextBlock
       | FieldRowTextBlock
       | HeadingBlock
@@ -5139,6 +5315,7 @@ export interface PageTemplateTabbedContentBlock {
     label: string;
     blocks?:
       | (
+          | LiveDataBlock
           | RichTextBlock
           | FieldRowTextBlock
           | HeadingBlock
@@ -5190,6 +5367,7 @@ export interface PageTemplateColumnLayoutBlock {
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks?:
       | (
+          | LiveDataBlock
           | RichTextBlock
           | FieldRowTextBlock
           | HeadingBlock
@@ -5240,6 +5418,7 @@ export interface PageTemplateSectionGroupBlock {
     surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
     surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
     blocks: (
+      | LiveDataBlock
       | RichTextBlock
       | FieldRowTextBlock
       | HeadingBlock
@@ -5284,6 +5463,17 @@ export interface ListingView {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "integration-secrets".
+ */
+export interface IntegrationSecret {
+  id: number;
+  integration: number | LiveDataIntegration;
+  ciphertext: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5393,6 +5583,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'listing-views';
         value: number | ListingView;
+      } | null)
+    | ({
+        relationTo: 'live-data-integrations';
+        value: number | LiveDataIntegration;
+      } | null)
+    | ({
+        relationTo: 'live-data-sources';
+        value: number | LiveDataSource;
+      } | null)
+    | ({
+        relationTo: 'integration-secrets';
+        value: number | IntegrationSecret;
       } | null)
     | ({
         relationTo: 'pages';
@@ -5555,6 +5757,7 @@ export interface PageTemplatesSelect<T extends boolean = true> {
   informationPanel?:
     | T
     | {
+        liveData?: T | LiveDataBlockSelect<T>;
         richText?: T | RichTextBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
@@ -5576,6 +5779,7 @@ export interface PageTemplatesSelect<T extends boolean = true> {
   content?:
     | T
     | {
+        liveData?: T | LiveDataBlockSelect<T>;
         richText?: T | RichTextBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
@@ -5719,6 +5923,19 @@ export interface PageTemplateIconBlockSelect<T extends boolean = true> {
  */
 export interface SpacerBlockSelect<T extends boolean = true> {
   size?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "LiveDataBlock_select".
+ */
+export interface LiveDataBlockSelect<T extends boolean = true> {
+  source?: T;
+  trigger?: T;
+  buttonLabel?: T;
+  bindings?: T;
+  message?: T;
   id?: T;
   blockName?: T;
 }
@@ -5918,6 +6135,7 @@ export interface InformationPanelColumnsBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
+              liveData?: T | LiveDataBlockSelect<T>;
               richText?: T | RichTextBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
@@ -5961,6 +6179,7 @@ export interface InformationPanelGroupBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
+              liveData?: T | LiveDataBlockSelect<T>;
               richText?: T | RichTextBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
@@ -6060,6 +6279,7 @@ export interface PageTemplateTabbedContentBlockSelect<T extends boolean = true> 
         blocks?:
           | T
           | {
+              liveData?: T | LiveDataBlockSelect<T>;
               richText?: T | RichTextBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
@@ -6106,6 +6326,7 @@ export interface PageTemplateColumnLayoutBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
+              liveData?: T | LiveDataBlockSelect<T>;
               richText?: T | RichTextBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
@@ -6149,6 +6370,7 @@ export interface PageTemplateSectionGroupBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
+              liveData?: T | LiveDataBlockSelect<T>;
               richText?: T | RichTextBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
@@ -6186,6 +6408,64 @@ export interface ListingViewsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-data-integrations_select".
+ */
+export interface LiveDataIntegrationsSelect<T extends boolean = true> {
+  name?: T;
+  key?: T;
+  active?: T;
+  origin?: T;
+  authentication?: T;
+  keyHeader?: T;
+  parameters?:
+    | T
+    | {
+        key?: T;
+        label?: T;
+        type?: T;
+        origin?: T;
+        collection?: T;
+        defaultValue?: T;
+        options?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "live-data-sources_select".
+ */
+export interface LiveDataSourcesSelect<T extends boolean = true> {
+  name?: T;
+  active?: T;
+  integration?: T;
+  path?: T;
+  responseField?: T;
+  parameters?:
+    | T
+    | {
+        key?: T;
+        name?: T;
+        placement?: T;
+        required?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "integration-secrets_select".
+ */
+export interface IntegrationSecretsSelect<T extends boolean = true> {
+  integration?: T;
+  ciphertext?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "pages_select".
  */
 export interface PagesSelect<T extends boolean = true> {
@@ -6197,6 +6477,7 @@ export interface PagesSelect<T extends boolean = true> {
     | T
     | {
         richText?: T | RichTextBlockSelect<T>;
+        liveData?: T | LiveDataBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6335,6 +6616,7 @@ export interface ColumnLayoutBlockSelect<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6430,6 +6712,7 @@ export interface TabbedContentBlockLevel2Select<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6473,6 +6756,7 @@ export interface ColumnLayoutBlockLevel3Select<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6512,6 +6796,7 @@ export interface SectionGroupBlockLevel3Select<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6551,6 +6836,7 @@ export interface SectionGroupBlockLevel2Select<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6646,6 +6932,7 @@ export interface TabbedContentBlockLevel3Select<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6685,6 +6972,7 @@ export interface SectionGroupBlockSelect<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6728,6 +7016,7 @@ export interface ColumnLayoutBlockLevel2Select<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6823,6 +7112,7 @@ export interface TabbedContentBlockSelect<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6853,6 +7143,7 @@ export interface PostsSelect<T extends boolean = true> {
     | T
     | {
         richText?: T | RichTextBlockSelect<T>;
+        liveData?: T | LiveDataBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6899,6 +7190,7 @@ export interface EventsSelect<T extends boolean = true> {
     | T
     | {
         richText?: T | RichTextBlockSelect<T>;
+        liveData?: T | LiveDataBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -6957,6 +7249,14 @@ export interface EventsSelect<T extends boolean = true> {
         openInNewTab?: T;
         id?: T;
       };
+  integrationData?: T;
+  integrationRows?:
+    | T
+    | {
+        key?: T;
+        values?: T;
+        id?: T;
+      };
   seo?:
     | T
     | {
@@ -6992,6 +7292,7 @@ export interface EventCyclesSelect<T extends boolean = true> {
     | T
     | {
         richText?: T | RichTextBlockSelect<T>;
+        liveData?: T | LiveDataBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -7024,6 +7325,7 @@ export interface EventCyclesSelect<T extends boolean = true> {
           | T
           | {
               richText?: T | RichTextBlockSelect<T>;
+              liveData?: T | LiveDataBlockSelect<T>;
               fieldRowText?: T | FieldRowTextBlockSelect<T>;
               heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -7262,6 +7564,14 @@ export interface LocationsSelect<T extends boolean = true> {
   city?: T;
   country?: T;
   mapEmbedURL?: T;
+  integrationData?: T;
+  integrationRows?:
+    | T
+    | {
+        key?: T;
+        values?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;
@@ -7281,6 +7591,7 @@ export interface PartnersSelect<T extends boolean = true> {
     | T
     | {
         richText?: T | RichTextBlockSelect<T>;
+        liveData?: T | LiveDataBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
@@ -7787,6 +8098,7 @@ export interface HomepageSection {
   id: number;
   layout: (
     | RichTextBlock
+    | LiveDataBlock
     | FieldRowTextBlock
     | HeadingBlock
     | ActionLinksBlock
@@ -8237,6 +8549,7 @@ export interface HomepageSectionsSelect<T extends boolean = true> {
     | T
     | {
         richText?: T | RichTextBlockSelect<T>;
+        liveData?: T | LiveDataBlockSelect<T>;
         fieldRowText?: T | FieldRowTextBlockSelect<T>;
         heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;

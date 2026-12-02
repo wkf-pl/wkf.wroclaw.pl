@@ -1,3 +1,5 @@
+import { liveDataSchemaEnabled } from '@/modules/live-data/schema'
+import { createIntegrationFields } from '@/modules/live-data/document-field'
 import { createBooleanSwitchAdmin } from '@/components/admin/boolean-switch-config'
 import { beforeLocationChange, protectLocationDeletion } from '@/modules/locations/hooks'
 import type { CollectionConfig, FieldHook } from 'payload'
@@ -152,6 +154,7 @@ export const Locations: CollectionConfig = {
       hooks: { beforeValidate: [normalizeGoogleMapsEmbedField] },
       validate: (value: unknown) => (value ? validateGoogleMapsEmbed(value) : 'Podaj mapę Google.'),
     },
+    ...(liveDataSchemaEnabled ? createIntegrationFields('locations') : []),
   ],
   hooks: {
     beforeChange: [beforeLocationChange],

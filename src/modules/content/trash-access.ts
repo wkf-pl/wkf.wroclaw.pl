@@ -1,6 +1,9 @@
 import type { Access, CollectionBeforeOperationHook, PayloadRequest } from 'payload'
 
-import { combineAccessResults } from '@/modules/membership/permission-resolution'
+import {
+  combineAccessResults,
+  combineAccessWithConstraint,
+} from '@/modules/membership/permission-resolution'
 
 type TrashMutation = 'regularUpdate' | 'restore' | 'trash'
 
@@ -41,7 +44,15 @@ export function createTrashUpdateAccess(baseUpdateAccess: Access, restoreAccess:
     const mutation = trashMutations.get(arguments_.req)
 
     if (mutation === 'restore') {
-      return restoreAccess(arguments_)
+      // The edit form can also submit a null deletion date for an active document.
+      const [update, restore] = await Promise.all([
+        baseUpdateAccess(arguments_),
+        restoreAccess(arguments_),
+      ])
+      return combineAccessResults(
+        combineAccessWithConstraint(update, { deletedAt: { exists: false } }),
+        combineAccessWithConstraint(restore, { deletedAt: { exists: true } }),
+      )
     }
 
     if (mutation === 'trash' || mutation === 'regularUpdate') {

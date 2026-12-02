@@ -41,6 +41,9 @@ import { CurrentItemFieldVariantSelect as CurrentItemFieldVariantSelect_f1adb3d6
 import { CurrentItemFieldBlockLabel as CurrentItemFieldBlockLabel_f1adb3d66022274ca5caca04eb1122e1 } from '../../../components/admin/PageTemplateFields'
 import { PageTemplateIconBlockLabel as PageTemplateIconBlockLabel_f1adb3d66022274ca5caca04eb1122e1 } from '../../../components/admin/PageTemplateFields'
 import { CurrentItemFieldRowBlockLabel as CurrentItemFieldRowBlockLabel_f1adb3d66022274ca5caca04eb1122e1 } from '../../../components/admin/PageTemplateFields'
+import { LiveDataSourceField as LiveDataSourceField_90bb141a901b2a0e1089d060893ef577 } from '../../../components/admin/LiveDataFields'
+import { LiveDataBindingsField as LiveDataBindingsField_90bb141a901b2a0e1089d060893ef577 } from '../../../components/admin/LiveDataFields'
+import { LiveDataBlockLabel as LiveDataBlockLabel_90bb141a901b2a0e1089d060893ef577 } from '../../../components/admin/LiveDataFields'
 import { CardBlockLabel as CardBlockLabel_d53c993bb109710411f82eaaf564eeff } from '../../../components/admin/ContentBlockLabel'
 import { PageTemplateContextListingRelationSelect as PageTemplateContextListingRelationSelect_f1adb3d66022274ca5caca04eb1122e1 } from '../../../components/admin/PageTemplateFields'
 import { ListingManualItemField as ListingManualItemField_fe5fa4f24132208cb7ca80f66614d337 } from '../../../components/admin/ListingManualItemField'
@@ -73,12 +76,19 @@ import { PageTemplateDescription as PageTemplateDescription_f1adb3d66022274ca5ca
 import { DraftPreviewButton as DraftPreviewButton_4de757febecdd22106568bfa9952c5dd } from '../../../components/admin/DraftPreviewButton'
 import { ListingViewTemplateField as ListingViewTemplateField_5fc1912628b17bd81b7c3e54ce0d7e34 } from '../../../components/admin/ListingViewField'
 import { ListingViewUsage as ListingViewUsage_fa697b4c9324f9e23c2b1b1c1e0343af } from '../../../components/admin/ListingViewUsage'
+import { ApprovedOriginField as ApprovedOriginField_90bb141a901b2a0e1089d060893ef577 } from '../../../components/admin/LiveDataFields'
+import { LiveDataToken as LiveDataToken_de29a86fda95134d2c8cef42d8c277cc } from '../../../components/admin/LiveDataToken'
+import { ParameterDefaultField as ParameterDefaultField_90bb141a901b2a0e1089d060893ef577 } from '../../../components/admin/LiveDataFields'
 import { HierarchyPath as HierarchyPath_6311b6033928ec6e076fdd24567b1bb0 } from '../../../components/admin/HierarchyPath'
 import { UserRelationshipField as UserRelationshipField_a467c3b73beceda1dd92aed22692a084 } from '../../../components/admin/UserRelationshipField'
 import { PageCreateLabel as PageCreateLabel_0ea542d15a7bc53da30cd446a6eac5d4 } from '../../../components/admin/PageCreateLabel'
 import { EventOrganizerRowLabel as EventOrganizerRowLabel_9e59ac5c1cbd76776990b737e017eef3 } from '../../../components/admin/EventRelationshipRowLabel'
 import { EventPartnerRowLabel as EventPartnerRowLabel_9e59ac5c1cbd76776990b737e017eef3 } from '../../../components/admin/EventRelationshipRowLabel'
 import { EventLinkRowLabel as EventLinkRowLabel_25248d319d0ee96f21b07bc4bd261dd1 } from '../../../components/admin/DynamicRowLabel'
+import { IntegrationSelectField as IntegrationSelectField_872f241f07008f635bfd16e7c3245b15 } from '../../../components/admin/DocumentIntegrations'
+import { IntegrationValuesField as IntegrationValuesField_872f241f07008f635bfd16e7c3245b15 } from '../../../components/admin/DocumentIntegrations'
+import { DocumentIntegrations as DocumentIntegrations_872f241f07008f635bfd16e7c3245b15 } from '../../../components/admin/DocumentIntegrations'
+import { IntegrationRowLabel as IntegrationRowLabel_872f241f07008f635bfd16e7c3245b15 } from '../../../components/admin/DocumentIntegrations'
 import { EventCycleParentPath as EventCycleParentPath_afe19c557d99b20500d112077b2f7c91 } from '../../../components/admin/EventCycleParentPath'
 import { EventCreateLabel as EventCreateLabel_9321488c4e8960e8bd87c29c2a32b741 } from '../../../components/admin/CollectionLabels'
 import { EventCycleDefaultsApplier as EventCycleDefaultsApplier_cc9b53b3b0ac5687279686608ed384da } from '../../../components/admin/EventCycleDefaultsApplier'
@@ -174,6 +184,9 @@ export const importMap = {
   "/components/admin/PageTemplateFields#CurrentItemFieldBlockLabel": CurrentItemFieldBlockLabel_f1adb3d66022274ca5caca04eb1122e1,
   "/components/admin/PageTemplateFields#PageTemplateIconBlockLabel": PageTemplateIconBlockLabel_f1adb3d66022274ca5caca04eb1122e1,
   "/components/admin/PageTemplateFields#CurrentItemFieldRowBlockLabel": CurrentItemFieldRowBlockLabel_f1adb3d66022274ca5caca04eb1122e1,
+  "/components/admin/LiveDataFields#LiveDataSourceField": LiveDataSourceField_90bb141a901b2a0e1089d060893ef577,
+  "/components/admin/LiveDataFields#LiveDataBindingsField": LiveDataBindingsField_90bb141a901b2a0e1089d060893ef577,
+  "/components/admin/LiveDataFields#LiveDataBlockLabel": LiveDataBlockLabel_90bb141a901b2a0e1089d060893ef577,
   "/components/admin/ContentBlockLabel#CardBlockLabel": CardBlockLabel_d53c993bb109710411f82eaaf564eeff,
   "/components/admin/PageTemplateFields#PageTemplateContextListingRelationSelect": PageTemplateContextListingRelationSelect_f1adb3d66022274ca5caca04eb1122e1,
   "/components/admin/ListingManualItemField#ListingManualItemField": ListingManualItemField_fe5fa4f24132208cb7ca80f66614d337,
@@ -206,12 +219,19 @@ export const importMap = {
   "/components/admin/DraftPreviewButton#DraftPreviewButton": DraftPreviewButton_4de757febecdd22106568bfa9952c5dd,
   "/components/admin/ListingViewField#ListingViewTemplateField": ListingViewTemplateField_5fc1912628b17bd81b7c3e54ce0d7e34,
   "/components/admin/ListingViewUsage#ListingViewUsage": ListingViewUsage_fa697b4c9324f9e23c2b1b1c1e0343af,
+  "/components/admin/LiveDataFields#ApprovedOriginField": ApprovedOriginField_90bb141a901b2a0e1089d060893ef577,
+  "/components/admin/LiveDataToken#LiveDataToken": LiveDataToken_de29a86fda95134d2c8cef42d8c277cc,
+  "/components/admin/LiveDataFields#ParameterDefaultField": ParameterDefaultField_90bb141a901b2a0e1089d060893ef577,
   "/components/admin/HierarchyPath#HierarchyPath": HierarchyPath_6311b6033928ec6e076fdd24567b1bb0,
   "/components/admin/UserRelationshipField#UserRelationshipField": UserRelationshipField_a467c3b73beceda1dd92aed22692a084,
   "/components/admin/PageCreateLabel#PageCreateLabel": PageCreateLabel_0ea542d15a7bc53da30cd446a6eac5d4,
   "/components/admin/EventRelationshipRowLabel#EventOrganizerRowLabel": EventOrganizerRowLabel_9e59ac5c1cbd76776990b737e017eef3,
   "/components/admin/EventRelationshipRowLabel#EventPartnerRowLabel": EventPartnerRowLabel_9e59ac5c1cbd76776990b737e017eef3,
   "/components/admin/DynamicRowLabel#EventLinkRowLabel": EventLinkRowLabel_25248d319d0ee96f21b07bc4bd261dd1,
+  "/components/admin/DocumentIntegrations#IntegrationSelectField": IntegrationSelectField_872f241f07008f635bfd16e7c3245b15,
+  "/components/admin/DocumentIntegrations#IntegrationValuesField": IntegrationValuesField_872f241f07008f635bfd16e7c3245b15,
+  "/components/admin/DocumentIntegrations#DocumentIntegrations": DocumentIntegrations_872f241f07008f635bfd16e7c3245b15,
+  "/components/admin/DocumentIntegrations#IntegrationRowLabel": IntegrationRowLabel_872f241f07008f635bfd16e7c3245b15,
   "/components/admin/EventCycleParentPath#EventCycleParentPath": EventCycleParentPath_afe19c557d99b20500d112077b2f7c91,
   "/components/admin/CollectionLabels#EventCreateLabel": EventCreateLabel_9321488c4e8960e8bd87c29c2a32b741,
   "/components/admin/EventCycleDefaultsApplier#EventCycleDefaultsApplier": EventCycleDefaultsApplier_cc9b53b3b0ac5687279686608ed384da,

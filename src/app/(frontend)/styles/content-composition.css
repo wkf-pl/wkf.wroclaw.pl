@@ -382,6 +382,12 @@
   color: var(--ivory);
 }
 
+.liveData > button:disabled {
+  opacity: 0.65;
+  filter: none;
+  cursor: default;
+}
+
 .presentedLink:focus-visible {
   border-radius: 0.3rem;
   outline: 3px solid var(--surface-focus, var(--gold-light));

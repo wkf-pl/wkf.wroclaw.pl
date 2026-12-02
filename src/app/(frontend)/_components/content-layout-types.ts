@@ -18,6 +18,7 @@ import type {
   InformationPanelColumnsBlock,
   InformationPanelGroupBlock,
   ListingBlock,
+  LiveDataBlock,
   MediaGalleryBlock,
   MemberProfile,
   Page,
@@ -56,6 +57,7 @@ export type ContentLeafBlock =
   | CardBlock
   | ContentCalendarBlock
   | HeadingBlock
+  | LiveDataBlock
   | ListingBlock
   | PageTemplateListingBlock
   | MediaGalleryBlock
@@ -70,6 +72,7 @@ export type PresentedContentLeafBlock = Exclude<
   | HeadingBlock
   | FieldRowTextBlock
   | SpacerBlock
+  | LiveDataBlock
   | ListingBlock
   | PageTemplateListingBlock
 >

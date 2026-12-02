@@ -99,6 +99,7 @@ const informationVariants = [
 ] as const
 
 const standardContentBlocks: readonly PageTemplateBlockCapability[] = [
+  { blockType: 'liveData', label: 'Dane na żywo', regions: contentRegions },
   { blockType: 'heading', label: 'Nagłówek', regions: ['hero', 'informationPanel', 'content'] },
   { blockType: 'spacer', label: 'Odstęp', regions: pageTemplateRegions },
   { blockType: 'fieldRowText', label: 'Tekst', regions: pageTemplateRegions },
