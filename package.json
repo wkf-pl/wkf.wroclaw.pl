@@ -9,7 +9,7 @@
     "build:container": "cross-env NODE_ENV=production NODE_OPTIONS=\"--no-deprecation --max-old-space-size=8000\" next build --webpack",
     "backup:prepare-restore": "tsx scripts/prepare-production-restore.ts",
     "dev": "bash scripts/run-development-server.sh",
-    "dev:container": "cross-env NEXT_DIST_DIR=.next-container bash scripts/run-development-server.sh",
+    "dev:container": "cross-env NEXT_DIST_DIR=.next-container bash scripts/run-development-server.sh --webpack",
     "entra:sign-in": "bash scripts/manage-entra-sign-in.sh",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

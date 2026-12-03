@@ -93,6 +93,7 @@ import * as migration_20261126_173843_raster_icon_library from './20261126_17384
 import * as migration_20261127_011400_remove_documents from './20261127_011400_remove_documents'
 import * as migration_20261129_203309_attachment_listing_views from './20261129_203309_attachment_listing_views'
 import * as migration_20261130_120000_blocks_as_json from './20261130_120000_blocks_as_json'
+import * as migration_20261130_145203_member_profile_rpg_systems from './20261130_145203_member_profile_rpg_systems'
 import * as migration_20261201_001525_password_policy from './20261201_001525_password_policy'
 
 export const migrations = [
@@ -570,6 +571,11 @@ export const migrations = [
     up: migration_20261130_120000_blocks_as_json.up,
     down: migration_20261130_120000_blocks_as_json.down,
     name: '20261130_120000_blocks_as_json',
+  },
+  {
+    up: migration_20261130_145203_member_profile_rpg_systems.up,
+    down: migration_20261130_145203_member_profile_rpg_systems.down,
+    name: '20261130_145203_member_profile_rpg_systems',
   },
   {
     up: migration_20261201_001525_password_policy.up,

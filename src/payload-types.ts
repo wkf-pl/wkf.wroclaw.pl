@@ -1949,17 +1949,8 @@ export interface MemberProfile {
       }
     | null;
   interests?: string | null;
-  /**
-   * Pole opcjonalne — wizytówka nie musi dotyczyć grania.
-   */
-  games?:
-    | {
-        title: string;
-        plays?: boolean | null;
-        runs?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
+  playedSystems?: (number | Tag)[] | null;
+  runSystems?: (number | Tag)[] | null;
   contactTopics?: string | null;
   /**
    * Podane adresy będą dostępne publicznie bez logowania.
@@ -4348,6 +4339,8 @@ export interface CurrentItemFieldBlock {
     | 'photo'
     | 'interests'
     | 'games'
+    | 'playedSystems'
+    | 'runSystems'
     | 'contactTopics';
   variant:
     | 'primaryHeading'
@@ -7242,14 +7235,8 @@ export interface MemberProfilesSelect<T extends boolean = true> {
   photo?: T;
   draftPhoto?: T;
   interests?: T;
-  games?:
-    | T
-    | {
-        title?: T;
-        plays?: T;
-        runs?: T;
-        id?: T;
-      };
+  playedSystems?: T;
+  runSystems?: T;
   contactTopics?: T;
   contactChannels?:
     | T

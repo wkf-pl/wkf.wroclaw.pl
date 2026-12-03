@@ -1,4 +1,11 @@
-import type { Access, CollectionConfig, FieldAccess, JSONField, Where } from 'payload'
+import type {
+  Access,
+  CollectionConfig,
+  FieldAccess,
+  JSONField,
+  RelationshipField,
+  Where,
+} from 'payload'
 
 import { createBooleanSwitchAdmin } from '@/components/admin/boolean-switch-config'
 import {
@@ -6,12 +13,11 @@ import {
   invalidateMemberProfilesAfterDelete,
 } from '@/modules/cache/invalidate-public-data'
 import { getRelationshipId } from '@/lib/relationships'
+import { getRpgSystemTagFilter } from '@/modules/content/taxonomy-fields'
 import {
   contactChannelOptions,
   isMember,
   validateContactAddress,
-  validateGame,
-  validateUniqueGames,
 } from '@/modules/members/member-profile'
 import { prepareMemberProfile } from '@/modules/members/member-profile-lifecycle'
 import {
@@ -41,6 +47,18 @@ import {
 } from '@/modules/content/content-listing-index'
 
 const publicProfileConstraint: Where = { _status: { equals: 'published' } }
+
+function createRpgSystemField(name: string, label: string): RelationshipField {
+  return {
+    name,
+    label,
+    type: 'relationship',
+    relationTo: 'tags',
+    hasMany: true,
+    filterOptions: ({ req }) => getRpgSystemTagFilter(req),
+    admin: { allowCreate: false },
+  }
+}
 
 const readProfilesByRole = createRolePermissionAccess({
   operation: 'read',
@@ -243,50 +261,8 @@ export const MemberProfiles: CollectionConfig = {
               label: 'Zainteresowania',
               maxLength: 500,
             },
-            {
-              name: 'games',
-              type: 'array',
-              admin: {
-                components: {
-                  RowLabel: '/components/admin/DynamicRowLabel#GameRowLabel',
-                },
-                description: 'Pole opcjonalne — wizytówka nie musi dotyczyć grania.',
-              },
-              fields: [
-                {
-                  name: 'title',
-                  type: 'text',
-                  label: 'Gra lub system',
-                  maxLength: 120,
-                  required: true,
-                },
-                {
-                  type: 'row',
-                  fields: [
-                    {
-                      name: 'plays',
-                      type: 'checkbox',
-                      admin: createBooleanSwitchAdmin(),
-                      label: 'Gram',
-                      validate: validateGame,
-                    },
-                    {
-                      name: 'runs',
-                      type: 'checkbox',
-                      admin: createBooleanSwitchAdmin(),
-                      label: 'Prowadzę',
-                      validate: validateGame,
-                    },
-                  ],
-                },
-              ],
-              label: 'Gry',
-              labels: {
-                plural: 'Gry',
-                singular: 'Gra',
-              },
-              validate: validateUniqueGames,
-            },
+            createRpgSystemField('playedSystems', 'Gram'),
+            createRpgSystemField('runSystems', 'Prowadzę'),
           ],
         },
         {

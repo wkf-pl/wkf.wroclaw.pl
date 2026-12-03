@@ -1,0 +1,28 @@
+.rich-text-lexical {
+  --rich-text-badge-border: var(--theme-elevation-450);
+}
+
+.rich-text-typography-icon {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: currentColor;
+  mask: var(--typography-icon) center / contain no-repeat;
+  pointer-events: none;
+}
+
+.rich-text-typography-icon--text-style {
+  --typography-icon: url('/assets/rich-text-toolbar/text-style.png');
+}
+
+.rich-text-typography-icon--line-spacing {
+  --typography-icon: url('/assets/rich-text-toolbar/line-spacing.png');
+}
+
+[data-toolbar-group-key='richTextStyle'],
+[data-toolbar-group-key='richTextLineSpacing'] {
+  .toolbar-popup__dropdown-label {
+    display: none;
+  }
+}

@@ -12,6 +12,7 @@ import type {
 } from '../../src/payload-types.js'
 import { createLexicalDocument } from '../helpers/lexical-document'
 import { login } from '../helpers/login'
+import { getRpgSystemTagGroup } from '../helpers/rpg-system-fixture'
 import { administratorTestUser, editorTestUser } from '../helpers/seedUser'
 
 const fixture = {
@@ -21,6 +22,7 @@ const fixture = {
   memberActivities: 'Prowadzę dyżury informacyjne oraz wspieram wydarzenia otwarte.',
   memberEmail: 'route-appearance-member-e2e@example.invalid',
   memberName: 'Alicja Makietowa E2E',
+  memberSystemSlugs: ['route-appearance-tajerie-e2e', 'route-appearance-wedrowcy-e2e'],
   partnerSlug: 'route-appearance-partner-e2e',
   postSlug: 'route-appearance-post-e2e',
   seriesSlug: 'route-appearance-series-e2e',
@@ -91,6 +93,15 @@ test.beforeAll(async () => {
     },
     overrideAccess: true,
   })
+  const systemGroup = await getRpgSystemTagGroup(payload)
+  const tajerie = await payload.create({
+    collection: 'tags',
+    data: { group: systemGroup.id, name: 'Tajerie', slug: fixture.memberSystemSlugs[0] },
+  })
+  const wedrowcy = await payload.create({
+    collection: 'tags',
+    data: { group: systemGroup.id, name: 'Wędrowcy Północy', slug: fixture.memberSystemSlugs[1] },
+  })
   memberProfile = await payload.create({
     collection: 'member-profiles',
     data: {
@@ -105,10 +116,8 @@ test.beforeAll(async () => {
         { type: 'website', url: 'https://example.com/route-appearance-member' },
       ],
       contactTopics: 'Pierwsza wizyta w klubie i wydarzenia dla nowych osób.',
-      games: [
-        { plays: true, runs: false, title: 'Tajerie' },
-        { plays: true, runs: true, title: 'Wędrowcy Północy' },
-      ],
+      playedSystems: [tajerie.id, wedrowcy.id],
+      runSystems: [wedrowcy.id],
       interests: 'Gry fabularne, fantastyka naukowa i integracja nowych osób.',
       owner: member.id,
       publicName: fixture.memberName,
@@ -857,6 +866,6 @@ async function cleanupFixtures(): Promise<void> {
   await payload.delete({
     collection: 'tags',
     overrideAccess: true,
-    where: { slug: { equals: fixture.tagSlug } },
+    where: { slug: { in: [fixture.tagSlug, ...fixture.memberSystemSlugs] } },
   })
 }

@@ -13,6 +13,7 @@ import { createRichTextDocument } from '@/modules/members/rich-text'
 import type { MemberProfile, Page, Role, User } from '@/payload-types'
 import config from '@/payload.config'
 import { getStorageContainerClient } from '@/storage/get-storage-container-client'
+import { getRpgSystemTagGroup } from '../helpers/rpg-system-fixture'
 import {
   down as restoreClubActivitiesColumn,
   up as mergeClubActivitiesIntoAbout,
@@ -246,6 +247,41 @@ describe('member profiles integration', () => {
     expect(publicProfiles.map((item) => item.id)).toContain(profile.id)
     expect(publicProfile?.id).toBe(profile.id)
     expect(publicProfile).not.toHaveProperty('owner')
+  })
+
+  it('accepts systems in both fields and rejects tags from outside the RPG group', async () => {
+    const group = await getRpgSystemTagGroup(payload)
+    const system = await payload.create({
+      collection: 'tags',
+      data: {
+        group: group.id,
+        name: 'System RPG integration test',
+        slug: 'member-profile-valid-rpg-integration',
+      },
+    })
+    const outsideTag = await payload.create({
+      collection: 'tags',
+      data: {
+        name: 'Other member profile tag integration test',
+        slug: 'member-profile-invalid-rpg-integration',
+      },
+    })
+
+    try {
+      await expect(publishProfile({ playedSystems: [outsideTag.id] })).rejects.toThrow('Gram')
+      await expect(publishProfile({ runSystems: [outsideTag.id] })).rejects.toThrow('Prowadzę')
+      await publishProfile({ playedSystems: [system.id], runSystems: [system.id] })
+      const published = await findPublicMemberProfileBySlug(profile.slug)
+      expect(published).toMatchObject({
+        playedSystems: [{ id: system.id, name: system.name }],
+        runSystems: [{ id: system.id, name: system.name }],
+      })
+    } finally {
+      await payload.delete({
+        collection: 'tags',
+        where: { id: { in: [system.id, outsideTag.id] } },
+      })
+    }
   })
 
   it('finds CMS pages that embed the profile block', async () => {

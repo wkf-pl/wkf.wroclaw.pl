@@ -1,4 +1,4 @@
-import type { PayloadRequest, Validate } from 'payload'
+import type { PayloadRequest } from 'payload'
 
 import { formatSlug } from '@/modules/content/slug'
 import { getRequestRoles } from '@/modules/membership/role-access'
@@ -79,27 +79,6 @@ export function validateContactAddress(
   } catch {
     return 'Podaj poprawny adres HTTPS.'
   }
-}
-
-export const validateGame: Validate = (_value, { siblingData }) =>
-  siblingData.plays || siblingData.runs ? true : 'Zaznacz „Gram” lub „Prowadzę” dla tej gry.'
-
-export function validateUniqueGames(value: unknown): string | true {
-  if (!Array.isArray(value)) {
-    return true
-  }
-
-  const titles = value
-    .map((item) =>
-      item && typeof item === 'object' && 'title' in item && typeof item.title === 'string'
-        ? item.title.trim().toLocaleLowerCase('pl')
-        : '',
-    )
-    .filter(Boolean)
-
-  return new Set(titles).size === titles.length
-    ? true
-    : 'Każda gra może wystąpić na wizytówce tylko raz.'
 }
 
 export function createBaseProfileSlug(publicName: unknown): string {

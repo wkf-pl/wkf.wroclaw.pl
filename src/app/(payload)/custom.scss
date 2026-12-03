@@ -10,6 +10,8 @@
 @use './styles/related-links';
 @use './styles/account-responsive';
 @use './styles/document-sidebar';
+@use '../rich-text-typography.css' as shared-typography;
+@use './styles/rich-text-typography';
 
 .wkf-password-page {
   width: min(36rem, calc(100% - 2rem));

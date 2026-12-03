@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import Link from 'next/link'
 
 import { CmsRichText } from '@/components/CmsRichText'
+import { getPopulatedRelationships } from '@/lib/relationships'
 import { getContentAuthorName } from '@/modules/content/content-author'
 import { findPublicTopicByID } from '@/modules/content/public-content'
 import { findPublicContent, type ContentListingSource } from '@/modules/content/content-listing'
@@ -146,13 +147,22 @@ export function CurrentItemValue({
       ) : null
     }
     case 'games': {
-      const games = value as MemberProfile['games']
-      return games?.length ? (
+      const profile = document as MemberProfile | undefined
+      const playedSystems = getPopulatedRelationships(profile?.playedSystems)
+      const runSystems = getPopulatedRelationships(profile?.runSystems)
+      const playedIDs = new Set(playedSystems.map(({ id }) => id))
+      const runIDs = new Set(runSystems.map(({ id }) => id))
+      const systems = [...playedSystems, ...runSystems.filter(({ id }) => !playedIDs.has(id))]
+      return systems.length ? (
         <CurrentItemList variant={variant}>
-          {games.map(({ id, plays, runs, title }, index) => (
-            <li key={id ?? index}>
-              {title}
-              {plays && runs ? ' (gram i prowadzę)' : plays ? ' (gram)' : runs ? ' (prowadzę)' : ''}
+          {systems.map(({ id, name }) => (
+            <li key={id}>
+              {name}
+              {playedIDs.has(id)
+                ? runIDs.has(id)
+                  ? ' (gram i prowadzę)'
+                  : ' (gram)'
+                : ' (prowadzę)'}
             </li>
           ))}
         </CurrentItemList>

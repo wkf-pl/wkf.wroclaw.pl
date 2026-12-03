@@ -14,22 +14,24 @@ import {
 } from '../tests/helpers/test-environment'
 
 const jsonMigrationName = '20261130_120000_blocks_as_json'
-const relationalCompatibilityMigrations = new Set(['20261201_001525_password_policy'])
-
-export function getRelationalTestMigrationNames(migrationNames: readonly string[]): string[] {
-  const cutover = migrationNames.indexOf(jsonMigrationName)
-  if (cutover === -1) throw new Error('Missing JSON blocks migration.')
-
-  // Historical layouts still run against the current Users collection.
-  return migrationNames.filter(
-    (name, index) => index < cutover || relationalCompatibilityMigrations.has(name),
-  )
-}
+// These later migrations are independent of block storage and required by the current Payload config.
+const legacyCompatibleMigrationsAfterCutover = new Set([
+  '20261130_145203_member_profile_rpg_systems',
+  '20261201_001525_password_policy',
+])
 
 type SchemaPreparationOptions = {
   expectedMigrationNames: readonly string[]
   getAppliedMigrationNames: () => Promise<string[]>
   migrateFresh: () => Promise<void>
+}
+
+export function getLegacyBlockMigrationNames(migrationNames: readonly string[]): string[] {
+  const cutover = migrationNames.indexOf(jsonMigrationName)
+  if (cutover === -1) throw new Error('Missing JSON blocks migration.')
+  return migrationNames.filter(
+    (name, index) => index < cutover || legacyCompatibleMigrationsAfterCutover.has(name),
+  )
 }
 
 export async function prepareFreshTestSchema({
@@ -80,11 +82,11 @@ async function main(): Promise<void> {
     await runDatabaseQuery(user, 'postgres', `CREATE DATABASE "${legacyBlockTestDatabaseName}"`)
   }
   const expectedMigrations = getExpectedMigrationNames()
-  const relationalMigrations = getRelationalTestMigrationNames(expectedMigrations)
+  const legacyMigrationNames = getLegacyBlockMigrationNames(expectedMigrations)
   await prepareFreshTestSchema({
-    expectedMigrationNames: relationalMigrations,
+    expectedMigrationNames: legacyMigrationNames,
     getAppliedMigrationNames: () => getAppliedMigrationNames(relationalURL),
-    migrateFresh: () => migrateLegacyTestDatabase(relationalURL, relationalMigrations),
+    migrateFresh: () => migrateLegacyTestDatabase(relationalURL, new Set(legacyMigrationNames)),
   })
   await prepareFreshTestSchema({
     expectedMigrationNames: expectedMigrations,
@@ -95,7 +97,7 @@ async function main(): Promise<void> {
 
 async function migrateLegacyTestDatabase(
   connectionString: string,
-  migrationNames: readonly string[],
+  migrationNames: ReadonlySet<string>,
 ): Promise<void> {
   process.env.PAYLOAD_MIGRATING = 'true'
   const [{ getPayload }, { postgresAdapter }, { default: configPromise }, { migrations }] =
@@ -105,7 +107,6 @@ async function migrateLegacyTestDatabase(
       import('../src/payload.config'),
       import('../migrations'),
     ])
-  const eligibleMigrations = new Set(migrationNames)
   const config = await configPromise
   const payload = await getPayload({
     key: 'wkf-legacy-block-tests',
@@ -124,7 +125,7 @@ async function migrateLegacyTestDatabase(
     await adapter.dropDatabase({ adapter })
     await adapter.migrate({
       migrations: migrations
-        .filter(({ name }) => eligibleMigrations.has(name))
+        .filter(({ name }) => migrationNames.has(name))
         .map(({ name, up, down }) => ({
           name,
           up: (args) => up(args as MigrateUpArgs),

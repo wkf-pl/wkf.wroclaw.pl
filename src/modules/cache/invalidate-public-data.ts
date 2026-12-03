@@ -114,13 +114,18 @@ function createCollectionCacheInvalidators(tags: readonly string[]): {
   }
 }
 
-const listingInvalidators = createCollectionCacheInvalidators([
+const listingCacheTags = [
   publicCacheTags.contentListings,
   publicCacheTags.media,
   publicCacheTags.sitemap,
-])
+]
+const listingInvalidators = createCollectionCacheInvalidators(listingCacheTags)
 export const invalidateListingsAfterChange = listingInvalidators.afterChange
 export const invalidateListingsAfterDelete = listingInvalidators.afterDelete
+
+export function invalidateListings(): void {
+  invalidatePublicCacheTags(listingCacheTags)
+}
 
 const pageTemplateInvalidators = createCollectionCacheInvalidators([
   publicCacheTags.pageTemplates,

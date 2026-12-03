@@ -1,7 +1,10 @@
+import { FixedToolbarFeature, lexicalEditor } from '@payloadcms/richtext-lexical'
 import type { Block } from 'payload'
 
-import { createStyleField, createTextStyleOptions } from '@/modules/content/text-styles'
 import { createContentPresentationFields } from '@/modules/content/content-presentation'
+import { RichTextTypographyFeature } from '@/modules/content/rich-text-typography.feature'
+import { richTextStyleOptions } from '@/modules/content/rich-text-typography'
+import { createStyleField } from '@/modules/content/text-styles'
 
 export const RichTextBlock: Block = {
   slug: 'richText',
@@ -19,17 +22,24 @@ export const RichTextBlock: Block = {
     },
   },
   fields: [
-    ...createContentPresentationFields({
-      leadingField: createStyleField({
-        name: 'textStyle',
-        admin: { width: '33.333%' },
-        defaultValue: 'default',
-        options: createTextStyleOptions({ basic: 'default', compact: 'note', basicFirst: true }),
-      }),
+    // Keep the field in the relational schema used to read pre-JSON block layouts.
+    createStyleField({
+      name: 'textStyle',
+      admin: { hidden: true },
+      defaultValue: 'default',
+      options: richTextStyleOptions,
     }),
+    ...createContentPresentationFields(),
     {
       name: 'content',
       type: 'richText',
+      editor: lexicalEditor({
+        features: ({ rootFeatures }) => [
+          ...rootFeatures,
+          FixedToolbarFeature(),
+          RichTextTypographyFeature(),
+        ],
+      }),
       label: 'Treść',
       required: true,
     },

@@ -49,6 +49,7 @@
 }
 
 .contentSearchSelect > summary {
+  align-content: center;
   font-weight: 700;
   cursor: pointer;
   overflow-wrap: anywhere;

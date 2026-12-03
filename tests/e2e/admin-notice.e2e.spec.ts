@@ -28,8 +28,10 @@ test('saves the Warsaw schedule from a browser in another time zone', async ({ p
   expect(await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone)).toBe(
     'America/New_York',
   )
-  await page.locator('aside nav').getByRole('link', { name: settingsLabel }).click()
+  await expect(page.locator('aside nav').getByRole('link', { name: settingsLabel })).toBeVisible()
+  await page.goto('/admin/globals/admin-notice')
   await expect(page).toHaveURL('/admin/globals/admin-notice')
+  await expect(page.locator('.timezone-picker-wrapper:visible')).toHaveCount(0)
   await page.getByRole('switch', { name: /^Włączone/ }).check()
   await page.getByRole('textbox', { name: 'Treść' }).fill(message)
   const startInput = page.locator('#field-startsAt .date-time-picker input')

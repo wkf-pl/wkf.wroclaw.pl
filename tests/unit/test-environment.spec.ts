@@ -3,7 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 import {
-  getRelationalTestMigrationNames,
+  getLegacyBlockMigrationNames,
   prepareFreshTestSchema,
 } from '../../scripts/prepare-test-environment'
 
@@ -52,18 +52,6 @@ describe('integration test environment', () => {
     expect(testEnvironment).toContain('AZURE_STORAGE_ALLOW_CONTAINER_CREATE=true')
   })
 
-  it('adds password-policy fields to the relational test schema without converting blocks', () => {
-    const passwordPolicyMigration = '20261201_001525_password_policy'
-    expect(
-      getRelationalTestMigrationNames([
-        '20260810_194314_cms_content',
-        '20261130_120000_blocks_as_json',
-        passwordPolicyMigration,
-        '20261202_120000_json_specific_change',
-      ]),
-    ).toEqual(['20260810_194314_cms_content', passwordPolicyMigration])
-  })
-
   it('creates a fresh schema once and verifies its complete migration history', async () => {
     let migrationAttempts = 0
 
@@ -76,6 +64,22 @@ describe('integration test environment', () => {
     })
 
     expect(migrationAttempts).toBe(1)
+  })
+
+  it('applies both compatible migrations in order without converting block storage', () => {
+    const relationalMigration = '20261129_203309_attachment_listing_views'
+    const profileMigration = '20261130_145203_member_profile_rpg_systems'
+    const passwordPolicyMigration = '20261201_001525_password_policy'
+
+    expect(
+      getLegacyBlockMigrationNames([
+        relationalMigration,
+        '20261130_120000_blocks_as_json',
+        profileMigration,
+        '20261201_000000_json_block_change',
+        passwordPolicyMigration,
+      ]),
+    ).toEqual([relationalMigration, profileMigration, passwordPolicyMigration])
   })
 
   it('fails before seeding when a successful migration command does not create the schema', async () => {
@@ -229,6 +233,7 @@ describe('integration test environment', () => {
 
     expect(packageScripts.dev).toBe('bash scripts/run-development-server.sh')
     expect(packageScripts['dev:container']).toContain('NEXT_DIST_DIR=.next-container')
+    expect(packageScripts['dev:container']).toMatch(/\brun-development-server\.sh --webpack$/)
     expect(developmentServerScript).toContain('WKF_ALLOW_NEXT_DEV')
     expect(developmentServerScript).toContain('NEXT_DIST_DIR:-.next-host')
     expect(temporaryPreviewScript).toContain('if [[ "${1:-}" == "--" ]]')
