@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 
 import { getSpacerHeight } from '@/blocks/Spacer'
 import { CmsRichText } from '@/components/CmsRichText'
-import { getTextBadgeClassName } from '@/modules/content/text-styles'
 import {
   normalizeContentHeading,
   normalizeContentPresentation,
@@ -170,12 +169,7 @@ async function resolvePresentedLeafBlock({
   switch (block.blockType) {
     case 'richText':
       return {
-        content: (
-          <CmsRichText
-            className={`richText richText--${block.textStyle ?? 'default'}${getTextBadgeClassName(block.textStyle)}`}
-            data={block.content}
-          />
-        ),
+        content: <CmsRichText className="richText" data={block.content} enableTypography />,
         hasEmptyFilterBlock: false,
       }
     case 'contentCalendar':

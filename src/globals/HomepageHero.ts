@@ -3,7 +3,11 @@ import type { GlobalConfig } from 'payload'
 import { invalidateNavigationAfterChange } from '@/modules/cache/invalidate-public-data'
 import { createGlobalDraftPreviewURL } from '@/modules/content/draft-preview'
 import { preventAnonymousDraftRead } from '@/modules/content/global-drafts'
-import { defaultHomepageHeroTitle, homepageTitleEditor } from '@/modules/content/homepage-rich-text'
+import {
+  defaultHomepageHeroTitle,
+  homepageHeroContentEditor,
+  homepageTitleEditor,
+} from '@/modules/content/homepage-rich-text'
 import { webRasterImageMimeTypes } from '@/modules/media/media-categories'
 import { createRolePermissionAccess } from '@/modules/membership/role-access'
 import { createPresentedLinkFields, validatePresentedLinkItems } from '@/modules/navigation/fields'
@@ -50,6 +54,7 @@ export const HomepageHero: GlobalConfig = {
     {
       name: 'title',
       type: 'richText',
+      admin: { className: 'wkf-hero-rich-text' },
       defaultValue: defaultHomepageHeroTitle,
       editor: homepageTitleEditor,
       label: 'Tytuł',
@@ -58,6 +63,8 @@ export const HomepageHero: GlobalConfig = {
     {
       name: 'content',
       type: 'richText',
+      admin: { className: 'wkf-hero-rich-text' },
+      editor: homepageHeroContentEditor,
       label: 'Treść',
     },
     {

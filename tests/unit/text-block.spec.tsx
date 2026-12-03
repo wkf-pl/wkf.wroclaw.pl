@@ -69,21 +69,34 @@ describe('text block', () => {
   })
 
   it.each(['badge', 'emphasizedBadge'] as const)(
-    'renders rich content with the %s style',
+    'renders an inline %s across differently formatted words',
     async (textStyle) => {
+      const content = createLexicalDocument('Start ')
+      const paragraph = content.root.children[0]!
+      const text = paragraph.children[0]!
+      content.root.children[0] = {
+        ...paragraph,
+        children: [
+          text,
+          { ...text, $: { textStyle }, text: 'Special ' },
+          { ...text, $: { textStyle }, format: 1, text: 'offer' },
+          { ...text, text: ' ends.' },
+        ],
+        $: { lineSpacing: 'relaxed' },
+      } as typeof paragraph
+
       const rendered = await ContentLeafBlockRenderer({
-        block: { blockType: 'richText', textStyle, content: createLexicalDocument('Label') },
+        block: { blockType: 'richText', content, textStyle: 'lead' },
         document: {} as never,
         path: 'layout.0',
         pathname: '/test',
         searchParams: {},
       })
       const markup = renderToStaticMarkup(rendered)
-      expect(markup).toContain('pageTemplateBadge')
-      expect(markup).toContain('Label')
-      expect(markup.includes('pageTemplateBadge--emphasizedBadge')).toBe(
-        textStyle === 'emphasizedBadge',
+      expect(markup).toContain(
+        `<p data-cms-line-spacing="relaxed"><span>Start </span><span data-cms-text-style="${textStyle}">Special </span><span data-cms-text-style="${textStyle}"><strong>offer</strong></span><span> ends.</span></p>`,
       )
+      expect(markup).not.toContain('richText--lead')
     },
   )
 })

@@ -27,15 +27,17 @@ let image: Media
 let pdf: Media
 let page: Page | undefined
 
-function richText(text: string) {
+function richText(text: string, textStyle = 'lead', lineSpacing?: 'compact' | 'relaxed') {
   return {
     blockType: 'richText' as const,
     content: {
       root: {
         children: [
           {
+            ...(lineSpacing ? { $: { lineSpacing } } : {}),
             children: [
               {
+                $: { textStyle },
                 detail: 0,
                 format: 0,
                 mode: 'normal',
@@ -61,7 +63,6 @@ function richText(text: string) {
         version: 1,
       },
     },
-    textStyle: 'lead' as const,
   }
 }
 
@@ -265,7 +266,7 @@ describe('content composition integration', () => {
     expect((await read(false)).layout).toEqual(original.layout)
   })
 
-  it('saves and versions text blocks and rich content badge styles', async () => {
+  it('saves and versions text blocks and rich content typography', async () => {
     const styles = ['plain', 'lead', 'compact', 'badge', 'emphasizedBadge'] as const
     const created = await payload.create({
       collection: 'pages',
@@ -280,10 +281,8 @@ describe('content composition integration', () => {
             style,
             text: createLexicalDocument(style),
           })),
-          ...(['badge', 'emphasizedBadge'] as const).map((textStyle) => ({
-            ...richText('Content label'),
-            textStyle,
-          })),
+          richText('Content label', 'badge'),
+          richText('Emphasized content label', 'emphasizedBadge', 'relaxed'),
           {
             blockType: 'columnLayout',
             verticalAlignment: 'start',
@@ -315,8 +314,11 @@ describe('content composition integration', () => {
       restored.layout.slice(0, 5).map((block) => block.blockType === 'fieldRowText' && block.style),
     ).toEqual(styles)
     expect(
-      restored.layout.slice(5, 7).map((block) => block.blockType === 'richText' && block.textStyle),
-    ).toEqual(['badge', 'emphasizedBadge'])
+      restored.layout.slice(5, 7).map((block) => block.blockType === 'richText' && block.content),
+    ).toEqual([
+      richText('Content label', 'badge').content,
+      richText('Emphasized content label', 'emphasizedBadge', 'relaxed').content,
+    ])
     expect(restored.layout[7]).toMatchObject({
       columns: [{ blocks: [{ blockType: 'fieldRowText', style: 'compact' }] }, {}],
     })

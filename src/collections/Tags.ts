@@ -1,21 +1,36 @@
 import { getRelationshipId } from '@/lib/relationships'
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import { APIError, type Access, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import {
   invalidateListingsAfterChange,
   invalidateListingsAfterDelete,
 } from '@/modules/cache/invalidate-public-data'
 import { populateSlugFromName } from '@/modules/content/slug'
-import { createRelatedContentJoinFields } from '@/modules/content/taxonomy-fields'
+import { createTagBatch } from '@/modules/content/tag-batch'
+import {
+  createRelatedContentJoinFields,
+  getRpgSystemTagFilter,
+} from '@/modules/content/taxonomy-fields'
+import { isMember } from '@/modules/members/member-profile'
+import {
+  clientUserHasRole,
+  clientUserHasUnrestrictedResourcePermission,
+} from '@/modules/membership/permission-resolution'
 import { createRolePermissionAccess } from '@/modules/membership/role-access'
 
 const createTags = createRolePermissionAccess({ operation: 'create', resource: 'tags' })
 const deleteTags = createRolePermissionAccess({ operation: 'delete', resource: 'tags' })
-const readTags = createRolePermissionAccess({
+const readTagsByRole = createRolePermissionAccess({
   anonymousAccess: true,
   operation: 'read',
   resource: 'tags',
 })
+const readTags: Access = async (arguments_) => {
+  const roleAccess = await readTagsByRole(arguments_)
+  if (roleAccess !== false) return roleAccess
+
+  return (await isMember(arguments_.req)) ? getRpgSystemTagFilter(arguments_.req) : false
+}
 const updateTags = createRolePermissionAccess({ operation: 'update', resource: 'tags' })
 const groupIconsByRequest = new WeakMap<PayloadRequest, Map<number, Promise<string | null>>>()
 
@@ -49,14 +64,30 @@ export const Tags: CollectionConfig = {
     update: updateTags,
   },
   admin: {
+    components: { beforeList: ['/components/admin/TagBulkCreate#TagBulkCreate'] },
     defaultColumns: ['name', 'group', 'slug', 'description', 'updatedAt'],
     group: 'Treści',
+    hidden: ({ user }) =>
+      clientUserHasRole(user, 'member') &&
+      !clientUserHasUnrestrictedResourcePermission(user, 'tags', 'read'),
     listSearchableFields: ['displayName', 'slug'],
     useAsTitle: 'displayName',
     pagination: {
       limits: [10, 25, 50],
     },
   },
+  endpoints: [
+    {
+      path: '/bulk-create',
+      method: 'post',
+      handler: async (req) => {
+        if (!req.user || (await createTags({ req })) !== true) {
+          throw new APIError('Brak uprawnień do dodawania tagów.', 403)
+        }
+        return createTagBatch(req)
+      },
+    },
+  ],
   forceSelect: { name: true, group: true, groupIcon: true },
   fields: [
     {

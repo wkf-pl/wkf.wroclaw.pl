@@ -147,6 +147,8 @@ export const currentItemFieldSources: Record<
     field('photo', 'Zdjęcie', 'photo'),
     field('interests', 'Zainteresowania'),
     field('games', 'Gry', 'games'),
+    field('playedSystems', 'Gram', 'tags'),
+    field('runSystems', 'Prowadzę', 'tags'),
     field('contactTopics', 'Tematy kontaktu'),
     modified,
   ],

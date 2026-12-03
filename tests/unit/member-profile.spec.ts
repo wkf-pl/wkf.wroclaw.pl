@@ -8,8 +8,6 @@ import {
   createBaseProfileSlug,
   normalizeContactAddress,
   validateContactAddress,
-  validateGame,
-  validateUniqueGames,
 } from '@/modules/members/member-profile'
 import { memberProfilePhotoMimeTypes } from '@/modules/members/member-profile-photo-options'
 import { getMemberProfileImageURL } from '@/modules/members/member-profile-image'
@@ -39,30 +37,27 @@ describe('member profile validation', () => {
     expect(createBaseProfileSlug('---')).toBe('member')
   })
 
-  it('keeps games optional and requires at least one mode per game', () => {
-    const games = findNamedField(MemberProfiles.fields, 'games')
-
-    expect(games).not.toHaveProperty('required', true)
-    expect(games).toMatchObject({
-      admin: {
-        components: {
-          RowLabel: '/components/admin/DynamicRowLabel#GameRowLabel',
-        },
-      },
-    })
-    expect(validateGame(false, { siblingData: { plays: false, runs: false } } as never)).toBeTypeOf(
-      'string',
-    )
-    expect(validateGame(true, { siblingData: { plays: true, runs: false } } as never)).toBe(true)
+  it('offers two optional multiselects from the RPG system tag group', () => {
+    for (const [name, label] of [
+      ['playedSystems', 'Gram'],
+      ['runSystems', 'Prowadzę'],
+    ]) {
+      const field = findNamedField(MemberProfiles.fields, name)
+      expect(field).not.toHaveProperty('required', true)
+      expect(field).toMatchObject({
+        admin: { allowCreate: false },
+        filterOptions: expect.any(Function),
+        hasMany: true,
+        label,
+        relationTo: 'tags',
+        type: 'relationship',
+      })
+    }
   })
 
   it('uses Rich Text for the bio and plain text for interests', () => {
     expect(findNamedField(MemberProfiles.fields, 'about')).toMatchObject({ type: 'richText' })
     expect(findNamedField(MemberProfiles.fields, 'interests')).toMatchObject({ type: 'text' })
-  })
-
-  it('rejects duplicate games without introducing a shared taxonomy', () => {
-    expect(validateUniqueGames([{ title: 'Alien' }, { title: ' alien ' }])).toBeTypeOf('string')
   })
 
   it('converts plain text to Rich Text and extracts safe card copy', () => {
