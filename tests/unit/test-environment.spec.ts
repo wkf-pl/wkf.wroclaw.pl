@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-import { prepareFreshTestSchema } from '../../scripts/prepare-test-environment'
+import {
+  getLegacyBlockMigrationNames,
+  prepareFreshTestSchema,
+} from '../../scripts/prepare-test-environment'
 
 import {
   assertIntegrationTestDatabaseURL,
@@ -61,6 +64,20 @@ describe('integration test environment', () => {
     })
 
     expect(migrationAttempts).toBe(1)
+  })
+
+  it('updates member profiles in the legacy block schema without converting block storage', () => {
+    const relationalMigration = '20261129_203309_attachment_listing_views'
+    const profileMigration = '20261130_145203_member_profile_rpg_systems'
+
+    expect(
+      getLegacyBlockMigrationNames([
+        relationalMigration,
+        '20261130_120000_blocks_as_json',
+        profileMigration,
+        '20261201_000000_json_block_change',
+      ]),
+    ).toEqual([relationalMigration, profileMigration])
   })
 
   it('fails before seeding when a successful migration command does not create the schema', async () => {
