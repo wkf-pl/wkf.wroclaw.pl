@@ -1,5 +1,6 @@
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import './tests/helpers/mock-pwned-passwords.mjs'
 
 import { defineConfig, devices } from '@playwright/test'
 
@@ -65,9 +66,12 @@ export default defineConfig({
   webServer: {
     command: webServerCommand,
     // Dotenv treats any non-empty override value as enabled, including "false".
-    env: testPublicCache
-      ? { DOTENV_CONFIG_OVERRIDE: '', WKF_DISABLE_PUBLIC_CACHE: 'false' }
-      : undefined,
+    env: {
+      NODE_OPTIONS: [process.env.NODE_OPTIONS, '--import=./tests/helpers/mock-pwned-passwords.mjs']
+        .filter(Boolean)
+        .join(' '),
+      ...(testPublicCache ? { DOTENV_CONFIG_OVERRIDE: '', WKF_DISABLE_PUBLIC_CACHE: 'false' } : {}),
+    },
     reuseExistingServer: !testPublicCache && reuseExistingServer,
     timeout: 120_000,
     url: `${frontendURL}/admin/login`,

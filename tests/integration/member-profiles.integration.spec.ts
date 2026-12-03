@@ -48,7 +48,7 @@ async function createTestUser(email: string, displayName: string, role: Role): P
     data: {
       displayName,
       email,
-      password: 'integration-test-password',
+      password: 'qNLv_7nVX_4rgH_8JQw',
       roles: [role.id],
     },
     depth: 1,
@@ -362,7 +362,7 @@ describe('member profiles integration', () => {
 
     const { token } = await payload.login({
       collection: 'users',
-      data: { email: owner.email, password: 'integration-test-password' },
+      data: { email: owner.email, password: 'qNLv_7nVX_4rgH_8JQw' },
     })
 
     const published = await savePhoto('#5a376e', false)

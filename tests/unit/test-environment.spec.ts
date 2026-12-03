@@ -2,7 +2,10 @@ import { readdirSync, readFileSync } from 'node:fs'
 
 import { describe, expect, it } from 'vitest'
 
-import { prepareFreshTestSchema } from '../../scripts/prepare-test-environment'
+import {
+  getRelationalTestMigrationNames,
+  prepareFreshTestSchema,
+} from '../../scripts/prepare-test-environment'
 
 import {
   assertIntegrationTestDatabaseURL,
@@ -49,6 +52,18 @@ describe('integration test environment', () => {
     expect(testEnvironment).toContain('AZURE_STORAGE_ALLOW_CONTAINER_CREATE=true')
   })
 
+  it('adds password-policy fields to the relational test schema without converting blocks', () => {
+    const passwordPolicyMigration = '20261201_001525_password_policy'
+    expect(
+      getRelationalTestMigrationNames([
+        '20260810_194314_cms_content',
+        '20261130_120000_blocks_as_json',
+        passwordPolicyMigration,
+        '20261202_120000_json_specific_change',
+      ]),
+    ).toEqual(['20260810_194314_cms_content', passwordPolicyMigration])
+  })
+
   it('creates a fresh schema once and verifies its complete migration history', async () => {
     let migrationAttempts = 0
 
@@ -83,6 +98,7 @@ describe('integration test environment', () => {
     const scriptsDocumentation = readFileSync('scripts/README.md', 'utf8')
     const playwrightConfiguration = readFileSync('playwright.config.ts', 'utf8')
 
+    expect(packageScripts['prepare:e2e']).toContain('docker compose up --wait mailpit')
     expect(packageScripts['prepare:e2e']).toContain('scripts/seed.ts')
     expect(packageScripts['seed']).toContain('tsx ./scripts/seed.ts')
     expect(packageScripts['test:e2e:ci']).toContain('pnpm prepare:e2e')

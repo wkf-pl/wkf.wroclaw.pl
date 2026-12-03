@@ -90,7 +90,10 @@ test('shows the notice across admin screens and keeps it off public and login pa
   })
   const memberRole = memberRoles[0]
   if (!memberRole) throw new Error('Missing migrated member role')
-  const memberLogin = { email: 'admin-notice-member@example.invalid', password: 'notice-test' }
+  const memberLogin = {
+    email: 'admin-notice-member@example.invalid',
+    password: 'YQsV-f8jc-nW3A-7Btg',
+  }
   const member = await payload.create({
     collection: 'users',
     data: { ...memberLogin, displayName: 'Member for admin notice test', roles: [memberRole.id] },

@@ -13,22 +13,22 @@ import { administratorTestUser } from '../helpers/seedUser'
 const profileOwnerUser = {
   displayName: 'Codex Member Profile Owner E2E',
   email: 'codex-member-profile-owner-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 const photoOwnerUser = {
   displayName: 'Codex Member Profile Photo E2E',
   email: 'codex-member-profile-photo-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 const profileCreatorUser = {
   displayName: 'Codex Member Profile Creator E2E',
   email: 'codex-member-profile-creator-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 const ordinaryUser = {
   displayName: 'Codex Ordinary User E2E',
   email: 'codex-ordinary-user-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 const testEmails = [
   profileOwnerUser.email,

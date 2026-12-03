@@ -1,0 +1,238 @@
+import { randomBytes } from 'node:crypto'
+import {
+  addDataAndFileToRequest,
+  APIError,
+  commitTransaction,
+  initTransaction,
+  killTransaction,
+  type Endpoint,
+  type PayloadRequest,
+} from 'payload'
+import { isAdministrator } from '@/modules/membership/role-access'
+import {
+  findPasswordAccount,
+  getPasswordDeadline,
+  invitationRequests,
+  lockPasswordAccount,
+  storedPasswordToken,
+} from './account-state'
+import { passwordChangeGraceMilliseconds } from './rules'
+
+const invitationLifetime = 24 * 60 * 60 * 1_000
+
+function json(value: object, status = 200): Response {
+  return Response.json(value, {
+    status,
+    headers: { 'Cache-Control': 'private, no-store' },
+  })
+}
+
+async function requireAdministrator(req: PayloadRequest): Promise<void> {
+  if (!req.user || !(await isAdministrator(req))) throw new APIError('Brak uprawnień.', 403)
+}
+
+function positiveId(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0
+}
+
+async function sendInvitation(req: PayloadRequest, id: number): Promise<boolean> {
+  const origin = req.payload.config.serverURL || new URL(req.url ?? '').origin
+  const token = 'invite-' + randomBytes(32).toString('hex')
+  const link = new URL(
+    `${req.payload.config.routes.admin}${req.payload.config.admin.routes.reset}/${token}`,
+    origin,
+  ).toString()
+
+  const started = await initTransaction(req)
+  let email: string
+  try {
+    await lockPasswordAccount(req, id)
+    const currentAccount = await findPasswordAccount(req, id)
+    if (!currentAccount?.invitationPending || !currentAccount.email) {
+      throw new APIError('Konto nie oczekuje na aktywację.', 409)
+    }
+    email = currentAccount.email
+    await req.payload.db.updateOne({
+      collection: 'users',
+      id,
+      req,
+      data: {
+        resetPasswordToken: storedPasswordToken(token),
+        resetPasswordExpiration: new Date(Date.now() + invitationLifetime).toISOString(),
+      },
+    })
+    if (started) await commitTransaction(req)
+  } catch (error) {
+    if (started) await killTransaction(req)
+    throw error
+  }
+
+  try {
+    await req.payload.sendEmail({
+      to: email,
+      subject: 'Zaproszenie do panelu Wrocławskiego Klubu Fantastyki',
+      text: `Ustaw hasło do swojego konta WKF. Link jest ważny przez 24 godziny.\n\n${link}`,
+    })
+    return true
+  } catch {
+    req.payload.logger.warn({ msg: 'WKF account invitation email failed', accountId: id })
+    return false
+  }
+}
+
+const invite: Endpoint = {
+  path: '/invite',
+  method: 'post',
+  async handler(req) {
+    await requireAdministrator(req)
+    await addDataAndFileToRequest(req)
+    const { email, displayName, roles } = req.data ?? {}
+    if (typeof email !== 'string' || typeof displayName !== 'string') {
+      throw new APIError('Podaj adres e-mail i nazwę wyświetlaną.', 400)
+    }
+
+    invitationRequests.add(req)
+    try {
+      const account = await req.payload.create({
+        collection: 'users',
+        req,
+        overrideAccess: false,
+        data: {
+          email,
+          displayName,
+          roles: Array.isArray(roles) ? roles.filter(positiveId) : [],
+          password: randomBytes(48).toString('base64url'),
+        },
+      })
+      return json({ id: account.id, sent: await sendInvitation(req, account.id) }, 201)
+    } finally {
+      invitationRequests.delete(req)
+    }
+  },
+}
+
+const resendInvitation: Endpoint = {
+  path: '/resend-invitation',
+  method: 'post',
+  async handler(req) {
+    await requireAdministrator(req)
+    await addDataAndFileToRequest(req)
+    const id = req.data?.id
+    if (!positiveId(id)) throw new APIError('Wybierz konto użytkownika.', 400)
+    return json({ sent: await sendInvitation(req, id) })
+  },
+}
+
+const requirePasswordChange: Endpoint = {
+  path: '/require-password-change',
+  method: 'post',
+  async handler(req) {
+    await requireAdministrator(req)
+    await addDataAndFileToRequest(req)
+    const { ids, dueAt, legacy } = req.data ?? {}
+    if (legacy !== true && (!Array.isArray(ids) || !ids.length || !ids.every(positiveId))) {
+      throw new APIError('Wybierz przynajmniej jedno konto.', 400)
+    }
+    const now = new Date()
+    const due =
+      legacy === true
+        ? new Date(now.getTime() + passwordChangeGraceMilliseconds)
+        : dueAt === null
+          ? now
+          : new Date(typeof dueAt === 'string' ? dueAt : Number.NaN)
+    if (!Number.isFinite(due.getTime()) || due < now) {
+      throw new APIError('Podaj przyszły termin albo wybierz zmianę natychmiastową.', 400)
+    }
+    const accountIds: number[] =
+      legacy === true
+        ? (
+            await req.payload.find({
+              collection: 'users',
+              depth: 0,
+              pagination: false,
+              select: {},
+              req,
+              where: {
+                and: [
+                  { passwordPolicyVersion: { exists: false } },
+                  {
+                    or: [
+                      { invitationPending: { exists: false } },
+                      { invitationPending: { equals: false } },
+                    ],
+                  },
+                ],
+              },
+            })
+          ).docs.map(({ id }) => id)
+        : [...new Set(ids as number[])]
+
+    const started = await initTransaction(req)
+    const affected: number[] = []
+    try {
+      for (const id of accountIds.sort((first, second) => first - second)) {
+        await lockPasswordAccount(req, id)
+        const account = await findPasswordAccount(req, id)
+        if (
+          !account ||
+          account.invitationPending ||
+          (legacy === true && account.passwordPolicyVersion)
+        )
+          continue
+
+        const currentDue = account.passwordChangeRequiredAt
+        const timestamp =
+          currentDue && Date.parse(currentDue) < due.getTime() ? currentDue : due.toISOString()
+        if (timestamp === currentDue) continue
+        await req.payload.db.updateOne({
+          collection: 'users',
+          id,
+          req,
+          data: { passwordChangeRequiredAt: timestamp },
+        })
+        if (due === now) {
+          await req.payload.db.updateOne({
+            collection: 'users',
+            id,
+            req,
+            data: { sessions: [], updatedAt: null },
+          })
+        }
+        affected.push(id)
+      }
+      if (affected.length) {
+        await req.payload.create({
+          collection: 'password-policy-audit',
+          req,
+          data: {
+            actorId: String(req.user?.id),
+            accountIds: affected,
+            requiredAt: due.toISOString(),
+            reason: legacy === true ? 'rollout' : 'administrator',
+          },
+        })
+      }
+      if (started) await commitTransaction(req)
+    } catch (error) {
+      if (started) await killTransaction(req)
+      throw error
+    }
+    return json({ affected: affected.length, requiredAt: due.toISOString() })
+  },
+}
+
+const passwordStatus: Endpoint = {
+  path: '/password-status',
+  method: 'get',
+  async handler(req) {
+    if (!req.user) return json({}, 401)
+    const account = await findPasswordAccount(req, req.user.id)
+    if (!account) return json({}, 401)
+    return json({
+      dueAt: getPasswordDeadline(account),
+      unverified: Boolean(account.passwordBreachCheckDueAt),
+    })
+  },
+}
+
+export const passwordEndpoints = [invite, resendInvitation, requirePasswordChange, passwordStatus]

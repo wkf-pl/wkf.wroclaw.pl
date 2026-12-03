@@ -7,7 +7,7 @@ import type { AdminNotice, User } from '@/payload-types'
 const slug = 'admin-notice'
 const settingsPath = '/api/globals/admin-notice'
 const message = 'Zaplanowana przerwa serwisowa'
-const password = 'admin-notice-integration-test'
+const password = 'fk9Y-hZF6-gJTc-Asr3'
 const testUsers: User[] = []
 let payload: Payload
 let administratorToken: string

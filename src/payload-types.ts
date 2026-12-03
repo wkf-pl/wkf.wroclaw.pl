@@ -164,6 +164,7 @@ export interface Config {
     'user-groups': UserGroup;
     roles: Role;
     'content-audit-log': ContentAuditLog;
+    'password-policy-audit': PasswordPolicyAudit;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -207,6 +208,7 @@ export interface Config {
     'user-groups': UserGroupsSelect<false> | UserGroupsSelect<true>;
     roles: RolesSelect<false> | RolesSelect<true>;
     'content-audit-log': ContentAuditLogSelect<false> | ContentAuditLogSelect<true>;
+    'password-policy-audit': PasswordPolicyAuditSelect<false> | PasswordPolicyAuditSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -1998,6 +2000,10 @@ export interface MemberProfile {
  */
 export interface User {
   id: number;
+  invitationPending?: boolean | null;
+  passwordPolicyVersion?: number | null;
+  passwordChangeRequiredAt?: string | null;
+  passwordBreachCheckDueAt?: string | null;
   displayName: string;
   roles: (number | Role)[];
   updatedAt: string;
@@ -5364,6 +5370,27 @@ export interface ContentAuditLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "password-policy-audit".
+ */
+export interface PasswordPolicyAudit {
+  id: number;
+  actorId: string;
+  accountIds:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  requiredAt: string;
+  reason: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -7315,6 +7342,10 @@ export interface PartnersSelect<T extends boolean = true> {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  invitationPending?: T;
+  passwordPolicyVersion?: T;
+  passwordChangeRequiredAt?: T;
+  passwordBreachCheckDueAt?: T;
   displayName?: T;
   roles?: T;
   updatedAt?: T;
@@ -7389,6 +7420,18 @@ export interface ContentAuditLogSelect<T extends boolean = true> {
   actorId?: T;
   targetId?: T;
   versionId?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "password-policy-audit_select".
+ */
+export interface PasswordPolicyAuditSelect<T extends boolean = true> {
+  actorId?: T;
+  accountIds?: T;
+  requiredAt?: T;
+  reason?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

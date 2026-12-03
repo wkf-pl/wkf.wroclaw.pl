@@ -109,7 +109,7 @@ beforeAll(async () => {
     data: {
       displayName: 'Trash integration editor',
       email: 'trash-integration-editor@example.invalid',
-      password: 'integration-test-only',
+      password: 'hxFD-2QjR-E8Cs-Y5xg',
       roles: [editorRole.id],
     },
   })
