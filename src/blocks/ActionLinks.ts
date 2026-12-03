@@ -62,7 +62,7 @@ function createActionLinksBlock({
           components: {
             RowLabel: '/components/admin/DynamicRowLabel#PresentedLinkRowLabel',
           },
-          initCollapsed: true,
+          initCollapsed: false,
         },
         fields: createPresentedLinkFields({
           compactDatabaseNames: true,

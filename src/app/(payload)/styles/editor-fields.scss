@@ -1,3 +1,76 @@
+.wkf-admin-notice-date .timezone-picker-wrapper {
+  display: none;
+}
+
+.wkf-tag-bulk {
+  .drawer__content {
+    max-width: 46rem;
+  }
+
+  form {
+    padding-bottom: var(--base);
+  }
+
+  &__group,
+  &__hint {
+    margin: 0 0 calc(var(--base) / 2);
+  }
+
+  &__hint {
+    margin-top: calc(var(--base) / 2);
+  }
+
+  &__entries {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: calc(var(--base) / 2);
+    padding: 0;
+    margin: 0 0 var(--base);
+    list-style: none;
+
+    li {
+      max-width: 100%;
+    }
+
+    .pill__label {
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__entry-error {
+    display: block;
+    width: fit-content;
+    max-width: 28ch;
+    margin-top: calc(var(--base) / 4);
+  }
+
+  &__name-error {
+    margin: calc(var(--base) / 4) 0 0;
+  }
+
+  &__entry-error,
+  &__name-error {
+    color: var(--theme-error-650);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: calc(var(--base) / 2);
+  }
+}
+
+.wkf-hero-rich-text {
+  --wkf-hero-emphasis-color: light-dark(#875700, #f3a313);
+
+  .LexicalEditorTheme__textItalic {
+    color: var(--wkf-hero-emphasis-color);
+    font-style: normal;
+  }
+}
+
 .wkf-user-identity {
   position: relative;
   display: inline-flex;

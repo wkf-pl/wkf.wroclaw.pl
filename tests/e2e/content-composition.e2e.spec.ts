@@ -3,7 +3,7 @@ import { getPayload, type Payload } from 'payload'
 import sharp from 'sharp'
 
 import config from '@/payload.config'
-import type { Media, Page, RichTextBlock, User } from '@/payload-types'
+import type { Media, Page, User } from '@/payload-types'
 
 import { login } from '../helpers/login'
 import { editorTestUser } from '../helpers/seedUser'
@@ -17,7 +17,7 @@ let payload: Payload
 let pageDocument: Page
 let surfaceImage: Media
 
-function richText(paragraphs: string[], textStyle: RichTextBlock['textStyle'] = 'default') {
+function richText(paragraphs: string[], textStyle?: 'lead') {
   return {
     blockType: 'richText' as const,
     content: {
@@ -25,6 +25,7 @@ function richText(paragraphs: string[], textStyle: RichTextBlock['textStyle'] = 
         children: paragraphs.map((text) => ({
           children: [
             {
+              ...(textStyle ? { $: { textStyle } } : {}),
               detail: 0,
               format: 0,
               mode: 'normal',
@@ -49,7 +50,6 @@ function richText(paragraphs: string[], textStyle: RichTextBlock['textStyle'] = 
         version: 1,
       },
     },
-    textStyle,
   }
 }
 
@@ -82,6 +82,14 @@ test.beforeAll(async () => {
     },
     overrideAccess: true,
   })
+
+  const typographyBlock = richText(['Sprawdź pokaz ', 'Drugi akapit.'])
+  const typographyParagraph = typographyBlock.content.root.children[0]!
+  const firstTextNode = typographyParagraph.children[0]!
+  typographyParagraph.children.push(
+    { ...firstTextNode, format: 1, text: 'główny' },
+    { ...firstTextNode, text: ' w sobotę.' },
+  )
 
   pageDocument = await payload.create({
     collection: 'pages',
@@ -173,6 +181,7 @@ test.beforeAll(async () => {
           ],
           surface: 'default',
         },
+        typographyBlock,
       ],
       slug: pageSlug,
       title: 'E2E content composition',
@@ -183,6 +192,88 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   await cleanup()
+})
+
+test('applies inline styles and paragraph spacing in admin and on the public page', async ({
+  page,
+}) => {
+  await login({ page, user: editorTestUser })
+  await page.goto(`/admin/collections/pages/${pageDocument.id}`)
+
+  const layoutField = page.locator('#field-layout')
+  await layoutField
+    .locator(':scope > .blocks-field__header')
+    .getByRole('button', { name: 'Pokaż wszystkie' })
+    .click()
+  const typographyField = layoutField
+    .locator('.rich-text-lexical')
+    .filter({ hasText: 'Sprawdź pokaz' })
+  const editor = typographyField.locator('[contenteditable="true"]')
+  const firstParagraph = editor.locator('p').first()
+  await expect(firstParagraph).toHaveText('Sprawdź pokaz główny w sobotę.')
+  await firstParagraph.click()
+  await firstParagraph.evaluate((paragraph) => {
+    const firstText = paragraph.firstElementChild?.firstChild
+    const boldText = paragraph.querySelector('strong')?.firstChild
+    if (!firstText || !boldText) throw new Error('Could not locate the test text nodes')
+    const range = document.createRange()
+    range.setStart(firstText, 'Sprawdź '.length)
+    range.setEnd(boldText, boldText.textContent?.length ?? 0)
+    window.getSelection()?.removeAllRanges()
+    window.getSelection()?.addRange(range)
+  })
+  await expect
+    .poll(() => page.evaluate(() => window.getSelection()?.toString()))
+    .toBe('pokaz główny')
+
+  const fixedToolbar = typographyField.locator('.fixed-toolbar')
+  await fixedToolbar.getByRole('button', { name: 'Styl tekstu', exact: true }).click()
+  await page.getByRole('button', { name: 'Etykieta wyróżniona', exact: true }).click()
+  const badgeSelector = '[data-cms-text-style="emphasizedBadge"]'
+  const editorBadge = firstParagraph.locator(badgeSelector)
+  await expect(editorBadge).toHaveText(['pokaz ', 'główny'])
+  await expect(editorBadge.first()).toHaveCSS('border-inline-end-width', '0px')
+  await expect(editorBadge.last()).toHaveCSS('border-inline-start-width', '0px')
+  await expect(editorBadge.first()).toHaveCSS('border-inline-start-width', '1px')
+  await expect(editorBadge.last()).toHaveCSS('border-inline-end-width', '1px')
+
+  await editor.press('ArrowRight')
+  await fixedToolbar.getByRole('button', { name: 'Interlinia', exact: true }).click()
+  await page.getByRole('button', { name: 'Luźna', exact: true }).click()
+  await expect(firstParagraph).toHaveAttribute('data-cms-line-spacing', 'relaxed')
+  await expect(editor.locator('p').last()).not.toHaveAttribute('data-cms-line-spacing')
+  const publishResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PATCH' &&
+      new URL(response.url()).pathname === `/api/pages/${pageDocument.id}`,
+  )
+  await page.getByRole('button', { name: 'Opublikuj zmiany', exact: true }).click()
+  const published = await publishResponse
+  expect(published.ok()).toBe(true)
+  expect(published.request().postData()).toContain('"lineSpacing":"relaxed"')
+
+  await expect
+    .poll(async () => {
+      const saved = await payload.findByID({ collection: 'pages', id: pageDocument.id, depth: 0 })
+      const block = saved.layout[1]
+      return (
+        block?.blockType === 'richText' &&
+        (block.content.root.children[0]?.$ as { lineSpacing?: string } | undefined)?.lineSpacing
+      )
+    })
+    .toBe('relaxed')
+
+  await page.goto(`/${pageSlug}`)
+  const publicParagraph = page
+    .locator('p[data-cms-line-spacing="relaxed"]')
+    .filter({ hasText: 'Sprawdź pokaz' })
+  await expect(publicParagraph).toHaveText('Sprawdź pokaz główny w sobotę.')
+  const publicBadge = publicParagraph.locator(badgeSelector)
+  await expect(publicBadge).toHaveText(['pokaz ', 'główny'])
+  await expect(publicBadge.last().locator('strong')).toHaveText('główny')
+  await expect(publicBadge.first()).toHaveCSS('border-inline-end-width', '0px')
+  await expect(publicBadge.last()).toHaveCSS('border-inline-start-width', '0px')
+  await expect(publicBadge.last()).toHaveCSS('border-inline-end-width', '1px')
 })
 
 test('renders finite composition, decorative cover image and presented links', async ({ page }) => {
@@ -218,6 +309,7 @@ test('renders finite composition, decorative cover image and presented links', a
   expect(await primaryAction.getAttribute('href')).not.toContain('+')
   const secondaryAction = page.getByRole('link', { name: 'Zobacz aktualności' })
   await expect(secondaryAction).toHaveClass(/presentedLink--secondaryButton/)
+  await expect(group.locator('.actionLinks')).toHaveCSS('align-items', 'center')
   await primaryAction.hover()
   await expect(primaryAction).toHaveCSS('color', 'rgb(255, 189, 56)')
   await secondaryAction.hover()

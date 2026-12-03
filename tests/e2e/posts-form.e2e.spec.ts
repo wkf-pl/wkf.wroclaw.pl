@@ -68,6 +68,22 @@ test('renders the customized page create form', async ({ page }) => {
   await expect(page.locator('#field-layout [contenteditable="true"]')).toBeEditable()
 })
 
+test('leaves a newly added action link open for editing', async ({ page }) => {
+  await login({ page, user: editorTestUser })
+  await page.goto('/admin/collections/pages/create')
+
+  await page.locator('#field-layout > .blocks-field__drawer-toggler').click()
+  await page.getByTitle('Odnośniki akcji', { exact: true }).click()
+
+  const items = page.locator('#field-layout .array-field[id$="__items"]')
+  await items.getByRole('button', { name: 'Dodaj odnośnik', exact: true }).click()
+  const newRow = items.locator('.array-field__row').last()
+  const linkText = newRow.getByRole('textbox', { name: 'Tekst', exact: true })
+  await expect(linkText).toBeEditable()
+  await linkText.fill('Więcej o Klubie')
+  await expect(newRow.getByText(/Więcej o Klubie/)).toBeVisible()
+})
+
 test('uses the shared target selector when editing a rich text link', async ({ page }) => {
   await login({ page, user: editorTestUser })
   await page.goto('/admin/collections/posts/create')
@@ -75,7 +91,7 @@ test('uses the shared target selector when editing a rich text link', async ({ p
   const editor = page.locator('#field-layout [contenteditable="true"]').first()
   await editor.fill('Odnośnik testowy')
   await editor.selectText()
-  await page.locator('[data-button-key="link"]').click()
+  await page.locator('.inline-toolbar-popup [data-button-key="link"]').click()
 
   const drawer = page.locator('.lexical-link-edit-drawer')
   const targetField = drawer.locator('#field-targetType')

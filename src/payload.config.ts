@@ -158,7 +158,7 @@ export default buildConfig({
   csrf: [...trustedOrigins],
   editor: lexicalEditor({
     features: ({ defaultFeatures }) => [
-      ...defaultFeatures,
+      ...defaultFeatures.filter(({ key }) => key !== 'link'),
       LinkFeature({
         enabledCollections: [...richTextInternalLinkCollections],
         fields: ({ defaultFields }) => createRichTextLinkFields(defaultFields),

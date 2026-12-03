@@ -137,6 +137,9 @@ test('renders editable menus and configured content on the home page', async ({ 
     page.getByRole('link', { name: /E2E Klub Fantastyki — strona główna/ }),
   ).toBeVisible()
   await expect(page.getByRole('heading', { level: 1, name: 'E2E Hero' })).toBeVisible()
+  const heroEmphasis = page.locator('.heroTitle em')
+  await expect(heroEmphasis).toHaveCSS('color', 'rgb(243, 163, 19)')
+  await expect(heroEmphasis).toHaveCSS('font-style', 'normal')
   const homepageContentHeading = page.getByRole('heading', { level: 2, name: 'E2E Wydarzenia' })
   await expect(homepageContentHeading).toHaveClass(/contentHeading--homeSection/)
   await expect(homepageContentHeading.locator('[data-icon-name="dice"]')).toHaveCount(2)
@@ -218,6 +221,36 @@ test('renders editable menus and configured content on the home page', async ({ 
   await expect(
     page.getByRole('navigation', { name: 'Prawa w stopce' }).getByRole('link'),
   ).toHaveCSS('justify-content', 'flex-end')
+})
+
+test('applies gold emphasis in Hero content and renders it on the home page', async ({ page }) => {
+  await login({ page, user: editorTestUser })
+  await page.goto('/admin/globals/homepage-hero')
+
+  const editor = page.locator('[data-field-path="content"] [contenteditable="true"]')
+  await editor.fill('Złoty akcent')
+  await editor.selectText()
+  await page.locator('.inline-toolbar-popup [data-dropdown-key="textState"]').click()
+  await page.getByRole('button', { name: 'Złote wyróżnienie', exact: true }).click()
+  const goldText = editor.locator('[data-hero-emphasis="gold"]')
+  await expect(goldText).toHaveText('Złoty akcent')
+  await expect(goldText).toHaveCSS('color', /rgb\((135, 87, 0|243, 163, 19)\)/)
+  await expect(goldText).toHaveCSS('font-style', 'normal')
+
+  const publishResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'POST' &&
+      new URL(response.url()).pathname === '/api/globals/homepage-hero' &&
+      !new URL(response.url()).searchParams.has('autosave'),
+  )
+  await page.getByRole('button', { name: 'Opublikuj zmiany' }).click()
+  expect((await publishResponse).ok()).toBe(true)
+  await page.goto('/')
+
+  const publicEmphasis = page.locator('.heroDescription em')
+  await expect(publicEmphasis).toHaveText('Złoty akcent')
+  await expect(publicEmphasis).toHaveCSS('color', 'rgb(243, 163, 19)')
+  await expect(publicEmphasis).toHaveCSS('font-style', 'normal')
 })
 
 test('searches, selects with the keyboard and persists a named icon in a card block', async ({

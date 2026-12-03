@@ -434,9 +434,14 @@ body:has(> .homePage) .siteHeader {
   text-shadow: 0 3px 22px rgb(0 0 0 / 65%);
 }
 
-.heroTitle em,
 .heroTitle strong {
   color: var(--gold);
+}
+
+.heroTitle em,
+.heroDescription em {
+  color: var(--gold);
+  font-style: normal;
 }
 
 .heroDescription {

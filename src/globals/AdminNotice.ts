@@ -10,6 +10,7 @@ import { administratorRoleKey } from '@/modules/membership/role-configuration'
 const slug = 'admin-notice'
 const responseHeaders = { 'Cache-Control': 'private, no-store' }
 const dateAdmin: DateField['admin'] = {
+  className: 'wkf-admin-notice-date',
   date: {
     displayFormat: 'd MMMM yyyy, HH:mm',
     pickerAppearance: 'dayAndTime',

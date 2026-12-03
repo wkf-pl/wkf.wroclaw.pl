@@ -8,6 +8,7 @@ import { createRichTextDocument } from '../../src/modules/members/rich-text.js'
 import type { MemberProfile, Page, Role, User } from '../../src/payload-types.js'
 import config from '../../src/payload.config.js'
 import { login } from '../helpers/login'
+import { getRpgSystemTagGroup } from '../helpers/rpg-system-fixture'
 import { administratorTestUser } from '../helpers/seedUser'
 
 const profileOwnerUser = {
@@ -36,6 +37,8 @@ const testEmails = [
   profileCreatorUser.email,
   ordinaryUser.email,
 ]
+const rpgTagSlugs = ['member-profile-e2e-alien', 'member-profile-e2e-mothership']
+const outsideTagSlug = 'member-profile-e2e-not-a-system'
 
 let owner: User
 let ownerProfile: MemberProfile
@@ -78,6 +81,10 @@ async function cleanupMemberProfileFixtures(): Promise<void> {
     overrideAccess: true,
     where: { email: { in: testEmails } },
   })
+  await payload.delete({
+    collection: 'tags',
+    where: { slug: { in: [...rpgTagSlugs, outsideTagSlug] } },
+  })
 }
 
 test.beforeAll(async () => {
@@ -117,6 +124,19 @@ test.beforeAll(async () => {
   })
     .avif()
     .toBuffer()
+  const group = await getRpgSystemTagGroup(payload)
+  const alien = await payload.create({
+    collection: 'tags',
+    data: { group: group.id, name: 'Alien RPG', slug: rpgTagSlugs[0] },
+  })
+  await payload.create({
+    collection: 'tags',
+    data: { group: group.id, name: 'Mothership', slug: rpgTagSlugs[1] },
+  })
+  await payload.create({
+    collection: 'tags',
+    data: { name: 'Tag spoza systemów RPG', slug: outsideTagSlug },
+  })
   await payload.create({
     collection: 'member-profiles',
     data: {
@@ -124,7 +144,7 @@ test.beforeAll(async () => {
       about: createRichTextDocument([
         'Prowadzę sesje gier fabularnych i wspieram klubowe wydarzenia poświęcone fantastyce naukowej.',
       ]),
-      games: [{ runs: true, title: 'Alien RPG' }],
+      runSystems: [alien.id],
       owner: photoOwner.id,
       photoChange: { data: avif.toString('base64') },
       publicName: 'Borys AVIF',
@@ -300,7 +320,7 @@ async function updatePublicProfileName(
 test('opens a member profile from account and publishes the automatically created draft', async ({
   page,
 }) => {
-  test.setTimeout(60_000)
+  test.setTimeout(90_000)
   await login({ page, user: profileCreatorUser })
   await page.goto('/admin/account')
 
@@ -311,13 +331,22 @@ test('opens a member profile from account and publishes the automatically create
   await expect(menuItems).toHaveText(['Konto', 'Wizytówka', 'Wyloguj'])
 
   await page.locator('.wkf-user-menu__popup').getByText('Wizytówka', { exact: true }).click()
-  await expect(page).toHaveURL('/admin/profile')
+  await expect(page).toHaveURL('/admin/profile', { timeout: 20_000 })
   await expect(page.getByRole('button', { name: 'Podstawowe informacje' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Działalność klubowa' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Kontakt' })).toBeVisible()
   await expect(page.locator('#field-publicName')).toHaveValue(profileCreatorUser.displayName)
   await expect(page.getByRole('textbox', { name: 'Funkcje' })).toBeVisible()
   await expect(page.getByText('Aktywności klubowe', { exact: true })).toHaveCount(0)
+
+  const playedSystems = page.locator('#field-playedSystems').getByRole('combobox')
+  await playedSystems.click()
+  await expect(page.getByRole('option', { name: /Alien RPG/ })).toBeVisible()
+  await expect(page.getByRole('option', { name: /Tag spoza systemów RPG/ })).toHaveCount(0)
+  await page.getByRole('option', { name: /Alien RPG/ }).click()
+  const runSystems = page.locator('#field-runSystems').getByRole('combobox')
+  await runSystems.click()
+  await page.getByRole('option', { name: /Mothership/ }).click()
 
   const photo = await sharp({
     create: { background: '#315f48', channels: 4, height: 640, width: 640 },
@@ -332,13 +361,33 @@ test('opens a member profile from account and publishes the automatically create
   await expect(page.getByAltText('Zdjęcie wizytówki')).toHaveAttribute('src', /^data:image\/png/)
 
   await page.locator('#field-publicName').fill('Celina E2E')
+  const publishResponse = page.waitForResponse(
+    (response) =>
+      response.request().method() === 'PATCH' &&
+      /^\/api\/member-profiles\/\d+$/.test(new URL(response.url()).pathname),
+  )
   await page.getByRole('button', { name: /^Opublikuj/ }).click()
+  const response = await publishResponse
+  expect(response.ok()).toBe(true)
+  const { doc }: { doc: MemberProfile } = await response.json()
   await expect(
     page.locator('.doc-controls__status').getByText('Opublikowano', { exact: true }),
   ).toBeVisible({ timeout: 20_000 })
 
-  await page.goto('/members/codex-member-profile-creator-e2e')
+  await page.goto(`/members/${doc.slug}`)
   await expect(page.getByRole('heading', { level: 1, name: 'Celina E2E' })).toBeVisible()
+  await expect(
+    page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Gram w' }) })
+      .locator('.memberChips'),
+  ).toHaveText('Alien RPG')
+  await expect(
+    page
+      .locator('section')
+      .filter({ has: page.getByRole('heading', { name: 'Prowadzę' }) })
+      .locator('.memberChips'),
+  ).toHaveText('Mothership')
   const publishedPhoto = page.locator('img[src*="/photo/"]').first()
   await expect(publishedPhoto).toBeVisible()
   const photoURL = await publishedPhoto.getAttribute('src')

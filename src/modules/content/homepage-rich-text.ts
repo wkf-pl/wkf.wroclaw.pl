@@ -2,18 +2,38 @@ import {
   BoldFeature,
   FixedToolbarFeature,
   InlineToolbarFeature,
-  ItalicFeature,
   lexicalEditor,
   ParagraphFeature,
+  TextStateFeature,
 } from '@payloadcms/richtext-lexical'
+
+export const homepageHeroEmphasis = { key: 'heroEmphasis', value: 'gold' } as const
+
+const homepageHeroEmphasisFeature = TextStateFeature({
+  state: {
+    [homepageHeroEmphasis.key]: {
+      [homepageHeroEmphasis.value]: {
+        css: { color: 'var(--wkf-hero-emphasis-color)' },
+        label: 'Złote wyróżnienie',
+      },
+    },
+  },
+})
 
 export const homepageTitleEditor = lexicalEditor({
   features: () => [
     ParagraphFeature(),
     BoldFeature(),
-    ItalicFeature(),
+    homepageHeroEmphasisFeature,
     FixedToolbarFeature(),
     InlineToolbarFeature(),
+  ],
+})
+
+export const homepageHeroContentEditor = lexicalEditor({
+  features: ({ rootFeatures }) => [
+    ...rootFeatures.filter(({ key }) => key !== 'italic'),
+    homepageHeroEmphasisFeature,
   ],
 })
 

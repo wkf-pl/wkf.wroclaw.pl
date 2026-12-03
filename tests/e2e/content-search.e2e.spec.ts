@@ -138,6 +138,8 @@ test('filters a catalogue on its own page and preserves two independent searches
       await expect(publicPage.getByRole('search')).toBeVisible()
     }
     const catalogue = publicPage.getByRole('search')
+    const tagsSummary = catalogue.locator('summary').filter({ hasText: 'Tagi' })
+    await expect(tagsSummary).toHaveCSS('align-content', 'center')
     await expect(catalogue.getByLabel('Data od')).toHaveCount(0)
     await expect(catalogue.getByRole('button', { name: 'Szukaj' })).toHaveCount(0)
     await catalogue.getByLabel('Autor', { exact: true }).selectOption({ label: author.displayName })
@@ -148,7 +150,7 @@ test('filters a catalogue on its own page and preserves two independent searches
     await catalogue.getByRole('checkbox', { name: topic.name, exact: true }).check()
     await expect(publicPage).toHaveURL(/_category=\d+/)
     await catalogue.locator('summary').filter({ hasText: 'Tematy' }).click()
-    await catalogue.locator('summary').filter({ hasText: 'Tagi' }).click()
+    await tagsSummary.click()
     await catalogue.getByRole('checkbox', { name: 'Dark Sun E2E search' }).check()
     await catalogue.getByRole('checkbox', { name: 'Opowiadanie E2E search' }).check()
     await expect(

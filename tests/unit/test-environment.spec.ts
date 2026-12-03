@@ -213,6 +213,7 @@ describe('integration test environment', () => {
 
     expect(packageScripts.dev).toBe('bash scripts/run-development-server.sh')
     expect(packageScripts['dev:container']).toContain('NEXT_DIST_DIR=.next-container')
+    expect(packageScripts['dev:container']).toMatch(/\brun-development-server\.sh --webpack$/)
     expect(developmentServerScript).toContain('WKF_ALLOW_NEXT_DEV')
     expect(developmentServerScript).toContain('NEXT_DIST_DIR:-.next-host')
     expect(temporaryPreviewScript).toContain('if [[ "${1:-}" == "--" ]]')

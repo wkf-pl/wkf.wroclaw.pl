@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { CmsRichText } from '@/components/CmsRichText'
+import { getPopulatedRelationships } from '@/lib/relationships'
 import { findRenderablePageTemplateForRequest } from '@/modules/content/preview-content'
 import { getPublicSiteSettings } from '@/modules/content/public-content'
 import {
@@ -10,7 +11,7 @@ import {
   getMemberProfileImageURL,
 } from '@/modules/members/public-members'
 import { extractMemberProfileText } from '@/modules/members/rich-text'
-import type { MemberProfile } from '@/payload-types'
+import type { MemberProfile, Tag } from '@/payload-types'
 
 import { ContentHero, type ContentHeroImage } from '../../_components/ContentHero'
 import { ContactChannelIcon } from '../../_components/ContactChannelIcon'
@@ -137,8 +138,6 @@ function MemberProfileContent({
   contactEmail?: string | null
   profile: MemberProfile
 }) {
-  const plays = profile.games?.filter((game) => game.plays) ?? []
-  const runs = profile.games?.filter((game) => game.runs) ?? []
   const about = profile.about
   const reportSubject = encodeURIComponent(`Zgłoszenie wizytówki: ${profile.publicName}`)
   const reportBody = encodeURIComponent(`Zgłaszam treść wizytówki /members/${profile.slug}`)
@@ -157,8 +156,8 @@ function MemberProfileContent({
           <p>{profile.interests}</p>
         </section>
       ) : null}
-      <GameSection heading="Gram w" games={plays} />
-      <GameSection heading="Prowadzę" games={runs} />
+      <GameSection heading="Gram w" systems={getPopulatedRelationships(profile.playedSystems)} />
+      <GameSection heading="Prowadzę" systems={getPopulatedRelationships(profile.runSystems)} />
 
       {profile.contactTopics ? (
         <section className="memberProfileSection">
@@ -220,19 +219,13 @@ function ProfileContactLinks({
   )
 }
 
-function GameSection({
-  games,
-  heading,
-}: {
-  games: { id?: null | string; title: string }[]
-  heading: string
-}) {
-  return games.length ? (
+function GameSection({ heading, systems }: { heading: string; systems: Tag[] }) {
+  return systems.length ? (
     <section className="memberProfileSection">
       <h2>{heading}</h2>
       <ul className="memberChips">
-        {games.map((game) => (
-          <li key={game.id ?? game.title}>{game.title}</li>
+        {systems.map((system) => (
+          <li key={system.id}>{system.name}</li>
         ))}
       </ul>
     </section>

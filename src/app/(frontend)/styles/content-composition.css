@@ -272,6 +272,7 @@
 
 .actionLinks {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 0.8rem;
   margin: 0;
@@ -432,14 +433,6 @@
   border-radius: 0.45rem;
 }
 
-.richText.pageTemplateBadge {
-  color: var(--gold-light);
-}
-
-.richText.pageTemplateBadge--emphasizedBadge {
-  color: #fff;
-}
-
-:is(.richText, .pageTemplateText).pageTemplateBadge p {
+.pageTemplateText.pageTemplateBadge p {
   margin: 0;
 }

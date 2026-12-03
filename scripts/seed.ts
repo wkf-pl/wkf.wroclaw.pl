@@ -67,12 +67,16 @@ const seedPosts: SeedPost[] = [
   },
 ]
 
-function createLexicalDocument(paragraphs: string[]): RichTextBlock['content'] {
+function createLexicalDocument(
+  paragraphs: string[],
+  textStyle?: 'lead' | 'note',
+): RichTextBlock['content'] {
   return {
     root: {
       children: paragraphs.map((text) => ({
         children: [
           {
+            ...(textStyle ? { $: { textStyle } } : {}),
             detail: 0,
             format: 0,
             mode: 'normal',
@@ -99,14 +103,10 @@ function createLexicalDocument(paragraphs: string[]): RichTextBlock['content'] {
   }
 }
 
-function createRichTextBlock(
-  paragraphs: string[],
-  textStyle: NonNullable<RichTextBlock['textStyle']> = 'default',
-): RichTextBlock {
+function createRichTextBlock(paragraphs: string[], textStyle?: 'lead' | 'note'): RichTextBlock {
   return {
     blockType: 'richText',
-    content: createLexicalDocument(paragraphs),
-    textStyle,
+    content: createLexicalDocument(paragraphs, textStyle),
   }
 }
 

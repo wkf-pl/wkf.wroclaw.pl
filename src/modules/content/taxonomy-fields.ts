@@ -1,4 +1,21 @@
-import type { Field } from 'payload'
+import type { Field, PayloadRequest, Where } from 'payload'
+
+export async function getRpgSystemTagFilter(req: PayloadRequest): Promise<false | Where> {
+  const slug = 'system-rpg'
+  const { docs } = await req.payloadDataLoader.find({
+    collection: 'tag-groups',
+    depth: 0,
+    limit: 0,
+    overrideAccess: true,
+    pagination: false,
+    req,
+    select: { slug: true },
+    sort: 'id',
+    where: { or: [{ slug: { equals: slug } }, { name: { equals: 'System RPG' } }] },
+  })
+  const group = docs.find((candidate) => candidate.slug === slug) ?? docs[0]
+  return group ? { group: { equals: group.id } } : false
+}
 
 type TaxonomyFieldsOptions = {
   position?: 'main' | 'sidebar'

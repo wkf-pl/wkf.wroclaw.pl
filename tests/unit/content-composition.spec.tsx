@@ -174,7 +174,7 @@ describe('content composition', () => {
       return getFieldNames([row])
     }
 
-    expect(firstRowNames(RichTextBlock.fields)).toEqual(['textStyle', 'frame', 'surface'])
+    expect(firstRowNames(RichTextBlock.fields)).toEqual(['frame', 'surface'])
     for (const block of [ContentCalendarBlock, MediaGalleryBlock, AttachmentsBlock]) {
       expect(firstRowNames(block.fields)).toEqual(['frame', 'surface'])
     }
@@ -275,15 +275,14 @@ describe('content composition', () => {
     })
     expect(surfaceField?.admin?.width).toBe('50%')
 
-    const richTextPresentationRow = RichTextBlock.fields[0]
+    const richTextPresentationRow = RichTextBlock.fields.find((field) => field.type === 'row')
     if (richTextPresentationRow?.type !== 'row') {
       throw new Error('Missing content presentation rows')
     }
-    expect(getFieldNames([richTextPresentationRow])).toEqual(['textStyle', 'frame', 'surface'])
+    expect(getFieldNames([richTextPresentationRow])).toEqual(['frame', 'surface'])
     expect(richTextPresentationRow.fields.map((field) => field.admin?.width)).toEqual([
-      '33.333%',
-      '33.333%',
-      '33.333%',
+      '50%',
+      '50%',
     ])
 
     const [standaloneHeadingRow, standaloneIconRow] = HeadingBlock.fields
@@ -419,20 +418,11 @@ describe('content composition', () => {
     ).toBe('Streszczenie z grupy')
   })
 
-  it('offers text and badge styles for rich text presentation', () => {
-    const styleField = findNamedField(RichTextBlock.fields, 'textStyle')
-    expect(styleField).toMatchObject({
-      defaultValue: 'default',
-      label: 'Styl',
-      options: [
-        { label: 'Tekst podstawowy', value: 'default' },
-        { label: 'Tekst wprowadzający', value: 'lead' },
-        { label: 'Tekst kompaktowy', value: 'note' },
-        { label: 'Etykieta', value: 'badge' },
-        { label: 'Etykieta wyróżniona', value: 'emphasizedBadge' },
-      ],
-      type: 'select',
+  it('keeps the old rich text style field out of the admin form', () => {
+    expect(findNamedField(RichTextBlock.fields, 'textStyle')).toMatchObject({
+      admin: { hidden: true },
     })
+    expect(findNamedField(RichTextBlock.fields, 'content')).toHaveProperty('editor')
   })
 
   it('lets editors hide a section group when any filter-capable content block is empty', () => {

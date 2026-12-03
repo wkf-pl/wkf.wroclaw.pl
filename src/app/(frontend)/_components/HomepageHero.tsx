@@ -1,15 +1,36 @@
-import { RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
+import {
+  LinkJSXConverter,
+  RichText,
+  type JSXConvertersFunction,
+} from '@payloadcms/richtext-lexical/react'
 
-import { CmsRichText } from '@/components/CmsRichText'
-import type { HomepageHero as HomepageHeroData } from '@/payload-types'
+import { homepageHeroEmphasis } from '@/modules/content/homepage-rich-text'
+import { resolveRichTextInternalLink } from '@/modules/content/rich-text-links'
 import { getMediaURL } from '@/modules/media/media-url'
 import { resolvePresentedLinks } from '@/modules/navigation/links'
+import type { HomepageHero as HomepageHeroData } from '@/payload-types'
 
 import { CmsImage } from './CmsImage'
 import { PresentedLink } from './PresentedLink'
 
-const homepageTitleConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
+const homepageHeroConverters: JSXConvertersFunction = ({ defaultConverters }) => ({
   ...defaultConverters,
+  ...LinkJSXConverter({ internalDocToHref: resolveRichTextInternalLink }),
+  text: (converterArguments) => {
+    const { node } = converterArguments
+    const converter = defaultConverters.text
+    const text = typeof converter === 'function' ? converter(converterArguments) : node.text
+
+    return node.$?.[homepageHeroEmphasis.key] === homepageHeroEmphasis.value ? (
+      <em>{text}</em>
+    ) : (
+      text
+    )
+  },
+})
+
+const homepageTitleConverters: JSXConvertersFunction = (context) => ({
+  ...homepageHeroConverters(context),
   paragraph: ({ node, nodesToJSX }) => <>{nodesToJSX({ nodes: node.children })}</>,
 })
 
@@ -30,7 +51,13 @@ export function HomepageHero({ hero }: { hero: HomepageHeroData }) {
           <h1 className="heroTitle">
             <RichText converters={homepageTitleConverters} data={hero.title} disableContainer />
           </h1>
-          {hero.content ? <CmsRichText className="heroDescription" data={hero.content} /> : null}
+          {hero.content ? (
+            <RichText
+              className="heroDescription"
+              converters={homepageHeroConverters}
+              data={hero.content}
+            />
+          ) : null}
           {items?.length ? (
             <nav aria-label="Obszary klubu" className="heroTabs">
               {items.map((item, itemIndex) => (

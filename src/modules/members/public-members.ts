@@ -56,7 +56,7 @@ const findPublicMemberProfileBySlugCached = cachePublicData(
 
     return result.docs[0] ?? null
   },
-  { revalidate: 3600, tags: [publicCacheTags.memberProfiles] },
+  { revalidate: 3600, tags: [publicCacheTags.memberProfiles, publicCacheTags.contentListings] },
 )
 
 export const findPublicMemberProfileBySlug = cache(findPublicMemberProfileBySlugCached)
