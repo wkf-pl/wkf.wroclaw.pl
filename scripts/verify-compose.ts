@@ -134,7 +134,7 @@ async function verifyComposeStack(): Promise<void> {
     throw new Error('Bootstrap verification requires an empty users collection')
   }
 
-  const createdUserResponse = await requestJSON(`${applicationURL}/api/users`, {
+  const createdUserResponse = await requestJSON(`${applicationURL}/api/users/first-register`, {
     body: JSON.stringify({
       displayName: 'Compose verification',
       email: testEmail,
@@ -143,7 +143,7 @@ async function verifyComposeStack(): Promise<void> {
     headers: { 'Content-Type': 'application/json' },
     method: 'POST',
   })
-  const createdUser = getRequiredProperty(createdUserResponse, 'doc')
+  const createdUser = getRequiredProperty(createdUserResponse, 'user')
   const createdUserRoles = getRequiredProperty(createdUser, 'roles')
   const createdUserID = getRequiredProperty(createdUser, 'id')
 

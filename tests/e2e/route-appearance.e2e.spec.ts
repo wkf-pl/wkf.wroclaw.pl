@@ -88,7 +88,7 @@ test.beforeAll(async () => {
     data: {
       displayName: fixture.memberName,
       email: fixture.memberEmail,
-      password: 'test',
+      password: 'Dk2p-H3xQ-6FZc-Y8jV',
       roles: [memberRole.id],
     },
     overrideAccess: true,

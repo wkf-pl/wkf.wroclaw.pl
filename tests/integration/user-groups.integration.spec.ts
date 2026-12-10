@@ -20,7 +20,7 @@ async function createUser(name: string, role: Role): Promise<User> {
     data: {
       displayName: `User group integration ${name}`,
       email: `user-group-${name}@example.invalid`,
-      password: 'integration-test-only',
+      password: 'hxFD-2QjR-E8Cs-Y5xg',
       roles: [role.id],
     },
   })

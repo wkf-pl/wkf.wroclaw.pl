@@ -160,6 +160,7 @@ test('groups administrator navigation under Administracja', async ({ page }) => 
     'Użytkownicy',
     'Grupy użytkowników',
     'Role',
+    'Rejestr zmian haseł',
     'Powiadomienie administracyjne',
   ])
   await expect(navigation.getByRole('button', { name: 'Klubowe' }).locator('..')).toContainText(

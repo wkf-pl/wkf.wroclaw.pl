@@ -14,7 +14,7 @@ const pageTemplateDraftHeading = 'Roboczy układ szablonu wydarzenia E2E'
 const pageTemplateEditorUser = {
   displayName: 'Codex Page Template Editor E2E',
   email: 'codex-page-template-editor-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 const pageTemplatePreviewEventSlug = 'page-template-preview-e2e'
 let invalidDraftPageID: number | string

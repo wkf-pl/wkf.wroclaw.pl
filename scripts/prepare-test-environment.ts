@@ -17,6 +17,7 @@ const jsonMigrationName = '20261130_120000_blocks_as_json'
 // These later migrations are independent of block storage and required by the current Payload config.
 const legacyCompatibleMigrationsAfterCutover = new Set([
   '20261130_145203_member_profile_rpg_systems',
+  '20261201_001525_password_policy',
 ])
 
 type SchemaPreparationOptions = {

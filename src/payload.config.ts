@@ -1,3 +1,4 @@
+import { PasswordPolicyAudit } from '@/collections/PasswordPolicyAudit'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor, LinkFeature } from '@payloadcms/richtext-lexical'
 import { pl } from '@payloadcms/translations/languages/pl'
@@ -88,13 +89,19 @@ export default buildConfig({
   admin: {
     components: {
       actions: ['/components/admin/UserMenu#UserMenu'],
-      header: ['/components/admin/AdminNoticeBanner#AdminNoticeBanner'],
+      header: [
+        '/components/admin/AdminNoticeBanner#AdminNoticeBanner',
+        '/components/admin/PasswordAdminActions#PasswordStatusBanner',
+      ],
       providers: ['/components/admin/DocumentSidebarToggle#DocumentSidebarToggle'],
       Nav: '/components/admin/AdminNav#AdminNav',
       graphics: {
         Logo: '/components/admin/AdminLogo#AdminLogo',
       },
       views: {
+        createFirstUser: {
+          Component: '/components/admin/PasswordViews#FirstPasswordView',
+        },
         account: {
           Component: '/components/admin/AccountView#AccountView',
         },
@@ -149,6 +156,7 @@ export default buildConfig({
     UserGroups,
     Roles,
     ContentAuditLog,
+    PasswordPolicyAudit,
   ],
   globals: [SiteSettings, Navigation, HomepageHero, HomepageSections, Footer, AdminNotice],
   bodyParser: {

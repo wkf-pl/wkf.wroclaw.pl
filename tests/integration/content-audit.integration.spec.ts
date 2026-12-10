@@ -84,7 +84,7 @@ describe('content audit log', () => {
       data: {
         displayName: `Audit administrator ${token}`,
         email: `audit-${token}@example.invalid`,
-        password: token,
+        password: randomUUID(),
         roles: [roles.find(({ key }) => key === 'administrator')!.id],
       },
     })

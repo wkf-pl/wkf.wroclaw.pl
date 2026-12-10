@@ -110,3 +110,234 @@ index 0000000000000000000000000000000000000000..5aaa948cb7c6760ef1022b22f51777f7
 +
 +  return nextResolve(specifier, context)
 +}
+diff --git a/dist/auth/strategies/jwt.js b/dist/auth/strategies/jwt.js
+--- a/dist/auth/strategies/jwt.js
++++ b/dist/auth/strategies/jwt.js
+@@ -107,6 +107,9 @@
+             req
+         });
+         if (user && (!collection.config.auth.verify || user._verified)) {
++            if (collection.config.custom?.wkfPasswordPolicy && !collection.config.custom.wkfPasswordPolicy.canUse(user)) {
++                return { user: null };
++            }
+             if (collection.config.auth.useSessions) {
+                 const existingSession = (user.sessions || []).find(({ id })=>id === authenticationReference.sid);
+                 if (!existingSession || !authenticationReference.sid) {
+diff --git a/dist/auth/operations/registerFirstUser.js b/dist/auth/operations/registerFirstUser.js
+--- a/dist/auth/operations/registerFirstUser.js
++++ b/dist/auth/operations/registerFirstUser.js
+@@ -18,6 +18,7 @@
+             operation: 'create',
+             req
+         });
++        await config.custom?.wkfPasswordPolicy?.markBootstrap(req);
+         const where = appendNonTrashedFilter({
+             enableTrash: Boolean(config.trash),
+             trash: false,
+diff --git a/dist/auth/operations/login.js b/dist/auth/operations/login.js
+--- a/dist/auth/operations/login.js
++++ b/dist/auth/operations/login.js
+@@ -45,7 +45,9 @@
+     // /////////////////////////////////////
+     // Login
+     // /////////////////////////////////////
+-    const { email: unsanitizedEmail, password } = data;
++    const { email: unsanitizedEmail } = data;
++    let { password } = data;
++    const passwordPolicy = collectionConfig.custom?.wkfPasswordPolicy;
+     const loginWithUsername = collectionConfig.auth.loginWithUsername;
+     const sanitizedEmail = typeof unsanitizedEmail === 'string' ? unsanitizedEmail.toLowerCase().trim() : null;
+     const sanitizedUsername = 'username' in data && typeof data?.username === 'string' ? data.username.toLowerCase().trim() : null;
+@@ -160,6 +162,9 @@
+     });
+     user.collection = collectionConfig.slug;
+     user._strategy = 'local-jwt';
++    if (passwordPolicy) {
++        password = passwordPolicy.normalizeForLogin(password, user);
++    }
+     const authenticatedHash = user.hash;
+     const authenticatedSalt = user.salt;
+     const authResult = await authenticateLocalStrategy({
+@@ -193,6 +198,19 @@
+     const shouldCommit = await initTransaction(args.req);
+     let sid;
+     try {
++        if (passwordPolicy) {
++            await passwordPolicy.lock(req, user.id);
++            const currentUser = await payload.db.findOne({
++                collection: collectionConfig.slug,
++                req,
++                where: { id: { equals: user.id } }
++            });
++            if (!currentUser || currentUser.hash !== authenticatedHash || currentUser.salt !== authenticatedSalt) {
++                throw new AuthenticationError(req.t, Boolean(canLoginWithUsername && sanitizedUsername));
++            }
++            passwordPolicy.requireUsable(currentUser);
++            user.sessions = currentUser.sessions;
++        }
+         /*
+      * Correct password accepted - re‑check that the account didn't
+      * get locked by parallel bad attempts in the meantime.
+diff --git a/dist/auth/operations/resetPassword.js b/dist/auth/operations/resetPassword.js
+--- a/dist/auth/operations/resetPassword.js
++++ b/dist/auth/operations/resetPassword.js
+@@ -33,6 +33,7 @@
+         // /////////////////////////////////////
+         // Reset Password
+         // /////////////////////////////////////
++        const passwordPolicy = collectionConfig.custom?.wkfPasswordPolicy;
+         const where = appendNonTrashedFilter({
+             enableTrash: Boolean(collectionConfig.trash),
+             trash: false,
+@@ -41,7 +42,7 @@
+                     greater_than: new Date().toISOString()
+                 },
+                 resetPasswordToken: {
+-                    equals: data.token
++                    equals: passwordPolicy ? passwordPolicy.storedToken(data.token) : data.token
+                 }
+             }
+         });
+@@ -50,13 +51,21 @@
+             req,
+             where
+         });
++        if (user && passwordPolicy) {
++            await passwordPolicy.lock(req, user.id);
++            user = await payload.db.findOne({ collection: collectionConfig.slug, req, where });
++        }
+         if (!user) {
+             throw new APIError('Token is either invalid or has expired.', httpStatus.FORBIDDEN);
+         }
+-        // TODO: replace this method
++        const prepared = await passwordPolicy?.prepareReset(user, data.password);
++        const password = prepared?.password ?? data.password;
++        if (prepared) {
++            Object.assign(user, prepared.state, { resetPasswordToken: null });
++        }
+         const { hash, salt } = await generatePasswordSaltHash({
+             collection: collectionConfig,
+-            password: data.password,
++            password,
+             req
+         });
+         user.salt = salt;
+@@ -99,7 +108,7 @@
+         });
+         await authenticateLocalStrategy({
+             doc,
+-            password: data.password
++            password
+         });
+         user = doc;
+         user.collection = collectionConfig.slug;
+diff --git a/dist/auth/operations/forgotPassword.js b/dist/auth/operations/forgotPassword.js
+--- a/dist/auth/operations/forgotPassword.js
++++ b/dist/auth/operations/forgotPassword.js
+@@ -153,6 +153,19 @@
+             }
+             return null;
+         }
++        const passwordPolicy = collectionConfig.custom?.wkfPasswordPolicy;
++        if (passwordPolicy) {
++            await passwordPolicy.lock(req, user.id);
++            const currentUser = await payload.db.findOne({
++                collection: collectionConfig.slug,
++                req,
++                where: { id: { equals: user.id } }
++            });
++            if (!currentUser || currentUser.email !== user.email) {
++                if (shouldCommit) await commitTransaction(req);
++                return null;
++            }
++        }
+         user = await payload.update({
+             id: user.id,
+             collection: collectionConfig.slug,
+diff --git a/dist/auth/operations/refresh.js b/dist/auth/operations/refresh.js
+--- a/dist/auth/operations/refresh.js
++++ b/dist/auth/operations/refresh.js
+@@ -33,6 +33,8 @@
+         if (args.req.user.collection !== collectionConfig.slug) {
+             throw new APIError('Incorrect collection', httpStatus.FORBIDDEN);
+         }
++        const passwordPolicy = collectionConfig.custom?.wkfPasswordPolicy;
++        await passwordPolicy?.lock(req, args.req.user.id);
+         const pathname = new URL(args.req.url).pathname;
+         const isGraphQL = pathname === config.routes.graphQL;
+         let user = await req.payload.db.findOne({
+@@ -44,12 +46,18 @@
+                 }
+             }
+         });
++        if (!user || (passwordPolicy && !passwordPolicy.canUse(user))) {
++            throw new Forbidden(args.req.t);
++        }
+         const sid = args.req.user._sid;
+         if (collectionConfig.auth.useSessions && !collectionConfig.auth.disableLocalStrategy) {
+             if (!Array.isArray(user.sessions) || !sid) {
+                 throw new Forbidden(args.req.t);
+             }
+             const existingSession = user.sessions.find(({ id })=>id === sid);
++            if (!existingSession) {
++                throw new Forbidden(args.req.t);
++            }
+             const now = new Date();
+             const tokenExpInMs = collectionConfig.auth.tokenExpiration * 1000;
+             existingSession.expiresAt = new Date(now.getTime() + tokenExpInMs);
+@@ -59,7 +67,7 @@
+                 id: user.id,
+                 collection: collectionConfig.slug,
+                 data: {
+-                    ...user,
++                    ...(passwordPolicy ? { updatedAt: null } : user),
+                     sessions: removeExpiredSessions(user.sessions)
+                 },
+                 req,
+diff --git a/dist/auth/operations/logout.js b/dist/auth/operations/logout.js
+--- a/dist/auth/operations/logout.js
++++ b/dist/auth/operations/logout.js
+@@ -25,6 +25,8 @@
+             }
+         }
+         if (collectionConfig.auth.disableLocalStrategy !== true && collectionConfig.auth.useSessions) {
++            const passwordPolicy = collectionConfig.custom?.wkfPasswordPolicy;
++            await passwordPolicy?.lock(req, user.id);
+             const where = appendNonTrashedFilter({
+                 enableTrash: Boolean(collectionConfig.trash),
+                 trash: false,
+@@ -54,7 +56,9 @@
+             await req.payload.db.updateOne({
+                 id: user.id,
+                 collection: collectionConfig.slug,
+-                data: userWithSessions,
++                data: passwordPolicy
++                    ? { sessions: userWithSessions.sessions, updatedAt: null }
++                    : userWithSessions,
+                 req,
+                 returning: false
+             });
+diff --git a/dist/auth/sessions.js b/dist/auth/sessions.js
+--- a/dist/auth/sessions.js
++++ b/dist/auth/sessions.js
+@@ -37,7 +37,9 @@
+         await payload.db.updateOne({
+             id: user.id,
+             collection: collectionConfig.slug,
+-            data: user,
++            data: collectionConfig.custom?.wkfPasswordPolicy
++                ? { sessions: user.sessions, updatedAt: null }
++                : user,
+             req,
+             returning: false
+         });
+@@ -49,6 +51,9 @@
+     };
+ };
+ export const revokeSession = async ({ collectionConfig, payload, req, sid, user })=>{
++    // The password-policy operations create sessions transactionally.
++    // On failure their rollback already removes the session.
++    if (collectionConfig.custom?.wkfPasswordPolicy) return;
+     if (collectionConfig.auth.useSessions && user && user.sessions?.length) {
+         user.sessions = user.sessions.filter((session)=>session.id !== sid);
+         await payload.db.updateOne({

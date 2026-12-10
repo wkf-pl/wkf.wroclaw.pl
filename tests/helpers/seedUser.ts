@@ -5,19 +5,19 @@ import config from '../../src/payload.config.js'
 export const administratorTestUser = {
   displayName: 'Codex Admin E2E',
   email: 'codex-admin-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 
 export const editorTestUser = {
   displayName: 'Codex Editor E2E',
   email: 'codex-editor-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 
 export const readOnlyTestUser = {
   displayName: 'Codex Read Only E2E',
   email: 'codex-read-only-e2e@example.invalid',
-  password: 'test',
+  password: 'Dk2p-H3xQ-6FZc-Y8jV',
 }
 
 const readOnlyRoleKey = 'codex_read_only_e2e'

@@ -53,7 +53,7 @@ beforeAll(async () => {
     data: {
       displayName: 'Role access integration editor',
       email: 'role-access-integration-editor@example.invalid',
-      password: 'integration-test-only',
+      password: 'hxFD-2QjR-E8Cs-Y5xg',
       roles: [editorRole.id],
     },
   })

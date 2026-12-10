@@ -66,9 +66,10 @@ describe('integration test environment', () => {
     expect(migrationAttempts).toBe(1)
   })
 
-  it('updates member profiles in the legacy block schema without converting block storage', () => {
+  it('applies both compatible migrations in order without converting block storage', () => {
     const relationalMigration = '20261129_203309_attachment_listing_views'
     const profileMigration = '20261130_145203_member_profile_rpg_systems'
+    const passwordPolicyMigration = '20261201_001525_password_policy'
 
     expect(
       getLegacyBlockMigrationNames([
@@ -76,8 +77,9 @@ describe('integration test environment', () => {
         '20261130_120000_blocks_as_json',
         profileMigration,
         '20261201_000000_json_block_change',
+        passwordPolicyMigration,
       ]),
-    ).toEqual([relationalMigration, profileMigration])
+    ).toEqual([relationalMigration, profileMigration, passwordPolicyMigration])
   })
 
   it('fails before seeding when a successful migration command does not create the schema', async () => {
@@ -100,6 +102,7 @@ describe('integration test environment', () => {
     const scriptsDocumentation = readFileSync('scripts/README.md', 'utf8')
     const playwrightConfiguration = readFileSync('playwright.config.ts', 'utf8')
 
+    expect(packageScripts['prepare:e2e']).toContain('docker compose up --wait mailpit')
     expect(packageScripts['prepare:e2e']).toContain('scripts/seed.ts')
     expect(packageScripts['seed']).toContain('tsx ./scripts/seed.ts')
     expect(packageScripts['test:e2e:ci']).toContain('pnpm prepare:e2e')

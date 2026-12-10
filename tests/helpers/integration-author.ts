@@ -33,7 +33,7 @@ export async function createIntegrationAuthor(
     data: {
       displayName: `Integration ${fixtureName} author`,
       email,
-      password: 'integration-test-password',
+      password: 'qNLv_7nVX_4rgH_8JQw',
       roles: [editorRole.id],
     },
     depth: 0,

@@ -12,3 +12,52 @@
 @use './styles/document-sidebar';
 @use '../rich-text-typography.css' as shared-typography;
 @use './styles/rich-text-typography';
+
+.wkf-password-page {
+  width: min(36rem, calc(100% - 2rem));
+  margin: clamp(2rem, 10vh, 6rem) auto;
+}
+
+.wkf-password-form {
+  display: grid;
+  gap: 1rem;
+
+  label {
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  input:not([type='checkbox']),
+  select {
+    min-height: 2.5rem;
+    padding: 0.5rem;
+    background: var(--theme-input-bg);
+    color: var(--theme-text);
+    border: 1px solid var(--theme-elevation-150);
+    border-radius: var(--border-radius-s);
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.wkf-account-password,
+.wkf-password-actions {
+  padding: 0.75rem 0;
+
+  summary {
+    cursor: pointer;
+  }
+}
+
+body:has(.wkf-account-password) #change-password,
+body:has(.wkf-password-actions) #change-password {
+  display: none;
+}
+
+.wkf-password-notice {
+  padding: 0.5rem 1rem;
+  background: var(--theme-warning-100);
+  color: var(--theme-text);
+}
