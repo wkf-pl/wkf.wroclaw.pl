@@ -16,9 +16,10 @@ import {
   lockPasswordAccount,
   storedPasswordToken,
 } from './account-state'
+import { formatPasswordDeadline } from './deadline-format'
 import { passwordChangeGraceMilliseconds } from './rules'
 
-const invitationLifetime = 24 * 60 * 60 * 1_000
+const invitationLifetimeHours = 24
 
 function json(value: object, status = 200): Response {
   return Response.json(value, {
@@ -45,6 +46,7 @@ async function sendInvitation(req: PayloadRequest, id: number): Promise<boolean>
 
   const started = await initTransaction(req)
   let email: string
+  let expiresAt: string
   try {
     await lockPasswordAccount(req, id)
     const currentAccount = await findPasswordAccount(req, id)
@@ -52,13 +54,14 @@ async function sendInvitation(req: PayloadRequest, id: number): Promise<boolean>
       throw new APIError('Konto nie oczekuje na aktywację.', 409)
     }
     email = currentAccount.email
+    expiresAt = new Date(Date.now() + invitationLifetimeHours * 60 * 60 * 1_000).toISOString()
     await req.payload.db.updateOne({
       collection: 'users',
       id,
       req,
       data: {
         resetPasswordToken: storedPasswordToken(token),
-        resetPasswordExpiration: new Date(Date.now() + invitationLifetime).toISOString(),
+        resetPasswordExpiration: expiresAt,
       },
     })
     if (started) await commitTransaction(req)
@@ -71,7 +74,7 @@ async function sendInvitation(req: PayloadRequest, id: number): Promise<boolean>
     await req.payload.sendEmail({
       to: email,
       subject: 'Zaproszenie do panelu Wrocławskiego Klubu Fantastyki',
-      text: `Ustaw hasło do swojego konta WKF. Link jest ważny przez 24 godziny.\n\n${link}`,
+      text: `Ustaw hasło do swojego konta WKF.\n\n${link}\n\nLink jest ważny przez ${invitationLifetimeHours} godziny, do ${formatPasswordDeadline(expiresAt)} (czasu polskiego).`,
     })
     return true
   } catch {

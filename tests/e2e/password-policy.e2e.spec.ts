@@ -24,7 +24,7 @@ test('invites a new user, activates the account and enforces a password reset', 
   const messages = new Set<string>()
   let userId: number | undefined
 
-  async function getMailLink() {
+  async function getMailLink({ verifyResetTemplate = false } = {}) {
     let messageId = ''
     await expect
       .poll(
@@ -44,6 +44,46 @@ test('invites a new user, activates the account and enforces a password reset', 
     const messageResponse = await request.get(mailpit + '/api/v1/message/' + messageId)
     expect(messageResponse.ok()).toBe(true)
     const message = (await messageResponse.json()) as { Text?: string; HTML?: string }
+    const payload = await getPayload({ config })
+    const account = await payload.db.findOne({
+      collection: 'users',
+      where: { id: { equals: userId } },
+      select: { resetPasswordExpiration: true },
+    })
+    const expiresAt =
+      account && 'resetPasswordExpiration' in account && account.resetPasswordExpiration
+    if (typeof expiresAt !== 'string') throw new Error('Expected a stored password link expiration')
+    const deadline = new Intl.DateTimeFormat('pl-PL', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+      timeZone: 'Europe/Warsaw',
+    }).format(new Date(expiresAt))
+    if (verifyResetTemplate) {
+      const html = (message.HTML ?? '').replace(
+        /(\/admin\/reset\/)[a-f0-9]{40}\b/gu,
+        '$1[reset-token]',
+      )
+      expect(html).toContain('<p>Dzień dobry,</p>')
+      expect(html).toContain(
+        '<p>Otrzymałeś tę wiadomość, ponieważ Ty (lub ktoś inny) poprosiłeś o zresetowanie hasła do Twojego konta.</p>',
+      )
+      expect(html).toContain(
+        '<p>Kliknij poniższy link lub wklej go w przeglądarce, aby zakończyć proces:</p>',
+      )
+      expect(html).toMatch(
+        /<p><a href="(https?:[^"]+admin\/reset\/\[reset-token\]\/?)">\1<\/a><\/p>/u,
+      )
+      expect(html).toContain(`<p>Link jest ważny do ${deadline} (czasu polskiego).</p>`)
+      expect(html).toContain(
+        '<p>Jeśli nie prosiłeś o zmianę hasła, zignoruj tę wiadomość, a Twoje hasło pozostanie niezmienione.</p>',
+      )
+      expect(html).toContain(
+        '<p>-- <br>To jest wiadomość wygenerowana automatycznie, nie odpowiadaj na nią.</p>',
+      )
+    } else {
+      const text = (message.Text ?? '').replace(/invite-[a-f0-9]{64}\b/gu, '[invite-token]')
+      expect(text).toContain(`Link jest ważny przez 24 godziny, do ${deadline} (czasu polskiego).`)
+    }
     const pathname = (message.Text ?? message.HTML ?? '').match(
       /\/admin\/reset\/(?:invite-[a-f0-9]{64}|[a-f0-9]{40})/u,
     )?.[0]
@@ -107,7 +147,7 @@ test('invites a new user, activates the account and enforces a password reset', 
 
     const reset = await recipient.request.post('/api/users/forgot-password', { data: { email } })
     expect(reset.ok()).toBe(true)
-    await recipient.goto(await getMailLink())
+    await recipient.goto(await getMailLink({ verifyResetTemplate: true }))
     await recipient.getByLabel('Nowe hasło', { exact: true }).fill(changedPassword)
     await recipient.getByLabel('Powtórz hasło').fill(changedPassword)
     await recipient.getByRole('button', { name: 'Zapisz hasło' }).click()

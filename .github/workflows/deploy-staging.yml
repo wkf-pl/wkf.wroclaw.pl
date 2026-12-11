@@ -235,9 +235,14 @@ jobs:
         id: rollout
         env:
           IMAGE_REFERENCE: ${{ steps.deployment-image.outputs.image_reference }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
         run: |
           deployment_options=()
           if [[ "${{ steps.plan.outputs.provision_infrastructure }}" == "true" ]]; then
+            if [[ -z "$SMTP_PASSWORD" ]]; then
+              echo 'The staging environment must define the SMTP_PASSWORD secret for infrastructure provisioning.' >&2
+              exit 1
+            fi
             deployment_options+=(--provision)
           fi
           if [[ "${{ steps.plan.outputs.run_migrations }}" == "true" ]]; then

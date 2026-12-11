@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation'
 import { useAuth, useDocumentInfo, useSelection } from '@payloadcms/ui'
 import { useEffect, useState } from 'react'
 import { administratorRoleKey } from '@/modules/membership/role-configuration'
-import { formatPasswordDeadline, unverifiedPasswordMessage } from './PasswordEditor'
+import { formatPasswordDeadline } from '@/modules/passwords/deadline-format'
+import { unverifiedPasswordMessage } from './PasswordEditor'
 
 function useIsAdministrator() {
   const { user } = useAuth()
