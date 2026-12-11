@@ -14,8 +14,12 @@ param maximumReplicas = 1
 param monthlyBudgetAmount = 50
 param budgetStartDate = '2026-09-01'
 
-param smtpHost = '127.0.0.1'
-param smtpUser = ''
-param smtpPassword = ''
+param smtpFromAddress = 'wkf-staging@forseti.usermd.net'
+param smtpFromName = 'WKF Online (staging)'
+param smtpHost = 'mail47.mydevil.net'
+param smtpPort = 465
+param smtpSecure = true
+param smtpUser = 'wkf-staging@forseti.usermd.net'
+param smtpPassword = readEnvironmentVariable('SMTP_PASSWORD')
 
 param enableEntraAuthentication = false
