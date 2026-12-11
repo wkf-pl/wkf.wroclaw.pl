@@ -19,7 +19,7 @@ export default async function PasswordResetPage({
   const invitation = Boolean(account?.invitationPending)
 
   return (
-    <main className="wkf-password-page">
+    <main className="wkf-password-page wkf-password-link-page">
       <h1>{invitation ? 'Ustaw hasło do konta WKF' : 'Ustaw nowe hasło'}</h1>
       {account ? (
         <PasswordEditor mode="reset" token={token} initialDisplayName={account.displayName} />

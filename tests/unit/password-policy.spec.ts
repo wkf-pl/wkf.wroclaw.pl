@@ -2,6 +2,7 @@ import { ZxcvbnFactory } from '@zxcvbn-ts/core'
 import { describe, expect, it, vi } from 'vitest'
 
 import { checkPwnedPassword } from '@/modules/passwords/breach-check'
+import { describeEstimatedDuration } from '@/modules/passwords/estimated-duration'
 import { getPasswordIssue, normalizePassword } from '@/modules/passwords/rules'
 import { assessPassword } from '@/modules/passwords/strength'
 
@@ -47,6 +48,31 @@ describe('password policy', () => {
     } finally {
       check.mockRestore()
     }
+  })
+})
+
+describe('password strength duration', () => {
+  const minute = 60
+  const hour = 60 * minute
+  const day = 24 * hour
+
+  it.each([
+    [0.5, 'Mniej niż sekunda', 'under-five-minutes'],
+    [1, '1 sekunda', 'under-five-minutes'],
+    [5 * minute - 1, '4 minuty', 'under-five-minutes'],
+    [5 * minute, '5 minut', 'under-six-hours'],
+    [6 * hour - 1, '5 godzin', 'under-six-hours'],
+    [6 * hour, '6 godzin', 'under-one-week'],
+    [7 * day - 1, '6 dni', 'under-one-week'],
+    [7 * day, '1 tydzień', 'under-one-year'],
+    [14 * day, '2 tygodnie', 'under-one-year'],
+    [365 * day - 1, '11 miesięcy', 'under-one-year'],
+    [365 * day, '1 rok', 'at-least-one-year'],
+    [2 * 365 * day, '2 lata', 'at-least-one-year'],
+    [5 * 365 * day, '5 lat', 'at-least-one-year'],
+    [100 * 365 * day, 'Co najmniej 100 lat', 'at-least-one-year'],
+  ])('formats %s seconds in Polish and classifies its exact duration', (seconds, label, range) => {
+    expect(describeEstimatedDuration(seconds)).toEqual({ label, range })
   })
 })
 
