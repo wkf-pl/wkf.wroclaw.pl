@@ -18,9 +18,34 @@
   margin: clamp(2rem, 10vh, 6rem) auto;
 }
 
+.wkf-password-link-page {
+  width: min(41rem, calc(100% - 2.5rem));
+  margin-block: clamp(2rem, 7vh, 5rem);
+
+  > h1 {
+    margin-block-end: 1.25rem;
+  }
+}
+
 .wkf-password-form {
+  --wkf-password-error-text: #a62035;
+  --wkf-password-accepted-bg: #ddf2e4;
+  --wkf-password-accepted-border: #408057;
+  --wkf-duration-orange: #963b08;
+  --wkf-duration-yellow: #765800;
+  --wkf-duration-green: #23643d;
+
   display: grid;
   gap: 1rem;
+
+  html[data-theme='dark'] & {
+    --wkf-password-error-text: #ff929c;
+    --wkf-password-accepted-bg: #203b2e;
+    --wkf-password-accepted-border: #70b789;
+    --wkf-duration-orange: #ffac72;
+    --wkf-duration-yellow: #f4d36a;
+    --wkf-duration-green: #8cdda3;
+  }
 
   label {
     display: grid;
@@ -39,6 +64,10 @@
 
   p {
     margin: 0;
+  }
+
+  > .btn {
+    justify-self: start;
   }
 }
 
@@ -60,4 +89,137 @@ body:has(.wkf-password-actions) #change-password {
   padding: 0.5rem 1rem;
   background: var(--theme-warning-100);
   color: var(--theme-text);
+}
+
+.wkf-password-form .wkf-password-confirmation-error {
+  color: var(--wkf-password-error-text);
+  margin-block-start: -0.5rem;
+}
+
+.wkf-password-credentials {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  align-items: end;
+  gap: calc(var(--base) * 0.65) calc(var(--base) * 0.5);
+
+  > .field-type,
+  > .wkf-password-validation {
+    grid-column: 1;
+  }
+
+  > .field-type {
+    margin: 0;
+  }
+
+  > .wkf-password-validation {
+    margin-block-start: calc(var(--base) * -0.4);
+  }
+
+  input {
+    inline-size: 100%;
+  }
+
+  input[aria-invalid='true'] {
+    border-color: var(--theme-error-500);
+  }
+
+  input[data-acceptable] {
+    background: var(--wkf-password-accepted-bg);
+    border-color: var(--wkf-password-accepted-border);
+  }
+}
+
+.wkf-password-form .wkf-password-credentials label {
+  display: block;
+}
+
+.wkf-password-strength-meter {
+  align-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-block-size: 2.5rem;
+  color: var(--theme-text);
+
+  > span {
+    --star-shape: polygon(
+      50% 4%,
+      64% 33%,
+      96% 38%,
+      73% 60%,
+      78% 92%,
+      50% 77%,
+      22% 92%,
+      27% 60%,
+      4% 38%,
+      36% 33%
+    );
+    position: relative;
+    block-size: clamp(0.9rem, 4vw, 1.25rem);
+    inline-size: clamp(0.9rem, 4vw, 1.25rem);
+    background: currentColor;
+    clip-path: var(--star-shape);
+
+    &:not([data-filled])::after {
+      position: absolute;
+      inset: 3px;
+      background: var(--theme-bg);
+      clip-path: var(--star-shape);
+      content: '';
+    }
+  }
+}
+
+.wkf-password-strength-details {
+  margin-block-start: calc(var(--base) * 0.5);
+  display: grid;
+  gap: calc(var(--base) * 0.4);
+
+  h2,
+  h3,
+  ul,
+  dl {
+    margin: 0;
+  }
+
+  h3 {
+    margin-block-start: calc(var(--base) * 0.65);
+  }
+
+  dl {
+    display: grid;
+    gap: 0.25rem;
+
+    > div {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 0.5rem;
+    }
+
+    dd {
+      margin: 0;
+      text-align: end;
+      font-variant-numeric: tabular-nums;
+    }
+
+    [data-duration] {
+      font-weight: 600;
+    }
+
+    [data-duration='under-five-minutes'] {
+      color: var(--wkf-password-error-text);
+    }
+
+    [data-duration='under-six-hours'] {
+      color: var(--wkf-duration-orange);
+    }
+
+    [data-duration='under-one-week'] {
+      color: var(--wkf-duration-yellow);
+    }
+
+    [data-duration='at-least-one-year'] {
+      color: var(--wkf-duration-green);
+    }
+  }
 }

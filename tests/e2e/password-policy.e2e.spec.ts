@@ -113,6 +113,27 @@ test('invites a new user, activates the account and enforces a password reset', 
     await expect(recipient.getByText('Link jest nieważny lub wygasł.')).toBeVisible()
 
     await recipient.goto(await getMailLink())
+    await expect(recipient.getByRole('heading', { name: 'Ustaw hasło do konta WKF' })).toBeVisible()
+    await expect(recipient.getByRole('img', { name: 'Ocena siły hasła: 0 z 4' })).toBeVisible()
+    await expect(recipient.getByRole('heading', { name: 'Rozpoznane wzorce' })).toBeVisible()
+    await expect(
+      recipient.getByRole('heading', { name: 'Orientacyjne czasy odgadnięcia hasła' }),
+    ).toBeVisible()
+    await expect(recipient.getByRole('heading', { name: 'Zalecenia' })).toHaveCount(0)
+    const invitationPassword = recipient.getByLabel('Nowe hasło', { exact: true })
+    const invitationConfirmation = recipient.getByLabel('Powtórz hasło')
+    await invitationPassword.fill('abc')
+    const lengthHint = recipient.getByRole('status').filter({
+      hasText: 'Hasło musi mieć od 15 do 128 znaków.',
+    })
+    await expect(lengthHint).toBeVisible()
+    const [passwordBounds, hintBounds, confirmationBounds] = await Promise.all([
+      invitationPassword.boundingBox(),
+      lengthHint.boundingBox(),
+      invitationConfirmation.boundingBox(),
+    ])
+    expect(hintBounds!.y).toBeGreaterThanOrEqual(passwordBounds!.y + passwordBounds!.height)
+    expect(hintBounds!.y + hintBounds!.height).toBeLessThan(confirmationBounds!.y)
     await recipient.getByLabel('Nowe hasło', { exact: true }).fill('1'.repeat(128))
     await expect(
       recipient.getByText('Wybierz hasło, które nie składa się w całości z powtórzeń.'),
@@ -147,10 +168,27 @@ test('invites a new user, activates the account and enforces a password reset', 
 
     const reset = await recipient.request.post('/api/users/forgot-password', { data: { email } })
     expect(reset.ok()).toBe(true)
+    await recipient.setViewportSize({ width: 390, height: 844 })
     await recipient.goto(await getMailLink({ verifyResetTemplate: true }))
-    await recipient.getByLabel('Nowe hasło', { exact: true }).fill(changedPassword)
-    await recipient.getByLabel('Powtórz hasło').fill(changedPassword)
-    await recipient.getByRole('button', { name: 'Zapisz hasło' }).click()
+    await expect(recipient.getByRole('heading', { name: 'Ustaw nowe hasło' })).toBeVisible()
+    await expect(recipient.getByRole('img', { name: 'Ocena siły hasła: 0 z 4' })).toBeVisible()
+    await expect(
+      recipient.getByRole('heading', { name: 'Orientacyjne czasy odgadnięcia hasła' }),
+    ).toBeVisible()
+    expect(
+      await recipient.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true)
+    const resetPassword = recipient.getByLabel('Nowe hasło', { exact: true })
+    const resetConfirmation = recipient.getByLabel('Powtórz hasło')
+    const saveReset = recipient.getByRole('button', { name: 'Zapisz hasło' })
+    await resetPassword.fill(changedPassword)
+    await resetConfirmation.fill('inna wartość')
+    await expect(resetConfirmation).toHaveAttribute('aria-invalid', 'true')
+    await expect(saveReset).toBeDisabled()
+    await resetConfirmation.fill(changedPassword)
+    await expect(recipient.getByRole('img', { name: 'Ocena siły hasła: 4 z 4' })).toBeVisible()
+    await expect(resetConfirmation).toHaveAttribute('aria-invalid', 'false')
+    await saveReset.click()
     await expect(recipient.getByText('Hasło zostało zapisane.')).toBeVisible()
   } finally {
     if (userId) {

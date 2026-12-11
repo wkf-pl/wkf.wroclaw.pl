@@ -24,10 +24,10 @@ export function assessPassword(password: string, displayName?: string | null) {
     suggestions: result.feedback.suggestions,
     warning: result.feedback.warning,
     times: {
-      onlineLimited: result.crackTimes.onlineThrottlingXPerHour.display,
-      onlineUnlimited: result.crackTimes.onlineNoThrottlingXPerSecond.display,
-      offlineSlow: result.crackTimes.offlineSlowHashingXPerSecond.display,
-      offlineFast: result.crackTimes.offlineFastHashingXPerSecond.display,
+      onlineLimited: result.crackTimes.onlineThrottlingXPerHour.seconds,
+      onlineUnlimited: result.crackTimes.onlineNoThrottlingXPerSecond.seconds,
+      offlineSlow: result.crackTimes.offlineSlowHashingXPerSecond.seconds,
+      offlineFast: result.crackTimes.offlineFastHashingXPerSecond.seconds,
     },
   }
 }

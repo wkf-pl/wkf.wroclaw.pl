@@ -1,10 +1,15 @@
 'use client'
 
+import { Button, FieldLabel } from '@payloadcms/ui'
 import Link from 'next/link'
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { formatPasswordDeadline } from '@/modules/passwords/deadline-format'
+import { describeEstimatedDuration } from '@/modules/passwords/estimated-duration'
 import {
   getPasswordIssue,
+  maximumPasswordLength,
+  minimumPasswordLength,
+  normalizePassword,
   minimumPasswordScore,
   passwordIssueMessages,
 } from '@/modules/passwords/rules'
@@ -40,15 +45,34 @@ export function PasswordEditor({
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
   const [submitting, setSubmitting] = useState(false)
+  const fieldId = useId()
+  const rulesId = fieldId + '-rules'
+  const validationId = fieldId + '-validation'
+  const confirmationErrorId = fieldId + '-confirmation-error'
+  const confirmationInvalid = Boolean(password || confirmation) && password !== confirmation
   const issue = password ? getPasswordIssue(password) : null
+  const acceptable = Boolean(
+    password && !issue && assessment && assessment.score >= minimumPasswordScore,
+  )
+  const validationMessage = issue
+    ? passwordIssueMessages[issue]
+    : assessment && assessment.score < minimumPasswordScore
+      ? passwordIssueMessages.weak
+      : evaluationFailed
+        ? 'Ocena hasła nastąpi podczas zapisu na serwerze.'
+        : password && !assessment
+          ? 'Sprawdzanie siły hasła…'
+          : ''
 
   useEffect(() => {
-    if (!password || issue) return
+    if (!password || password.length > maximumPasswordLength * 8) return
+    const candidate = normalizePassword(password)
+    if (candidate.length > maximumPasswordLength * 2) return
     let cancelled = false
     const debounce = setTimeout(async () => {
       try {
         const { assessPassword } = await import('@/modules/passwords/strength')
-        if (!cancelled) setAssessment(assessPassword(password, displayName))
+        if (!cancelled) setAssessment(assessPassword(candidate, displayName))
       } catch {
         if (!cancelled) setEvaluationFailed(true)
       }
@@ -57,7 +81,7 @@ export function PasswordEditor({
       cancelled = true
       clearTimeout(debounce)
     }
-  }, [displayName, issue, password])
+  }, [displayName, password])
 
   function clearAssessment() {
     setAssessment(undefined)
@@ -126,16 +150,14 @@ export function PasswordEditor({
     }
   }
 
-  const details = assessment?.patterns.map((pattern) => patternNames[pattern]).filter(Boolean)
-
   if (success) {
     return (
       <div role="status">
         <p>{success}</p>
         {mode === 'account' ? (
-          <button type="button" className="btn btn--style-secondary" onClick={() => setSuccess('')}>
+          <Button type="button" buttonStyle="secondary" onClick={() => setSuccess('')}>
             Zmień hasło
-          </button>
+          </Button>
         ) : (
           <Link className="btn btn--style-primary" href="/admin" prefetch={false}>
             Przejdź do panelu
@@ -174,80 +196,148 @@ export function PasswordEditor({
           </label>
         </>
       )}
-      <label>
-        Nowe hasło
-        <input
-          type="password"
-          name="password"
-          autoComplete="new-password"
-          required
-          value={password}
-          aria-describedby="wkf-password-rules"
-          onChange={(event) => {
-            setPassword(event.target.value)
-            clearAssessment()
-          }}
-        />
-      </label>
-      <p id="wkf-password-rules">
-        Użyj od 15 do 128 znaków. Wymagana siła hasła to co najmniej 3 z 4.
+      <p id={rulesId}>
+        Hasło musi mieć od {minimumPasswordLength} do {maximumPasswordLength} znaków i osiągnąć co
+        najmniej {minimumPasswordScore} z 4 w ocenie siły. Możesz używać spacji, polskich liter i
+        innych znaków Unicode. Wielkie litery, cyfry i znaki specjalne są opcjonalne. Hasło jest
+        sprawdzane pod kątem znanych wycieków podczas zapisu.
       </p>
-      {issue && <p role="status">{passwordIssueMessages[issue]}</p>}
-      {evaluationFailed && <p role="status">Ocena hasła nastąpi podczas zapisu na serwerze.</p>}
-      {assessment && (
-        <div role="status">
-          <p>
-            Siła hasła: <strong>{assessment.score} z 4</strong>
-          </p>
-          {assessment.warning && <p>{assessment.warning}</p>}
-          {assessment.suggestions.length > 0 && (
-            <ul>
-              {assessment.suggestions.map((suggestion) => (
-                <li key={suggestion}>{suggestion}</li>
-              ))}
-            </ul>
-          )}
-          {details && details.length > 0 && <p>Rozpoznane wzorce: {details.join(', ')}</p>}
-          <details>
-            <summary>Orientacyjne czasy odgadnięcia hasła</summary>
-            <dl>
-              <dt>Online z limitem prób</dt>
-              <dd>{assessment.times.onlineLimited}</dd>
-              <dt>Online bez limitu prób</dt>
-              <dd>{assessment.times.onlineUnlimited}</dd>
-              <dt>Offline przy wolnym haszowaniu</dt>
-              <dd>{assessment.times.offlineSlow}</dd>
-              <dt>Offline przy szybkim haszowaniu</dt>
-              <dd>{assessment.times.offlineFast}</dd>
-            </dl>
-          </details>
+      <div className="wkf-password-credentials">
+        <div className={`field-type password${password && !acceptable ? ' error' : ''}`}>
+          <FieldLabel label="Nowe hasło" path={fieldId} required />
+          <div className="field-type__wrap">
+            <input
+              id={'field-' + fieldId}
+              aria-label="Nowe hasło"
+              type="password"
+              name="password"
+              autoComplete="new-password"
+              required
+              value={password}
+              aria-describedby={rulesId + ' ' + validationId}
+              aria-invalid={Boolean(password && !acceptable)}
+              data-acceptable={acceptable || undefined}
+              onChange={(event) => {
+                setPassword(event.target.value)
+                clearAssessment()
+              }}
+            />
+          </div>
         </div>
+        <PasswordStrengthMeter score={assessment?.score ?? 0} />
+        <p
+          className="wkf-password-validation"
+          id={validationId}
+          role="status"
+          hidden={!validationMessage}
+        >
+          {validationMessage}
+        </p>
+        <div className={`field-type password${confirmationInvalid ? ' error' : ''}`}>
+          <FieldLabel label="Powtórz hasło" path={fieldId + '-confirmation'} required />
+          <div className="field-type__wrap">
+            <input
+              id={'field-' + fieldId + '-confirmation'}
+              aria-label="Powtórz hasło"
+              type="password"
+              name="confirm-password"
+              autoComplete="new-password"
+              required
+              value={confirmation}
+              aria-invalid={confirmationInvalid}
+              aria-describedby={confirmationInvalid ? confirmationErrorId : undefined}
+              onChange={(event) => setConfirmation(event.target.value)}
+            />
+          </div>
+        </div>
+      </div>
+      {confirmationInvalid && (
+        <p className="wkf-password-confirmation-error" id={confirmationErrorId}>
+          {confirmation ? 'Oba wpisy hasła muszą być takie same.' : 'Powtórz nowe hasło.'}
+        </p>
       )}
-      <label>
-        Powtórz hasło
-        <input
-          type="password"
-          name="confirm-password"
-          autoComplete="new-password"
-          required
-          value={confirmation}
-          onChange={(event) => setConfirmation(event.target.value)}
-        />
-      </label>
+      <PasswordStrengthDetails assessment={assessment} />
       {error && <p role="alert">{error}</p>}
-      <button
-        className="btn btn--style-primary"
+      <Button
+        buttonStyle="primary"
+        margin={false}
         type="submit"
         disabled={
           submitting ||
+          !password ||
+          !confirmation ||
+          confirmationInvalid ||
           Boolean(issue) ||
-          (Boolean(password) && !assessment && !evaluationFailed) ||
+          (!assessment && !evaluationFailed) ||
           Boolean(assessment && assessment.score < minimumPasswordScore)
         }
       >
         {submitting ? 'Zapisywanie…' : 'Zapisz hasło'}
-      </button>
+      </Button>
     </form>
+  )
+}
+
+function PasswordStrengthMeter({ score }: { score: number }) {
+  return (
+    <div
+      aria-label={`Ocena siły hasła: ${score} z 4`}
+      className="wkf-password-strength-meter"
+      role="img"
+    >
+      {[1, 2, 3, 4].map((level) => (
+        <span key={level} aria-hidden="true" data-filled={level <= score || undefined} />
+      ))}
+    </div>
+  )
+}
+
+function PasswordStrengthDetails({ assessment }: { assessment?: Assessment }) {
+  const patterns = assessment?.patterns.map((pattern) => patternNames[pattern]).filter(Boolean)
+  const rows = [
+    ['Online z limitem prób', assessment?.times.onlineLimited],
+    ['Online bez limitu prób', assessment?.times.onlineUnlimited],
+    ['Offline przy wolnym haszowaniu', assessment?.times.offlineSlow],
+    ['Offline przy szybkim haszowaniu', assessment?.times.offlineFast],
+  ] as const
+
+  return (
+    <section className="wkf-password-strength-details">
+      <h2>Siła hasła</h2>
+      <h3>Rozpoznane wzorce</h3>
+      {patterns?.length ? (
+        <ul>
+          {patterns.map((pattern) => (
+            <li key={pattern}>{pattern}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>{assessment ? 'Brak rozpoznanych wzorców.' : 'Wpisz hasło, aby zobaczyć wzorce.'}</p>
+      )}
+      <h3>Orientacyjne czasy odgadnięcia hasła</h3>
+      <dl>
+        {rows.map(([label, seconds]) => {
+          const duration = seconds === undefined ? undefined : describeEstimatedDuration(seconds)
+          return (
+            <div key={label}>
+              <dt>{label}</dt>
+              <dd data-duration={duration?.range}>{duration?.label ?? '–'}</dd>
+            </div>
+          )
+        })}
+      </dl>
+      {assessment?.warning && <p>{assessment.warning}</p>}
+      {assessment && assessment.suggestions.length > 0 && (
+        <>
+          <h3>Zalecenia</h3>
+          <ul>
+            {assessment.suggestions.map((suggestion) => (
+              <li key={suggestion}>{suggestion}</li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
   )
 }
 
