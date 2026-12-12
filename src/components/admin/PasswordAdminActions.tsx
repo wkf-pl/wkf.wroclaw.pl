@@ -2,13 +2,15 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import { useAuth, useDocumentInfo, useSelection } from '@payloadcms/ui'
-import { useEffect, useState } from 'react'
+import { Button, toast, useAuth, useDocumentInfo, useListQuery, useSelection } from '@payloadcms/ui'
+import type { Where } from 'payload'
+import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { administratorRoleKey } from '@/modules/membership/role-configuration'
 import { formatPasswordDeadline } from '@/modules/passwords/deadline-format'
 import { unverifiedPasswordMessage } from './PasswordEditor'
 
-function useIsAdministrator() {
+export function useIsAdministrator() {
   const { user } = useAuth()
   const roles: unknown = user?.roles
   return (
@@ -28,10 +30,34 @@ export function PasswordUserActions() {
   const administrator = useIsAdministrator()
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
+
+  async function unlockAccount(email: string) {
+    setUnlocking(true)
+    try {
+      await postPasswordAction('unlock', { email })
+      toast.success('Odblokowano logowanie użytkownika.')
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Nie udało się odblokować konta.')
+    } finally {
+      setUnlocking(false)
+    }
+  }
 
   if (!id || !administrator) return null
   return (
     <div className="wkf-password-actions">
+      {typeof data?.email === 'string' && (
+        <Button
+          buttonStyle="secondary"
+          disabled={unlocking}
+          margin={false}
+          onClick={() => void unlockAccount(data.email)}
+          type="button"
+        >
+          {unlocking ? 'Odblokowywanie…' : 'Wymuś odblokowanie'}
+        </Button>
+      )}
       {data?.invitationPending ? (
         <div>
           <button
@@ -58,23 +84,45 @@ export function PasswordUserActions() {
           {message && <p role="status">{message}</p>}
         </div>
       ) : (
-        <RequirePasswordChange ids={[Number(id)]} />
+        <RequirePasswordChange selection={{ ids: [Number(id)] }} />
       )}
     </div>
   )
 }
 
+type PasswordSelection = { ids: number[] } | { allMatching: { where?: Where; search?: string } }
+
 export function PasswordBulkAction() {
   const administrator = useIsAdministrator()
-  const { getSelectedIds } = useSelection()
+  const { count, getSelectedIds, selectAll } = useSelection()
+  const { query } = useListQuery()
+  const marker = useRef<HTMLSpanElement>(null)
+  const [toolbar, setToolbar] = useState<HTMLElement | null>(null)
+
+  useEffect(() => {
+    const list = marker.current?.closest('.collection-list--users')
+    if (!list || !count) return
+    // Payload's selection toolbar moves between the list header and footer on small screens.
+    const findToolbar = () => setToolbar(list.querySelector<HTMLElement>('.list-selection'))
+    findToolbar()
+    const observer = new MutationObserver(findToolbar)
+    observer.observe(list, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [administrator, count])
+
   if (!administrator) return null
-  const ids = getSelectedIds().map(Number).filter(Number.isSafeInteger)
+  const selection: PasswordSelection =
+    selectAll === 'allAvailable'
+      ? { allMatching: { where: query?.where, search: query?.search } }
+      : { ids: getSelectedIds().map(Number).filter(Number.isSafeInteger) }
 
   return (
-    <div className="wkf-password-actions">
-      {ids.length > 0 && <RequirePasswordChange ids={ids} />}
-      <RequirePasswordChange legacy />
-    </div>
+    <>
+      <span hidden ref={marker} />
+      {Boolean(count) &&
+        toolbar &&
+        createPortal(<RequirePasswordChange selection={selection} />, toolbar)}
+    </>
   )
 }
 
@@ -91,13 +139,13 @@ async function postPasswordAction(path: string, data: object): Promise<PasswordA
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   })
-  const result = (await response.json()) as PasswordActionResult
+  const result = (await response.json().catch(() => ({}))) as PasswordActionResult
   if (!response.ok)
     throw new Error(result.errors?.[0]?.message ?? 'Nie udało się wykonać operacji.')
   return result
 }
 
-function RequirePasswordChange({ ids = [], legacy = false }: { ids?: number[]; legacy?: boolean }) {
+function RequirePasswordChange({ selection }: { selection: PasswordSelection }) {
   const [scheduled, setScheduled] = useState(false)
   const [deadline, setDeadline] = useState('')
   const [message, setMessage] = useState('')
@@ -109,7 +157,7 @@ function RequirePasswordChange({ ids = [], legacy = false }: { ids?: number[]; l
     setSending(true)
     setMessage('')
     try {
-      const result = await postPasswordAction('require-password-change', { ids, dueAt, legacy })
+      const result = await postPasswordAction('require-password-change', { ...selection, dueAt })
       setMessage(
         result.requiredAt
           ? `Liczba zaktualizowanych kont: ${result.affected}. Termin: ${formatPasswordDeadline(result.requiredAt)}.`
@@ -124,25 +172,19 @@ function RequirePasswordChange({ ids = [], legacy = false }: { ids?: number[]; l
   }
 
   return (
-    <details>
-      <summary>
-        {legacy ? 'Wyznacz termin dla kont ze starymi hasłami' : 'Wymuś zmianę hasła'}
-      </summary>
-      <div className="wkf-password-form">
-        {legacy ? (
-          <p>Dotychczasowe konta bez nowego hasła dostaną 30 dni na zmianę.</p>
-        ) : (
-          <label>
-            Termin
-            <select
-              value={scheduled ? 'later' : 'now'}
-              onChange={(event) => setScheduled(event.target.value === 'later')}
-            >
-              <option value="now">Natychmiast</option>
-              <option value="later">Od wskazanego terminu</option>
-            </select>
-          </label>
-        )}
+    <details className="wkf-password-action">
+      <summary>Wymuś zmianę hasła</summary>
+      <div className="wkf-password-form wkf-password-action__panel">
+        <label>
+          Termin
+          <select
+            value={scheduled ? 'later' : 'now'}
+            onChange={(event) => setScheduled(event.target.value === 'later')}
+          >
+            <option value="now">Natychmiast</option>
+            <option value="later">Od wskazanego terminu</option>
+          </select>
+        </label>
         {scheduled && (
           <label>
             Data i godzina w strefie urządzenia
@@ -153,14 +195,15 @@ function RequirePasswordChange({ ids = [], legacy = false }: { ids?: number[]; l
             />
           </label>
         )}
-        <button
-          className="btn btn--style-secondary"
-          type="button"
-          onClick={submit}
+        <Button
+          buttonStyle="secondary"
           disabled={sending || (scheduled && !deadline)}
+          margin={false}
+          onClick={submit}
+          type="button"
         >
-          {sending ? 'Zapisywanie…' : legacy ? 'Ustaw termin za 30 dni' : 'Wymuś zmianę'}
-        </button>
+          {sending ? 'Zapisywanie…' : 'Wymuś zmianę'}
+        </Button>
         {message && <p role="status">{message}</p>}
       </div>
     </details>

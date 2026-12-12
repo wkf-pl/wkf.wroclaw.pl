@@ -205,6 +205,20 @@ export default buildConfig({
     adminListSearchPlugin,
     contentAuditPlugin,
   ],
+}).then((config) => {
+  // Payload appends merged authentication fields during sanitization.
+  const userFields = config.collections.find(({ slug }) => slug === Users.slug)?.fields
+  if (userFields) {
+    const emailIndex = userFields.findIndex((field) => 'name' in field && field.name === 'email')
+    const nameIndex = userFields.findIndex(
+      (field) => 'name' in field && field.name === 'displayName',
+    )
+    if (emailIndex > nameIndex && nameIndex >= 0) {
+      const [email] = userFields.splice(emailIndex, 1)
+      userFields.splice(nameIndex + 1, 0, email)
+    }
+  }
+  return config
 })
 
 function getTrustedOrigins(configuredServerURL: string | undefined): string[] {

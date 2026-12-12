@@ -28,11 +28,13 @@ const patternNames: Record<string, string> = {
 export function PasswordEditor({
   mode,
   initialDisplayName,
+  inDrawer = false,
   token,
   userId,
 }: {
   mode: 'account' | 'bootstrap' | 'reset'
   initialDisplayName?: string | null
+  inDrawer?: boolean
   token?: string
   userId?: string | number
 }) {
@@ -91,6 +93,7 @@ export function PasswordEditor({
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    event.stopPropagation()
     if (submitting) return
     setError('')
     if (password !== confirmation) {
@@ -272,7 +275,7 @@ export function PasswordEditor({
           Boolean(assessment && assessment.score < minimumPasswordScore)
         }
       >
-        {submitting ? 'Zapisywanie…' : 'Zapisz hasło'}
+        {submitting ? 'Zapisywanie…' : inDrawer ? 'Zmień hasło' : 'Zapisz hasło'}
       </Button>
     </form>
   )

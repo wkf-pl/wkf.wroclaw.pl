@@ -17,10 +17,12 @@ test('invites a new user, activates the account and enforces a password reset', 
   baseURL,
 }) => {
   test.setTimeout(180_000)
+  page.setDefaultTimeout(15_000)
   const email = `password-e2e-${randomUUID()}@example.invalid`
   const name = `Password E2E ${randomUUID()}`
   const newAccount = await browser.newContext({ baseURL })
   const recipient = await newAccount.newPage()
+  recipient.setDefaultTimeout(15_000)
   const messages = new Set<string>()
   let userId: number | undefined
 
@@ -123,13 +125,13 @@ test('invites a new user, activates the account and enforces a password reset', 
     const invitationPassword = recipient.getByLabel('Nowe hasło', { exact: true })
     const invitationConfirmation = recipient.getByLabel('Powtórz hasło')
     await invitationPassword.fill('abc')
-    const lengthHint = recipient.getByRole('status').filter({
+    const invitationLengthHint = recipient.getByRole('status').filter({
       hasText: 'Hasło musi mieć od 15 do 128 znaków.',
     })
-    await expect(lengthHint).toBeVisible()
+    await expect(invitationLengthHint).toBeVisible()
     const [passwordBounds, hintBounds, confirmationBounds] = await Promise.all([
       invitationPassword.boundingBox(),
-      lengthHint.boundingBox(),
+      invitationLengthHint.boundingBox(),
       invitationConfirmation.boundingBox(),
     ])
     expect(hintBounds!.y).toBeGreaterThanOrEqual(passwordBounds!.y + passwordBounds!.height)
@@ -146,22 +148,148 @@ test('invites a new user, activates the account and enforces a password reset', 
     await recipient.getByRole('link', { name: 'Przejdź do panelu' }).click()
     await expect(recipient).toHaveURL(/\/admin\/?$/u)
     await recipient.goto('/admin/account')
-    const accountEditor = recipient.locator('.wkf-account-password')
-    await accountEditor.locator('summary').click()
-    await expect(recipient.locator('#change-password')).toBeHidden()
-    await accountEditor.getByLabel('Nowe hasło', { exact: true }).fill(fromAccountPassword)
-    await accountEditor.getByLabel('Powtórz hasło').fill(fromAccountPassword)
-    await accountEditor.getByRole('button', { name: 'Zapisz hasło' }).click()
+    const ownAccount = recipient.locator('.collection-edit--users')
+    await expect(ownAccount.getByRole('button', { name: 'Wymuś odblokowanie' })).toHaveCount(0)
+    await expect(ownAccount.locator('#field-roles')).toBeVisible()
+    await expect(ownAccount.locator('#field-roles input:enabled')).toHaveCount(0)
+    const openPasswordDrawer = ownAccount.getByRole('button', { name: 'Zmień hasło', exact: true })
+    await expect(openPasswordDrawer).toHaveClass(/btn--size-medium/u)
+    await openPasswordDrawer.click()
+    const accountEditor = recipient.locator('.wkf-password-drawer')
+    await expect(accountEditor.getByRole('heading', { name: 'Zmiana hasła' })).toBeVisible()
+    await expect(recipient.locator('#change-password')).toHaveCount(0)
+    await recipient.setViewportSize({ width: 1440, height: 900 })
+    const drawerContent = accountEditor.locator('.drawer__content')
+    await expect(drawerContent).toHaveCSS('width', '800px')
+    await recipient.setViewportSize({ width: 390, height: 844 })
+    const passwordWidths = await accountEditor
+      .locator('input[type="password"]')
+      .evaluateAll((inputs) =>
+        inputs.map((input) => Math.round(input.getBoundingClientRect().width)),
+      )
+    expect(passwordWidths).toHaveLength(2)
+    expect(passwordWidths[0]).toBeGreaterThan(0)
+    expect(passwordWidths[0]).toBe(passwordWidths[1])
+    const newPassword = accountEditor.getByLabel('Nowe hasło', { exact: true })
+    const confirmation = accountEditor.getByLabel('Powtórz hasło', { exact: true })
+    const submit = accountEditor.getByRole('button', { name: 'Zmień hasło', exact: true })
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'false')
+    await expect(submit).toHaveClass(/btn--style-primary/u)
+    const recommendations = accountEditor.getByRole('heading', { name: 'Zalecenia', exact: true })
+    await expect(recommendations).toHaveCount(0)
+    const initialStyle = await newPassword.evaluate((input) => {
+      const style = getComputedStyle(input)
+      return { background: style.backgroundColor, border: style.borderColor }
+    })
+    await newPassword.fill('za krótkie')
+    const lengthHint = accountEditor.getByText('Hasło musi mieć od 15 do 128 znaków.', {
+      exact: true,
+    })
+    await expect(lengthHint).toBeVisible()
+    await expect(newPassword).toHaveAccessibleDescription(/Hasło musi mieć od 15 do 128 znaków\.$/u)
+    const [passwordBox, lengthHintBox, confirmationBox] = await Promise.all([
+      newPassword.boundingBox(),
+      lengthHint.boundingBox(),
+      confirmation.boundingBox(),
+    ])
+    expect(lengthHintBox!.y).toBeGreaterThanOrEqual(passwordBox!.y + passwordBox!.height)
+    expect(confirmationBox!.y).toBeGreaterThanOrEqual(lengthHintBox!.y + lengthHintBox!.height)
+    await expect(recommendations).toBeVisible()
+    await expect(
+      accountEditor.getByText('Dodaj więcej słów, które są mniej popularne.', { exact: true }),
+    ).toBeVisible()
+    await expect(newPassword).toHaveAttribute('aria-invalid', 'true')
+    await expect(newPassword).not.toHaveCSS('border-color', initialStyle.border)
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'true')
+    await expect(confirmation).not.toHaveCSS('border-color', initialStyle.border)
+    await newPassword.fill(fromAccountPassword)
+    await expect(newPassword).toHaveAttribute('data-acceptable', 'true')
+    await expect(recommendations).toHaveCount(0)
+    await expect(newPassword).not.toHaveCSS('background-color', initialStyle.background)
+    await expect(accountEditor.locator('.wkf-password-strength-meter > span')).toHaveCount(4)
+    await expect(accountEditor.getByText('Online z limitem prób', { exact: true })).toBeVisible()
+    const estimatedTimes = accountEditor.locator('dd[data-duration]')
+    await expect(estimatedTimes).toHaveCount(4)
+    const root = recipient.locator('html')
+    const originalTheme = await root.getAttribute('data-theme')
+    try {
+      await root.evaluate((element) => element.setAttribute('data-theme', 'light'))
+      await expect(newPassword).toHaveCSS('background-color', 'rgb(221, 242, 228)')
+      const lightDurationColor = await estimatedTimes
+        .first()
+        .evaluate((element) => getComputedStyle(element).color)
+
+      await root.evaluate((element) => element.setAttribute('data-theme', 'dark'))
+      await expect(newPassword).toHaveCSS('background-color', 'rgb(32, 59, 46)')
+      await expect(estimatedTimes.first()).not.toHaveCSS('color', lightDurationColor)
+    } finally {
+      await root.evaluate((element, theme) => {
+        if (theme === null) element.removeAttribute('data-theme')
+        else element.setAttribute('data-theme', theme)
+      }, originalTheme)
+    }
+    await confirmation.fill('inna wartość')
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'true')
+    await expect(submit).toBeDisabled()
+    await confirmation.fill(fromAccountPassword)
+    await expect(confirmation).toHaveAttribute('aria-invalid', 'false')
+    await submit.click()
     await expect(accountEditor.getByText('Hasło zostało zapisane.')).toBeVisible()
 
     await page.goto('/admin/collections/users')
     const row = page.getByRole('row').filter({ hasText: name })
     await row.getByRole('checkbox').check()
-    await expect(page.getByText('Wymuś zmianę hasła', { exact: true })).toBeVisible()
+    await expect(page.getByText('Wyznacz termin dla kont ze starymi hasłami')).toHaveCount(0)
+    const bulkAction = page.locator('.list-selection .wkf-password-action')
+    await bulkAction.getByText('Wymuś zmianę hasła', { exact: true }).click()
+    await expect(bulkAction.locator('.wkf-password-action__panel')).toBeVisible()
+    await bulkAction.getByRole('combobox').selectOption('later')
+    const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000)
+    const localTomorrow = new Date(tomorrow.getTime() - tomorrow.getTimezoneOffset() * 60_000)
+    await bulkAction
+      .getByLabel('Data i godzina w strefie urządzenia')
+      .fill(localTomorrow.toISOString().slice(0, 16))
+    const requirePasswordChange = bulkAction.getByRole('button', {
+      name: 'Wymuś zmianę',
+      exact: true,
+    })
+    await expect(requirePasswordChange).toHaveClass(/btn--size-medium/u)
+    await expect(requirePasswordChange).toHaveClass(/btn--style-secondary/u)
+    await requirePasswordChange.click()
+    await expect(bulkAction.getByText(/Liczba zaktualizowanych kont: 1/u)).toBeVisible()
 
     await page.goto('/admin/collections/users/' + userId)
+    const unlockAccount = page
+      .locator('.doc-controls')
+      .getByRole('button', { name: 'Wymuś odblokowanie' })
+    await expect(unlockAccount).toBeVisible()
+    await expect(unlockAccount).toHaveClass(/btn--size-medium/u)
+    await expect(unlockAccount).toHaveClass(/btn--style-secondary/u)
+    await expect(page.getByRole('button', { name: 'Zmień hasło', exact: true })).toBeEnabled()
+    await expect(page.locator('#field-roles input')).toBeEnabled()
+    const fieldLabels = await page
+      .locator('.document-fields__fields .field-label')
+      .allTextContents()
+    expect(fieldLabels.slice(0, 3).map((label) => label.replace('*', '').trim())).toEqual([
+      'Nazwa wyświetlana',
+      'Adres e-mail',
+      'Role',
+    ])
+    await expect(page.getByRole('textbox', { name: /Adres e-mail/u })).toHaveCount(1)
+    await expect(page.locator('#change-password, #force-unlock')).toHaveCount(0)
+    const unlockResponse = page.waitForResponse(
+      (response) =>
+        response.url().endsWith('/api/users/unlock') && response.request().method() === 'POST',
+    )
+    await unlockAccount.click()
+    expect((await unlockResponse).status()).toBe(200)
+    await expect(page.getByText('Odblokowano logowanie użytkownika.')).toBeVisible()
+
     await page.getByText('Wymuś zmianę hasła', { exact: true }).click()
-    await page.getByRole('button', { name: 'Wymuś zmianę', exact: true }).click()
+    const requireChange = page.getByRole('button', { name: 'Wymuś zmianę', exact: true })
+    await expect(requireChange).toHaveClass(/btn--size-medium/u)
+    await expect(requireChange).toHaveClass(/btn--style-secondary/u)
+    await requireChange.click()
     await expect(page.getByText(/Liczba zaktualizowanych kont: 1/u)).toBeVisible()
     const invalidated = await recipient.request.get('/api/users/password-status')
     expect(invalidated.status()).toBe(401)

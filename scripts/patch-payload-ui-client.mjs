@@ -171,6 +171,20 @@ patchModule(documentViewPath, [
   ],
 ])
 
+// Opt into rendering account fields through the normal field layout.
+patchModule(clientBundlePath, [
+  [
+    'children:[We&&$o(TN,{className:`${Gs}__auth`,collectionSlug:ue.slug,',
+    'children:[We&&!(f&&ue.admin?.custom?.wkfUseAccountFields)&&$o(TN,{className:`${Gs}__auth`,collectionSlug:ue.slug,',
+  ],
+])
+patchModule(resolve('node_modules/@payloadcms/ui/dist/views/Edit/index.js'), [
+  [
+    'children: [auth && /*#__PURE__*/_jsx(Auth, {',
+    'children: [auth && !(id && collectionConfig?.admin?.custom?.wkfUseAccountFields) && /*#__PURE__*/_jsx(Auth, {',
+  ],
+])
+
 // Debounced field changes must not abort the link drawer's submit validation.
 const lexicalClientDirectory = resolve(
   'node_modules/@payloadcms/richtext-lexical/dist/exports/client',
