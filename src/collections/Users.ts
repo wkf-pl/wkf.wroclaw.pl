@@ -44,9 +44,11 @@ export const Users: CollectionConfig = {
     create: ({ req }) => isAdministrator(req),
     delete: deleteUsers,
     read: readUsers,
+    unlock: ({ req }) => isAdministrator(req),
     update: updateUsers,
   },
   admin: {
+    custom: { wkfUseAccountFields: true },
     defaultColumns: ['displayName', 'email', 'roles', 'updatedAt'],
     group: 'Administracja',
     components: {
@@ -120,16 +122,6 @@ export const Users: CollectionConfig = {
     { name: 'passwordChangeRequiredAt', type: 'date', ...managedPasswordFields },
     { name: 'passwordBreachCheckDueAt', type: 'date', ...managedPasswordFields },
     {
-      name: 'email',
-      type: 'email',
-      admin: {
-        components: {
-          Cell: '/components/admin/UserIdentity#UserEmailCell',
-        },
-      },
-      label: 'Adres e-mail',
-    },
-    {
       name: 'displayName',
       type: 'text',
       admin: {
@@ -140,6 +132,17 @@ export const Users: CollectionConfig = {
       label: 'Nazwa wyświetlana',
       required: true,
       unique: true,
+    },
+    {
+      name: 'email',
+      type: 'email',
+      admin: {
+        components: {
+          Cell: '/components/admin/UserIdentity#UserEmailCell',
+          Field: '/components/admin/UserPasswordFields#UserEmailField',
+        },
+      },
+      label: 'Adres e-mail',
     },
     {
       name: 'roles',

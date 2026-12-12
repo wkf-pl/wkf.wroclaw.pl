@@ -110,6 +110,7 @@ import { GoogleMapEmbedField as GoogleMapEmbedField_857e9fb129ac6aae3aa32a9ad70d
 import { PartnerCreateLabel as PartnerCreateLabel_9321488c4e8960e8bd87c29c2a32b741 } from '../../../components/admin/CollectionLabels'
 import { UserDisplayNameCell as UserDisplayNameCell_0af2ec3c6a63521c7b2eedb66024da53 } from '../../../components/admin/UserIdentity'
 import { UserEmailCell as UserEmailCell_0af2ec3c6a63521c7b2eedb66024da53 } from '../../../components/admin/UserIdentity'
+import { UserEmailField as UserEmailField_71e933e72b93dafab899ac84040cdfba } from '../../../components/admin/UserPasswordFields'
 import { PasswordBulkAction as PasswordBulkAction_ac4226a040fc38c8dc59c045db0b6616 } from '../../../components/admin/PasswordAdminActions'
 import { PasswordUserActions as PasswordUserActions_ac4226a040fc38c8dc59c045db0b6616 } from '../../../components/admin/PasswordAdminActions'
 import { InviteUserView as InviteUserView_94a868d4c3f43a864373874e039a275e } from '../../../components/admin/InviteUserView'
@@ -250,6 +251,7 @@ export const importMap = {
   "/components/admin/CollectionLabels#PartnerCreateLabel": PartnerCreateLabel_9321488c4e8960e8bd87c29c2a32b741,
   "/components/admin/UserIdentity#UserDisplayNameCell": UserDisplayNameCell_0af2ec3c6a63521c7b2eedb66024da53,
   "/components/admin/UserIdentity#UserEmailCell": UserEmailCell_0af2ec3c6a63521c7b2eedb66024da53,
+  "/components/admin/UserPasswordFields#UserEmailField": UserEmailField_71e933e72b93dafab899ac84040cdfba,
   "/components/admin/PasswordAdminActions#PasswordBulkAction": PasswordBulkAction_ac4226a040fc38c8dc59c045db0b6616,
   "/components/admin/PasswordAdminActions#PasswordUserActions": PasswordUserActions_ac4226a040fc38c8dc59c045db0b6616,
   "/components/admin/InviteUserView#InviteUserView": InviteUserView_94a868d4c3f43a864373874e039a275e,

@@ -81,6 +81,14 @@ describe('password lifecycle', () => {
       true,
     )
 
+    const pendingPassword = await api(
+      String(accountId),
+      'PATCH',
+      { password: replacementPassword },
+      adminToken,
+    )
+    expect(pendingPassword.status).toBe(409)
+
     send.mockImplementationOnce(async ({ text }) => {
       mailToken = String(text).match(/invite-[a-f0-9]{64}/u)?.[0] ?? ''
       return {}
@@ -131,6 +139,40 @@ describe('password lifecycle', () => {
     expect((await api('password-status', 'GET', undefined, secondSession)).status).toBe(401)
   }, 20_000)
 
+  it('allows only administrators to unlock accounts and change another account password', async () => {
+    const target = await payload.findByID({ collection: 'users', id: accountId, depth: 0 })
+    const administrator = await payload.findByID({ collection: 'users', id: adminId, depth: 0 })
+    expect((await api('unlock', 'POST', { email: target.email }, userToken)).status).toBe(403)
+    expect(
+      (await api(String(adminId), 'PATCH', { password: replacementPassword }, userToken)).status,
+    ).toBe(403)
+    await api(String(accountId), 'PATCH', { roles: administrator.roles }, userToken)
+    expect(
+      (await payload.findByID({ collection: 'users', id: accountId, depth: 0 })).roles,
+    ).toEqual(target.roles)
+
+    await payload.db.updateOne({
+      collection: 'users',
+      id: accountId,
+      data: { loginAttempts: 5, lockUntil: new Date(Date.now() + 60_000).toISOString() },
+    })
+    expect((await api('unlock', 'POST', { email: target.email }, adminToken)).status).toBe(200)
+    expect(
+      await payload.findByID({ collection: 'users', id: accountId, showHiddenFields: true }),
+    ).toMatchObject({ loginAttempts: 0, lockUntil: null })
+    expect(
+      (await api(String(accountId), 'PATCH', { password: laterPassword }, adminToken)).status,
+    ).toBe(200)
+    expect((await api('password-status', 'GET', undefined, userToken)).status).toBe(401)
+    const authenticated = await api('login', 'POST', { email, password: laterPassword })
+    expect(authenticated.status).toBe(200)
+    const { token } = await authenticated.json()
+    expect((await api(String(accountId), 'PATCH', { password: firstPassword }, token)).status).toBe(
+      200,
+    )
+    userToken = token
+  }, 20_000)
+
   it('creates an audited deadline, rejects old sessions and uses the recovery route during an outage', async () => {
     const unauthorized = await api(
       'require-password-change',
@@ -144,7 +186,7 @@ describe('password lifecycle', () => {
     const scheduled = await api(
       'require-password-change',
       'POST',
-      { ids: [accountId], dueAt: scheduledDeadline },
+      { allMatching: { where: { email: { equals: email } } }, dueAt: scheduledDeadline },
       adminToken,
     )
     expect(scheduled.status).toBe(200)

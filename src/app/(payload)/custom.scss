@@ -71,24 +71,61 @@
   }
 }
 
-.wkf-account-password,
-.wkf-password-actions {
-  padding: 0.75rem 0;
-
-  summary {
-    cursor: pointer;
-  }
-}
-
-body:has(.wkf-account-password) #change-password,
-body:has(.wkf-password-actions) #change-password {
-  display: none;
-}
-
 .wkf-password-notice {
   padding: 0.5rem 1rem;
   background: var(--theme-warning-100);
   color: var(--theme-text);
+}
+
+.wkf-user-email {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: calc(var(--base) * 0.5);
+  margin-bottom: var(--base);
+
+  > .field-type {
+    flex: 1 1 16rem;
+    margin-bottom: 0;
+  }
+}
+
+.wkf-password-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--base) * 0.5);
+}
+
+.wkf-password-action {
+  position: relative;
+
+  > summary {
+    color: var(--theme-text);
+    cursor: pointer;
+    width: max-content;
+  }
+}
+
+.wkf-password-action__panel {
+  position: absolute;
+  z-index: 4;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + var(--base) * 0.25);
+  inline-size: min(17rem, 76vw);
+  gap: calc(var(--base) * 0.5);
+  padding: calc(var(--base) * 0.65);
+  background: var(--theme-elevation-50);
+  border: 1px solid var(--theme-elevation-150);
+  border-radius: var(--border-radius-s);
+}
+
+.wkf-password-action:not(.wkf-password-actions *) {
+  margin-inline-start: calc(var(--base) * 0.5);
+}
+
+.wkf-password-drawer > .drawer__content {
+  max-inline-size: 800px;
 }
 
 .wkf-password-form .wkf-password-confirmation-error {
@@ -167,6 +204,17 @@ body:has(.wkf-password-actions) #change-password {
       clip-path: var(--star-shape);
       content: '';
     }
+  }
+}
+
+@media (max-width: 720px) {
+  .collection-list--users .list-selection {
+    flex-wrap: wrap;
+  }
+
+  .wkf-password-action__panel {
+    position: static;
+    margin-block-start: calc(var(--base) * 0.25);
   }
 }
 

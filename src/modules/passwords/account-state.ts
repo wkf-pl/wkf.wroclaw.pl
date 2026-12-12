@@ -8,6 +8,7 @@ import {
   type PayloadRequest,
 } from 'payload'
 import type { User } from '@/payload-types'
+import { isAdministrator } from '@/modules/membership/role-access'
 import { checkPwnedPassword } from './breach-check'
 import {
   getPasswordIssue,
@@ -176,19 +177,21 @@ export const protectPasswordWrites: CollectionBeforeOperationHook<'users'> = asy
   if (!id && args.data.email !== undefined) {
     throw new APIError('Adres e-mail można zmienić tylko na jednym koncie naraz.', 400)
   }
-  if (id && (args.data.email !== undefined || args.data.password !== undefined)) {
-    await lockPasswordAccount(req, id)
+  if (args.data.password === undefined) {
+    if (id && args.data.email !== undefined) await lockPasswordAccount(req, id)
+    return
   }
-  if (args.data.password === undefined) return
-  if (
-    !id ||
-    (req.user && String(req.user.id) !== String(id)) ||
-    (!req.user && req.payloadAPI !== 'local')
-  ) {
-    throw new APIError('Hasło może zmienić właściciel konta.', 403)
+  const isOwner = req.user?.collection === 'users' && String(req.user.id) === String(id)
+  const isInternalUpdate = !req.user && req.payloadAPI === 'local'
+  if (!id || (!isOwner && !isInternalUpdate && !(await isAdministrator(req)))) {
+    throw new APIError('Hasło może zmienić właściciel konta lub Administrator.', 403)
   }
+  await lockPasswordAccount(req, id)
   const account = await findPasswordAccount(req, id)
   if (!account) throw new APIError('Konto nie istnieje.', 404)
+  if (account.invitationPending) {
+    throw new APIError('Konto oczekuje na aktywację za pomocą zaproszenia.', 409)
+  }
   const prepared = await preparePassword(
     args.data.password,
     typeof args.data.displayName === 'string' ? args.data.displayName : account.displayName,

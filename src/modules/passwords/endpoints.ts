@@ -7,7 +7,9 @@ import {
   killTransaction,
   type Endpoint,
   type PayloadRequest,
+  type Where,
 } from 'payload'
+import { mergeListSearchAndWhere } from 'payload/shared'
 import { isAdministrator } from '@/modules/membership/role-access'
 import {
   findPasswordAccount,
@@ -132,8 +134,26 @@ const requirePasswordChange: Endpoint = {
   async handler(req) {
     await requireAdministrator(req)
     await addDataAndFileToRequest(req)
-    const { ids, dueAt, legacy } = req.data ?? {}
-    if (legacy !== true && (!Array.isArray(ids) || !ids.length || !ids.every(positiveId))) {
+    const { ids, dueAt, legacy, allMatching } = req.data ?? {}
+    const matchingSelection = allMatching as { where?: Where; search?: string } | undefined
+    if (
+      allMatching !== undefined &&
+      (!allMatching ||
+        typeof allMatching !== 'object' ||
+        Array.isArray(allMatching) ||
+        (matchingSelection?.where !== undefined &&
+          (!matchingSelection.where ||
+            typeof matchingSelection.where !== 'object' ||
+            Array.isArray(matchingSelection.where))) ||
+        (matchingSelection?.search !== undefined && typeof matchingSelection.search !== 'string'))
+    ) {
+      throw new APIError('Nieprawidłowy filtr zaznaczonych kont.', 400)
+    }
+    if (
+      !matchingSelection &&
+      legacy !== true &&
+      (!Array.isArray(ids) || !ids.length || !ids.every(positiveId))
+    ) {
       throw new APIError('Wybierz przynajmniej jedno konto.', 400)
     }
     const now = new Date()
@@ -168,7 +188,23 @@ const requirePasswordChange: Endpoint = {
               },
             })
           ).docs.map(({ id }) => id)
-        : [...new Set(ids as number[])]
+        : matchingSelection
+          ? (
+              await req.payload.find({
+                collection: 'users',
+                depth: 0,
+                pagination: false,
+                select: {},
+                req,
+                overrideAccess: false,
+                where: mergeListSearchAndWhere({
+                  collectionConfig: req.payload.collections.users.config,
+                  search: matchingSelection.search ?? '',
+                  where: matchingSelection.where,
+                }),
+              })
+            ).docs.map(({ id }) => id)
+          : [...new Set(ids as number[])]
 
     const started = await initTransaction(req)
     const affected: number[] = []
