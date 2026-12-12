@@ -270,7 +270,7 @@ test('invites a new user, activates the account and enforces a password reset', 
     const fieldLabels = await page
       .locator('.document-fields__fields .field-label')
       .allTextContents()
-    expect(fieldLabels.slice(0, 3).map((label) => label.replace('*', '').trim())).toEqual([
+    expect(fieldLabels.slice(0, 3).map((label) => label.replaceAll('*', '').trim())).toEqual([
       'Nazwa wyświetlana',
       'Adres e-mail',
       'Role',
