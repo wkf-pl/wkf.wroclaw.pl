@@ -4,6 +4,7 @@ import { expect, test } from '@playwright/test'
 import { getPayload, type Payload } from 'payload'
 import sharp from 'sharp'
 
+import { getMediaCategoryWhere } from '@/modules/media/media-categories'
 import config from '@/payload.config'
 import type { Media, User } from '@/payload-types'
 import { getStorageContainerClient } from '@/storage/get-storage-container-client'
@@ -16,7 +17,12 @@ const pageSlug = `e2e-media-blocks-page-${fixtureRunID}`
 const aliasSlug = `e2e-media-pdf-${fixtureRunID}`
 const postSlug = `e2e-media-blocks-post-${fixtureRunID}`
 const metadataTestAlt = `E2E metadata test ${fixtureRunID}`
-const filenames = ['e2e-gallery-first.png', 'e2e-gallery-second.png', 'e2e-attachment.pdf']
+const filenames = [
+  'e2e-gallery-first.png',
+  'e2e-gallery-second.png',
+  'e2e-attachment.pdf',
+  'e2e-drawer.zip',
+]
 const testPDF = Buffer.from(
   '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\nxref\n0 1\n0000000000 65535 f\n%%EOF\n',
 )
@@ -26,6 +32,7 @@ let author: User
 let firstImage: Media
 let secondImage: Media
 let attachment: Media
+let archive: Media
 
 test.beforeAll(async () => {
   test.setTimeout(30_000)
@@ -55,10 +62,11 @@ test.beforeAll(async () => {
     .png()
     .toBuffer()
 
-  ;[firstImage, secondImage, attachment] = await Promise.all([
+  ;[firstImage, secondImage, attachment, archive] = await Promise.all([
     createMedia(firstImageData, 'image/png', filenames[0], 'Pierwszy podpis galerii'),
     createMedia(secondImageData, 'image/png', filenames[1], 'Drugi podpis galerii'),
     createMedia(testPDF, 'application/pdf', filenames[2], 'Opis załącznika PDF'),
+    createMedia(createStoredZip(256), 'application/zip', filenames[3], 'Archiwum ZIP'),
   ])
 
   await Promise.all([
@@ -678,6 +686,84 @@ async function cleanupContent(): Promise<void> {
     collection: 'media',
     overrideAccess: true,
     where: { alt: { in: [...filenames, metadataTestAlt] } },
+  })
+}
+
+for (const restricted of [false, true]) {
+  const field = restricted ? 'image-only' : 'unrestricted'
+  test(`filters the first media drawer request and keeps the ${field} field constraints across tabs`, async ({
+    page,
+  }) => {
+    await login({ page, user: editorTestUser })
+    await page.goto(
+      restricted ? '/admin/collections/pages/create' : '/admin/collections/partners/create',
+    )
+    if (restricted) {
+      await page.locator('#field-layout > .blocks-field__drawer-toggler').click()
+      await page.getByTitle('Karta', { exact: true }).click()
+    }
+
+    const requests: string[] = []
+    page.on('request', (request) => {
+      const body = request.postData()
+      if (body?.includes('"render-list"')) requests.push(body)
+    })
+    const toggle = restricted
+      ? page.locator('#field-layout [id$="__image"] .upload__listToggler')
+      : page.locator('#field-heroImage .upload__listToggler')
+    const drawer = page.locator('.list-drawer.drawer--is-open')
+    const tabs = drawer.getByLabel('Typ pliku')
+    const image = drawer.getByText(firstImage.filename!, { exact: true })
+    const pdf = drawer.getByText(attachment.filename!, { exact: true })
+    const zip = drawer.getByText(archive.filename!, { exact: true })
+    const images = getMediaCategoryWhere('images')
+    const documents = getMediaCategoryWhere('documents')
+    const other = getMediaCategoryWhere('other')
+
+    await toggle.click()
+    await expect(image).toBeVisible()
+    await expect(pdf).toHaveCount(0)
+    await expect(tabs.getByRole('button', { name: 'Obrazy' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(requests).toHaveLength(1)
+    expect(requests[0]).toContain(JSON.stringify(images))
+
+    for (const [label, category] of [
+      ['Dokumenty', documents],
+      ['Obrazy', images],
+      ['Inne', other],
+    ] as const) {
+      const received = page.waitForResponse(
+        (response) => response.request().postData()?.includes('"render-list"') === true,
+      )
+      await tabs.getByRole('button', { name: label }).click()
+      const response = await received
+      expect(response.ok()).toBe(true)
+      const body = response.request().postData()!
+      expect(body).toContain(JSON.stringify(category))
+      if (restricted) expect(body).toContain(JSON.stringify(images))
+      await expect(tabs.getByRole('button', { name: label })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      )
+      for (const [file, visible] of [
+        [image, label === 'Obrazy'],
+        [pdf, !restricted && label === 'Dokumenty'],
+        [zip, !restricted && label === 'Inne'],
+      ] as const) {
+        if (visible) await expect(file).toBeVisible()
+        else await expect(file).toHaveCount(0)
+      }
+    }
+
+    await drawer.locator('.list-drawer__header-close').click()
+    await expect(drawer).toBeHidden()
+    await toggle.click()
+    await expect(image).toBeVisible()
+    expect(requests).toHaveLength(5)
+    expect(requests[4]).toContain(JSON.stringify(images))
   })
 }
 
