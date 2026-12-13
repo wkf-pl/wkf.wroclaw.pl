@@ -171,6 +171,38 @@ patchModule(documentViewPath, [
   ],
 ])
 
+// Initialize the category before Payload intersects it with the upload field's filterOptions.
+// Both published entry points must send the same first render-list request.
+function buildDrawerQuery(query, collection) {
+  const { drawerCategoryWhere, ...listQuery } = query ?? {}
+  const category = drawerCategoryWhere ?? collection?.admin?.custom?.defaultListWhere
+  const filter = listQuery.where
+  // Payload can append the field constraint to an existing "and" array.
+  const where =
+    category && filter && Object.keys(filter).length
+      ? { and: [category, filter] }
+      : structuredClone(category ?? filter ?? {})
+  return { ...listQuery, where }
+}
+
+patchModule(clientBundlePath, [
+  [
+    'let $={...L||{},where:{...L?.where||{}}},B=s?.[P]',
+    `let $=(${buildDrawerQuery})(L,C({collectionSlug:P})),B=s?.[P]`,
+  ],
+  ['[f,u,n,y,r,s,a,o]);FR', '[f,u,n,y,r,s,a,o,C]);FR'],
+])
+patchModule(resolve('node_modules/@payloadcms/ui/dist/elements/ListDrawer/DrawerContent.js'), [
+  [
+    'const newQuery = {\n        ...(query || {}),\n        where: {\n          ...(query?.where || {})\n        }\n      };',
+    `const newQuery = (${buildDrawerQuery})(query, getEntityConfig({ collectionSlug: slug_0 }));`,
+  ],
+  [
+    'enableRowSelections, filterOptions, overrideEntityVisibility, disableQueryPresets]);',
+    'enableRowSelections, filterOptions, overrideEntityVisibility, disableQueryPresets, getEntityConfig]);',
+  ],
+])
+
 // Opt into rendering account fields through the normal field layout.
 patchModule(clientBundlePath, [
   [

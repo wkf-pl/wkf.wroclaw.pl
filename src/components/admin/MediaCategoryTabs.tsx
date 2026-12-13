@@ -1,7 +1,6 @@
 'use client'
 
 import { useListDrawerContext, useListQuery } from '@payloadcms/ui'
-import { useLayoutEffect } from 'react'
 
 import { getMediaCategoryWhere, type MediaCategory } from '@/modules/media/media-categories'
 
@@ -16,18 +15,25 @@ function categoryIsSelected(category: MediaCategory, where: unknown): boolean {
 }
 
 export function MediaCategoryTabs() {
-  const { handleWhereChange, query } = useListQuery()
+  const { handleWhereChange, query, refineListData } = useListQuery()
   const { isInDrawer } = useListDrawerContext()
-  const where = query?.where
-
-  useLayoutEffect(() => {
-    if (isInDrawer && handleWhereChange && !where) {
-      void handleWhereChange(getMediaCategoryWhere('images'))
-    }
-  }, [handleWhereChange, isInDrawer, where])
 
   if (!handleWhereChange || !query) {
     return null
+  }
+
+  // The drawer combines its tab, advanced filters and field restrictions when it fetches rows.
+  const drawerCategory = 'drawerCategoryWhere' in query ? query.drawerCategoryWhere : undefined
+  const where = isInDrawer ? drawerCategory : query.where
+
+  function selectCategory(category: MediaCategory) {
+    const categoryWhere = getMediaCategoryWhere(category)
+    if (isInDrawer) {
+      const update = { drawerCategoryWhere: categoryWhere, page: 1 }
+      void refineListData(update)
+    } else {
+      void handleWhereChange?.(categoryWhere)
+    }
   }
 
   return (
@@ -46,7 +52,7 @@ export function MediaCategoryTabs() {
                   .join(' ')}
                 key={category}
                 onClick={() => {
-                  if (!selected) void handleWhereChange(getMediaCategoryWhere(category))
+                  if (!selected) selectCategory(category)
                 }}
                 type="button"
               >
