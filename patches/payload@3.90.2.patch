@@ -341,3 +341,15 @@ diff --git a/dist/auth/sessions.js b/dist/auth/sessions.js
      if (collectionConfig.auth.useSessions && user && user.sessions?.length) {
          user.sessions = user.sessions.filter((session)=>session.id !== sid);
          await payload.db.updateOne({
+diff --git a/dist/bin/generateImportMap/iterateFields.js b/dist/bin/generateImportMap/iterateFields.js
+--- a/dist/bin/generateImportMap/iterateFields.js
++++ b/dist/bin/generateImportMap/iterateFields.js
+@@ -23,7 +23,7 @@ export function genImportMapIterateFields({ addToImportMap, baseDir, config, fie
+                 addToImportMap,
+                 baseDir,
+                 config,
+-                fields: field.blocks.filter((block)=>typeof block !== 'string'),
++                fields: (field.blockReferences ?? field.blocks).filter((block)=>typeof block !== 'string'),
+                 importMap,
+                 imports
+             });

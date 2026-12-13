@@ -7,7 +7,7 @@ import {
 
 import { ColumnLayoutBlock } from './ColumnLayout'
 import { TabbedContentBlock } from './TabbedContent'
-import { contentLeafBlocks } from './contentLeafBlocks'
+import { contentLeafBlocks, referenceSharedBlocks } from './contentLeafBlocks'
 
 type SectionGroupBlockOptions = {
   blockSlug?: string
@@ -75,7 +75,7 @@ export function createSectionGroupBlock({
                 name: 'blocks',
                 type: 'blocks',
                 admin: { initCollapsed: false },
-                blocks: [...leafBlocks, ...layoutBlocks],
+                ...referenceSharedBlocks([...leafBlocks, ...layoutBlocks]),
                 filterOptions: nestedFilterOptions,
                 label: 'Bloki sekcji',
                 labels: {

@@ -18,6 +18,7 @@ import {
   createColumnLayoutBlock,
   createSectionGroupBlock,
   createTabbedContentBlock,
+  referenceSharedBlocks,
 } from '@/blocks'
 
 import {
@@ -190,13 +191,13 @@ export const CurrentItemFieldRowBlock: Block = {
       name: 'items',
       type: 'blocks',
       admin: { initCollapsed: false },
-      blocks: [
+      ...referenceSharedBlocks([
         CurrentItemFieldBlock,
         FieldRowTextBlock,
         PageTemplateIconBlock,
         PageTemplateActionLinksBlock,
         SpacerBlock,
-      ],
+      ]),
       label: 'Elementy wiersza',
       labels: { plural: 'Elementy wiersza', singular: 'element wiersza' },
       minRows: 1,
@@ -309,7 +310,7 @@ export function createPageTemplateRegionField(
     name: region,
     type: 'blocks',
     admin: { initCollapsed: false },
-    blocks: regionBlocks[region],
+    ...referenceSharedBlocks(regionBlocks[region]),
     filterOptions: ({ data }) => getAllowedPageTemplateBlockSlugs(data?.templateKey, region),
     label,
     labels: {

@@ -1,3 +1,4 @@
+import { resolveConfiguredBlocks } from '../helpers/resolve-configured-blocks'
 import { readFileSync } from 'node:fs'
 
 import type { CollectionConfig, Field } from 'payload'
@@ -415,7 +416,9 @@ describe('page configuration', () => {
     const layoutField = findField(Pages.fields, 'layout')
     if (layoutField.type !== 'blocks') throw new Error('Expected the Page layout field')
 
-    expect(layoutField.blocks.map((block) => block.slug)).not.toContain('documents')
+    expect(resolveConfiguredBlocks(layoutField).map((block) => block.slug)).not.toContain(
+      'documents',
+    )
   })
 
   it('configures the Listing carousel window without pagination', async () => {

@@ -11,7 +11,7 @@ import {
   createLayoutBlockNameField,
 } from '@/modules/content/content-presentation'
 
-import { contentLeafBlocks } from './contentLeafBlocks'
+import { contentLeafBlocks, referenceSharedBlocks } from './contentLeafBlocks'
 
 const minimumColumnCount = 2
 const maximumColumnCount = 4
@@ -179,7 +179,7 @@ export function createColumnLayoutBlock({
                 name: 'blocks',
                 type: 'blocks',
                 admin: { initCollapsed: false },
-                blocks: [...leafBlocks, ...layoutBlocks],
+                ...referenceSharedBlocks([...leafBlocks, ...layoutBlocks]),
                 filterOptions: nestedFilterOptions,
                 label: 'Bloki w kolumnie',
                 labels: {

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 
+import { resolveConfiguredBlocks } from '../helpers/resolve-configured-blocks'
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -47,9 +48,9 @@ describe('tabbed content block', () => {
 
   it('defines two default tabs and keeps section groups out of template tabs', () => {
     const tabsField = getTabsField()
-    const blockSlugs = getBlocksField(
-      getTabsField(PageTemplateTabbedContentBlock).fields,
-    ).blocks.map((block) => block.slug)
+    const blockSlugs = resolveConfiguredBlocks(
+      getBlocksField(getTabsField(PageTemplateTabbedContentBlock).fields),
+    ).map((block) => block.slug)
 
     expect(tabsField).toMatchObject({
       defaultValue: [
@@ -127,7 +128,7 @@ describe('tabbed content block', () => {
 
   it('is available at the top level and exposes nested blocks to content processing', () => {
     const layoutField = createContentLayoutField('Treści')
-    const availableBlockSlugs = layoutField.blocks.map((block) => block.slug)
+    const availableBlockSlugs = resolveConfiguredBlocks(layoutField).map((block) => block.slug)
     const references = [
       ...walkContentLeafBlocks([
         {

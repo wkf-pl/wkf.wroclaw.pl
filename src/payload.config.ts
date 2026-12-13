@@ -1,3 +1,4 @@
+import { sharedContentBlocks } from '@/blocks/contentLeafBlocks'
 import { PasswordPolicyAudit } from '@/collections/PasswordPolicyAudit'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor, LinkFeature } from '@payloadcms/richtext-lexical'
@@ -135,6 +136,7 @@ export default buildConfig({
       },
     },
   },
+  blocks: sharedContentBlocks,
   collections: [
     ContentListingItems,
     PageTemplates,

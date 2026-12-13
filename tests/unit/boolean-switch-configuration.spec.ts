@@ -1,3 +1,4 @@
+import { resolveConfiguredBlocks } from '../helpers/resolve-configured-blocks'
 import type { CheckboxField, CollectionConfig, Field, GlobalConfig } from 'payload'
 import { describe, expect, it } from 'vitest'
 
@@ -52,11 +53,8 @@ function flattenFields(fields: Field[]): Field[] {
     }
 
     if (field.type === 'blocks') {
-      const configuredBlocks = [...(field.blocks ?? []), ...(field.blockReferences ?? [])]
-      for (const block of configuredBlocks) {
-        if (typeof block !== 'string') {
-          nestedFields.push(...flattenFields(block.fields))
-        }
+      for (const block of resolveConfiguredBlocks(field)) {
+        nestedFields.push(...flattenFields(block.fields))
       }
     }
 

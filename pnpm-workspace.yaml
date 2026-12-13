@@ -21,5 +21,5 @@ patchedDependencies:
   '@payloadcms/next@3.90.2': patches/@payloadcms__next@3.90.2.patch
   '@payloadcms/storage-azure@3.90.2': patches/@payloadcms__storage-azure@3.90.2.patch
   '@payloadcms/ui@3.90.2': patches/@payloadcms__ui@3.90.2.patch
-  # Backport the CLI resolver and startup fix from payloadcms/payload#18398.
+  # Backport the CLI startup fixes and discover inline blocks alongside global references.
   payload@3.90.2: patches/payload@3.90.2.patch

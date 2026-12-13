@@ -142,7 +142,16 @@ export interface Config {
   auth: {
     users: UserAuthOperations;
   };
-  blocks: {};
+  blocks: {
+    richText: RichTextBlock;
+    fieldRowText: FieldRowTextBlock;
+    heading: HeadingBlock;
+    card: CardBlock;
+    contentCalendar: ContentCalendarBlock;
+    mediaGallery: MediaGalleryBlock;
+    attachments: AttachmentsBlock;
+    spacer: SpacerBlock;
+  };
   collections: {
     'content-listing-items': ContentListingItem;
     'page-templates': PageTemplate;
@@ -264,157 +273,36 @@ export interface UserAuthOperations {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "content-listing-items".
+ * via the `definition` "RichTextBlock".
  */
-export interface ContentListingItem {
-  id: number;
-  source: 'pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles';
-  sourceDocumentId: number;
-  sourceUpdatedAt: string;
-  title: string;
-  normalizedTitle: string;
-  tagSearchIndex: string;
-  relatedTargetSearchIndex: string;
-  relatedTargets?:
-    | (
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'events';
-            value: number | Event;
-          }
-        | {
-            relationTo: 'event-cycles';
-            value: number | EventCycle;
-          }
-        | {
-            relationTo: 'partners';
-            value: number | Partner;
-          }
-        | {
-            relationTo: 'locations';
-            value: number | Location;
-          }
-        | {
-            relationTo: 'member-profiles';
-            value: number | MemberProfile;
-          }
-      )[]
-    | null;
-  url: string;
-  excerpt?: string | null;
-  hasSignificantDate?: boolean | null;
-  isInactiveLocation?: boolean | null;
-  searchDate?: string | null;
-  searchAuthor?: (number | null) | User;
-  significantDate?: string | null;
-  eventStartAt?: string | null;
-  eventEndAt?: string | null;
-  heroImage?: (number | null) | Media;
-  topics?: (number | Topic)[] | null;
-  tags?: (number | Tag)[] | null;
-  contentParent?: string | null;
-  ancestorSearchIndex?: string | null;
-  topicSearchIndex?: string | null;
-  parentPage?: (number | null) | Page;
-  eventCycle?: (number | null) | EventCycle;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "pages".
- */
-export interface Page {
-  id: number;
-  title: string;
-  fullTitle?: string | null;
-  heroImage?: (number | null) | Media;
+export interface RichTextBlock {
+  textStyle?: ('default' | 'lead' | 'note' | 'badge' | 'emphasizedBadge') | null;
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
   /**
-   * Opcjonalny opis karty. Bez niego użyty zostanie początek pierwszego bloku treści.
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
    */
-  listingExcerpt?: string | null;
-  layout: (
-    | RichTextBlock
-    | FieldRowTextBlock
-    | HeadingBlock
-    | ActionLinksBlock
-    | CardBlock
-    | ListingBlock
-    | ContentCalendarBlock
-    | MediaGalleryBlock
-    | AttachmentsBlock
-    | SpacerBlock
-    | ColumnLayoutBlock
-    | SectionGroupBlock
-    | TabbedContentBlock
-  )[];
-  seo?: {
-    /**
-     * Opcjonalny tytuł wyniku wyszukiwania. Domyślnie używany jest tytuł treści.
-     */
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Opcjonalny obraz dla udostępnień. Domyślnie używany jest obraz główny.
-     */
-    image?: (number | null) | Media;
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
   };
-  /**
-   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
-   */
-  slug: string;
-  breadcrumbs?:
-    | {
-        doc?: (number | null) | Page;
-        url?: string | null;
-        label?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  /**
-   * Gdzie w serwisie ma się znaleźć ta treść?
-   */
-  parent?: (number | null) | Page;
-  /**
-   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
-   */
-  topics?: (number | Topic)[] | null;
-  /**
-   * Po jakich cechach czytelnik będzie szukać tej treści?
-   */
-  tags?: (number | Tag)[] | null;
-  /**
-   * Użytkownik, któremu przypisujesz autorstwo treści.
-   */
-  author?: (number | null) | User;
-  /**
-   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
-   */
-  owners?:
-    | (
-        | {
-            relationTo: 'users';
-            value: number | User;
-          }
-        | {
-            relationTo: 'user-groups';
-            value: number | UserGroup;
-          }
-      )[]
-    | null;
-  /**
-   * Ustawiana automatycznie przy pierwszej publikacji.
-   */
-  publishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'richText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -551,51 +439,17 @@ export interface Topic {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "posts".
+ * via the `definition` "pages".
  */
-export interface Post {
+export interface Page {
   id: number;
   title: string;
+  fullTitle?: string | null;
   heroImage?: (number | null) | Media;
   /**
-   * Krótkie wprowadzenie wyświetlane na listach wpisów.
+   * Opcjonalny opis karty. Bez niego użyty zostanie początek pierwszego bloku treści.
    */
-  excerpt: string;
-  /**
-   * Wybierz treści, z którymi wpis jest bezpośrednio powiązany. Relacja może być używana przez Listingi na stronach wybranych elementów.
-   */
-  relatedContent?:
-    | (
-        | {
-            relationTo: 'pages';
-            value: number | Page;
-          }
-        | {
-            relationTo: 'posts';
-            value: number | Post;
-          }
-        | {
-            relationTo: 'events';
-            value: number | Event;
-          }
-        | {
-            relationTo: 'event-cycles';
-            value: number | EventCycle;
-          }
-        | {
-            relationTo: 'partners';
-            value: number | Partner;
-          }
-        | {
-            relationTo: 'locations';
-            value: number | Location;
-          }
-        | {
-            relationTo: 'member-profiles';
-            value: number | MemberProfile;
-          }
-      )[]
-    | null;
+  listingExcerpt?: string | null;
   layout: (
     | RichTextBlock
     | FieldRowTextBlock
@@ -626,6 +480,14 @@ export interface Post {
    * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
    */
   slug: string;
+  breadcrumbs?:
+    | {
+        doc?: (number | null) | Page;
+        url?: string | null;
+        label?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * Gdzie w serwisie ma się znaleźć ta treść?
    */
@@ -665,406 +527,6 @@ export interface Post {
   createdAt: string;
   deletedAt?: string | null;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "events".
- */
-export interface Event {
-  id: number;
-  cycle?: (number | null) | EventCycle;
-  title: string;
-  eventType: number | EventType;
-  heroImage?: (number | null) | Media;
-  excerpt: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  layout: (
-    | RichTextBlock
-    | FieldRowTextBlock
-    | HeadingBlock
-    | ActionLinksBlock
-    | CardBlock
-    | ListingBlock
-    | ContentCalendarBlock
-    | MediaGalleryBlock
-    | AttachmentsBlock
-    | SpacerBlock
-    | ColumnLayoutBlock
-    | SectionGroupBlock
-    | TabbedContentBlock
-  )[];
-  timeMode: 'timed' | 'allDay';
-  startAt: string;
-  endAt?: string | null;
-  location?: (number | null) | Location;
-  participation: 'public' | 'members';
-  capacityMode: 'unlimited' | 'exact' | 'approximate';
-  capacity?: number | null;
-  onlineEventURL?: string | null;
-  legacyLocation?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  confirmedMissingLocation?: boolean | null;
-  organizers?:
-    | {
-        profile: number | MemberProfile;
-        role?: string | null;
-        responsibilities?: string | null;
-        contactFor?: string | null;
-        showContactChannels?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  partners?:
-    | {
-        partner: number | Partner;
-        roles: ('coOrganizer' | 'sponsor' | 'partner' | 'patron' | 'venueHost' | 'support')[];
-        contribution?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  externalLinks?:
-    | {
-        label: string;
-        targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
-        eventCycle?: (number | null) | EventCycle;
-        topic?: (number | null) | Topic;
-        partner?: (number | null) | Partner;
-        page?: (number | null) | Page;
-        tag?: (number | null) | Tag;
-        post?: (number | null) | Post;
-        event?: (number | null) | Event;
-        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
-        /**
-         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
-         */
-        customAddress?: string | null;
-        openInNewTab?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  seo?: {
-    /**
-     * Opcjonalny tytuł wyniku wyszukiwania. Domyślnie używany jest tytuł treści.
-     */
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Opcjonalny obraz dla udostępnień. Domyślnie używany jest obraz główny.
-     */
-    image?: (number | null) | Media;
-  };
-  /**
-   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
-   */
-  slug: string;
-  /**
-   * Gdzie w serwisie ma się znaleźć ta treść?
-   */
-  parent?: (number | null) | Page;
-  /**
-   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
-   */
-  topics?: (number | Topic)[] | null;
-  /**
-   * Po jakich cechach czytelnik będzie szukać tej treści?
-   */
-  tags?: (number | Tag)[] | null;
-  /**
-   * Użytkownik, któremu przypisujesz autorstwo treści.
-   */
-  author?: (number | null) | User;
-  /**
-   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
-   */
-  owners?:
-    | (
-        | {
-            relationTo: 'users';
-            value: number | User;
-          }
-        | {
-            relationTo: 'user-groups';
-            value: number | UserGroup;
-          }
-      )[]
-    | null;
-  defaultsAppliedCycle?: (number | null) | EventCycle;
-  calendarUID?: string | null;
-  calendarRevision: number;
-  calendarFingerprint?: string | null;
-  /**
-   * Ustawiana automatycznie przy pierwszej publikacji.
-   */
-  publishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "event-cycles".
- */
-export interface EventCycle {
-  id: number;
-  title: string;
-  heroImage?: (number | null) | Media;
-  excerpt: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  layout: (
-    | RichTextBlock
-    | FieldRowTextBlock
-    | HeadingBlock
-    | ActionLinksBlock
-    | CardBlock
-    | ListingBlock
-    | ContentCalendarBlock
-    | MediaGalleryBlock
-    | AttachmentsBlock
-    | SpacerBlock
-    | ColumnLayoutBlock
-    | SectionGroupBlock
-    | TabbedContentBlock
-  )[];
-  seo?: {
-    /**
-     * Opcjonalny tytuł wyniku wyszukiwania. Domyślnie używany jest tytuł treści.
-     */
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Opcjonalny obraz dla udostępnień. Domyślnie używany jest obraz główny.
-     */
-    image?: (number | null) | Media;
-  };
-  eventDefaults: {
-    /**
-     * Domyślni właściciele wydarzeń tworzonych z tego cyklu.
-     */
-    owners?:
-      | (
-          | {
-              relationTo: 'users';
-              value: number | User;
-            }
-          | {
-              relationTo: 'user-groups';
-              value: number | UserGroup;
-            }
-        )[]
-      | null;
-    title?: string | null;
-    eventType: number | EventType;
-    heroImage?: (number | null) | Media;
-    excerpt?: {
-      root: {
-        type: string;
-        children: {
-          type: any;
-          version: number;
-          [k: string]: unknown;
-        }[];
-        direction: ('ltr' | 'rtl') | null;
-        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-        indent: number;
-        version: number;
-      };
-      [k: string]: unknown;
-    } | null;
-    layout: (
-      | RichTextBlock
-      | FieldRowTextBlock
-      | HeadingBlock
-      | ActionLinksBlock
-      | CardBlock
-      | ListingBlock
-      | ContentCalendarBlock
-      | MediaGalleryBlock
-      | AttachmentsBlock
-      | SpacerBlock
-      | ColumnLayoutBlock
-      | SectionGroupBlock
-      | TabbedContentBlock
-    )[];
-    /**
-     * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
-     */
-    topics?: (number | Topic)[] | null;
-    /**
-     * Po jakich cechach czytelnik będzie szukać tej treści?
-     */
-    tags?: (number | Tag)[] | null;
-    recurrenceType?: ('daily' | 'weekly' | 'monthlyDate' | 'monthlyWeekday') | null;
-    weekInterval?: number | null;
-    monthDay?: number | null;
-    weekOfMonth?: number | null;
-    recurrenceWeekday?: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday') | null;
-    defaultDayCount?: number | null;
-    defaultStartTime?: string | null;
-    defaultEndTime?: string | null;
-    location?: (number | null) | Location;
-    participation: 'public' | 'members';
-    capacityMode: 'unlimited' | 'exact' | 'approximate';
-    capacity?: number | null;
-    legacyLocation?:
-      | {
-          [k: string]: unknown;
-        }
-      | unknown[]
-      | string
-      | number
-      | boolean
-      | null;
-    confirmedMissingLocation?: boolean | null;
-    organizers?:
-      | {
-          profile: number | MemberProfile;
-          role?: string | null;
-          responsibilities?: string | null;
-          contactFor?: string | null;
-          showContactChannels?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
-    partners?:
-      | {
-          partner: number | Partner;
-          roles: ('coOrganizer' | 'sponsor' | 'partner' | 'patron' | 'venueHost' | 'support')[];
-          contribution?: string | null;
-          id?: string | null;
-        }[]
-      | null;
-    externalLinks?:
-      | {
-          label: string;
-          targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
-          eventCycle?: (number | null) | EventCycle;
-          topic?: (number | null) | Topic;
-          partner?: (number | null) | Partner;
-          page?: (number | null) | Page;
-          tag?: (number | null) | Tag;
-          post?: (number | null) | Post;
-          event?: (number | null) | Event;
-          customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
-          /**
-           * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
-           */
-          customAddress?: string | null;
-          openInNewTab?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
-  };
-  /**
-   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
-   */
-  slug: string;
-  /**
-   * Gdzie w serwisie ma się znaleźć ta treść?
-   */
-  parent?: (number | null) | Page;
-  /**
-   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
-   */
-  topics?: (number | Topic)[] | null;
-  /**
-   * Po jakich cechach czytelnik będzie szukać tej treści?
-   */
-  tags?: (number | Tag)[] | null;
-  /**
-   * Użytkownik, któremu przypisujesz autorstwo treści.
-   */
-  author?: (number | null) | User;
-  /**
-   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
-   */
-  owners?:
-    | (
-        | {
-            relationTo: 'users';
-            value: number | User;
-          }
-        | {
-            relationTo: 'user-groups';
-            value: number | UserGroup;
-          }
-      )[]
-    | null;
-  calendarFeedKey?: string | null;
-  /**
-   * Ustawiana automatycznie przy pierwszej publikacji.
-   */
-  publishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "RichTextBlock".
- */
-export interface RichTextBlock {
-  textStyle?: ('default' | 'lead' | 'note' | 'badge' | 'emphasizedBadge') | null;
-  frame?: ('none' | 'outline') | null;
-  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
-  /**
-   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
-   */
-  surfaceImage?: (number | null) | Media;
-  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
-  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
-  content: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  };
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'richText';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1374,15 +836,27 @@ export interface ActionLinksBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "partners".
+ * via the `definition` "event-cycles".
  */
-export interface Partner {
+export interface EventCycle {
   id: number;
-  name: string;
+  title: string;
   heroImage?: (number | null) | Media;
-  excerpt: string;
-  website?: string | null;
-  locations?: (number | Location)[] | null;
+  excerpt: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
   layout: (
     | RichTextBlock
     | FieldRowTextBlock
@@ -1409,10 +883,140 @@ export interface Partner {
      */
     image?: (number | null) | Media;
   };
+  eventDefaults: {
+    /**
+     * Domyślni właściciele wydarzeń tworzonych z tego cyklu.
+     */
+    owners?:
+      | (
+          | {
+              relationTo: 'users';
+              value: number | User;
+            }
+          | {
+              relationTo: 'user-groups';
+              value: number | UserGroup;
+            }
+        )[]
+      | null;
+    title?: string | null;
+    eventType: number | EventType;
+    heroImage?: (number | null) | Media;
+    excerpt?: {
+      root: {
+        type: string;
+        children: {
+          type: any;
+          version: number;
+          [k: string]: unknown;
+        }[];
+        direction: ('ltr' | 'rtl') | null;
+        format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+        indent: number;
+        version: number;
+      };
+      [k: string]: unknown;
+    } | null;
+    layout: (
+      | RichTextBlock
+      | FieldRowTextBlock
+      | HeadingBlock
+      | ActionLinksBlock
+      | CardBlock
+      | ListingBlock
+      | ContentCalendarBlock
+      | MediaGalleryBlock
+      | AttachmentsBlock
+      | SpacerBlock
+      | ColumnLayoutBlock
+      | SectionGroupBlock
+      | TabbedContentBlock
+    )[];
+    /**
+     * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
+     */
+    topics?: (number | Topic)[] | null;
+    /**
+     * Po jakich cechach czytelnik będzie szukać tej treści?
+     */
+    tags?: (number | Tag)[] | null;
+    recurrenceType?: ('daily' | 'weekly' | 'monthlyDate' | 'monthlyWeekday') | null;
+    weekInterval?: number | null;
+    monthDay?: number | null;
+    weekOfMonth?: number | null;
+    recurrenceWeekday?: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday') | null;
+    defaultDayCount?: number | null;
+    defaultStartTime?: string | null;
+    defaultEndTime?: string | null;
+    location?: (number | null) | Location;
+    participation: 'public' | 'members';
+    capacityMode: 'unlimited' | 'exact' | 'approximate';
+    capacity?: number | null;
+    legacyLocation?:
+      | {
+          [k: string]: unknown;
+        }
+      | unknown[]
+      | string
+      | number
+      | boolean
+      | null;
+    confirmedMissingLocation?: boolean | null;
+    organizers?:
+      | {
+          profile: number | MemberProfile;
+          role?: string | null;
+          responsibilities?: string | null;
+          contactFor?: string | null;
+          showContactChannels?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    partners?:
+      | {
+          partner: number | Partner;
+          roles: ('coOrganizer' | 'sponsor' | 'partner' | 'patron' | 'venueHost' | 'support')[];
+          contribution?: string | null;
+          id?: string | null;
+        }[]
+      | null;
+    externalLinks?:
+      | {
+          label: string;
+          targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+          eventCycle?: (number | null) | EventCycle;
+          topic?: (number | null) | Topic;
+          partner?: (number | null) | Partner;
+          page?: (number | null) | Page;
+          tag?: (number | null) | Tag;
+          post?: (number | null) | Post;
+          event?: (number | null) | Event;
+          customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+          /**
+           * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+           */
+          customAddress?: string | null;
+          openInNewTab?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+  };
   /**
-   * Adres jest tworzony automatycznie z nazwy, ale można go zmienić.
+   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
    */
   slug: string;
+  /**
+   * Gdzie w serwisie ma się znaleźć ta treść?
+   */
+  parent?: (number | null) | Page;
+  /**
+   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
+   */
+  topics?: (number | Topic)[] | null;
+  /**
+   * Po jakich cechach czytelnik będzie szukać tej treści?
+   */
+  tags?: (number | Tag)[] | null;
   /**
    * Użytkownik, któremu przypisujesz autorstwo treści.
    */
@@ -1432,32 +1036,11 @@ export interface Partner {
           }
       )[]
     | null;
+  calendarFeedKey?: string | null;
   /**
    * Ustawiana automatycznie przy pierwszej publikacji.
    */
   publishedAt?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "locations".
- */
-export interface Location {
-  id: number;
-  venueName: string;
-  isActive?: boolean | null;
-  venueWebsite?: string | null;
-  streetAddress: string;
-  postalCode: string;
-  city: string;
-  country: string;
-  /**
-   * W Mapach Google wybierz „Udostępnij → Umieść mapę” i wklej skopiowany kod HTML.
-   */
-  mapEmbedURL: string;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -1618,6 +1201,599 @@ export interface CardBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'card';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  heroImage?: (number | null) | Media;
+  excerpt: string;
+  website?: string | null;
+  locations?: (number | Location)[] | null;
+  layout: (
+    | RichTextBlock
+    | FieldRowTextBlock
+    | HeadingBlock
+    | ActionLinksBlock
+    | CardBlock
+    | ListingBlock
+    | ContentCalendarBlock
+    | MediaGalleryBlock
+    | AttachmentsBlock
+    | SpacerBlock
+    | ColumnLayoutBlock
+    | SectionGroupBlock
+    | TabbedContentBlock
+  )[];
+  seo?: {
+    /**
+     * Opcjonalny tytuł wyniku wyszukiwania. Domyślnie używany jest tytuł treści.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Opcjonalny obraz dla udostępnień. Domyślnie używany jest obraz główny.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Adres jest tworzony automatycznie z nazwy, ale można go zmienić.
+   */
+  slug: string;
+  /**
+   * Użytkownik, któremu przypisujesz autorstwo treści.
+   */
+  author?: (number | null) | User;
+  /**
+   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
+   */
+  owners?:
+    | (
+        | {
+            relationTo: 'users';
+            value: number | User;
+          }
+        | {
+            relationTo: 'user-groups';
+            value: number | UserGroup;
+          }
+      )[]
+    | null;
+  /**
+   * Ustawiana automatycznie przy pierwszej publikacji.
+   */
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "locations".
+ */
+export interface Location {
+  id: number;
+  venueName: string;
+  isActive?: boolean | null;
+  venueWebsite?: string | null;
+  streetAddress: string;
+  postalCode: string;
+  city: string;
+  country: string;
+  /**
+   * W Mapach Google wybierz „Udostępnij → Umieść mapę” i wklej skopiowany kod HTML.
+   */
+  mapEmbedURL: string;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ListingBlock".
+ */
+export interface ListingBlock {
+  selectionMode: 'manual' | 'filters';
+  sources?: ('pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles')[] | null;
+  includeInactiveLocations?: boolean | null;
+  items?:
+    | {
+        item:
+          | {
+              relationTo: 'pages';
+              value: number | Page;
+            }
+          | {
+              relationTo: 'posts';
+              value: number | Post;
+            }
+          | {
+              relationTo: 'events';
+              value: number | Event;
+            }
+          | {
+              relationTo: 'event-cycles';
+              value: number | EventCycle;
+            }
+          | {
+              relationTo: 'partners';
+              value: number | Partner;
+            }
+          | {
+              relationTo: 'locations';
+              value: number | Location;
+            }
+          | {
+              relationTo: 'member-profiles';
+              value: number | MemberProfile;
+            };
+        /**
+         * Opcjonalna funkcja w kontekście tej strony, np. „Prezes Zarządu”.
+         */
+        contextLabel?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  conditions?: ListingCondition;
+  sort?: ('newest' | 'oldest' | 'titleAscending' | 'titleDescending') | null;
+  pageSize: number;
+  pagination?: boolean | null;
+  hideWhenEmpty?: boolean | null;
+  emptyMessage?: string | null;
+  searchEnabled?: boolean | null;
+  legacySearchParameters?: boolean | null;
+  filterPhrase?: boolean | null;
+  filterDate?: boolean | null;
+  filterTags?: boolean | null;
+  filterTopic?: boolean | null;
+  filterBranch?: boolean | null;
+  filterAuthor?: boolean | null;
+  filterContentType?: boolean | null;
+  filterTagGroups?: (number | TagGroup)[] | null;
+  view: 'tiles' | 'cards' | 'carousel' | 'compact' | 'grid';
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+  /**
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+   */
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  appearance?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'listing';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: number;
+  title: string;
+  heroImage?: (number | null) | Media;
+  /**
+   * Krótkie wprowadzenie wyświetlane na listach wpisów.
+   */
+  excerpt: string;
+  /**
+   * Wybierz treści, z którymi wpis jest bezpośrednio powiązany. Relacja może być używana przez Listingi na stronach wybranych elementów.
+   */
+  relatedContent?:
+    | (
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'events';
+            value: number | Event;
+          }
+        | {
+            relationTo: 'event-cycles';
+            value: number | EventCycle;
+          }
+        | {
+            relationTo: 'partners';
+            value: number | Partner;
+          }
+        | {
+            relationTo: 'locations';
+            value: number | Location;
+          }
+        | {
+            relationTo: 'member-profiles';
+            value: number | MemberProfile;
+          }
+      )[]
+    | null;
+  layout: (
+    | RichTextBlock
+    | FieldRowTextBlock
+    | HeadingBlock
+    | ActionLinksBlock
+    | CardBlock
+    | ListingBlock
+    | ContentCalendarBlock
+    | MediaGalleryBlock
+    | AttachmentsBlock
+    | SpacerBlock
+    | ColumnLayoutBlock
+    | SectionGroupBlock
+    | TabbedContentBlock
+  )[];
+  seo?: {
+    /**
+     * Opcjonalny tytuł wyniku wyszukiwania. Domyślnie używany jest tytuł treści.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Opcjonalny obraz dla udostępnień. Domyślnie używany jest obraz główny.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
+   */
+  slug: string;
+  /**
+   * Gdzie w serwisie ma się znaleźć ta treść?
+   */
+  parent?: (number | null) | Page;
+  /**
+   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
+   */
+  topics?: (number | Topic)[] | null;
+  /**
+   * Po jakich cechach czytelnik będzie szukać tej treści?
+   */
+  tags?: (number | Tag)[] | null;
+  /**
+   * Użytkownik, któremu przypisujesz autorstwo treści.
+   */
+  author?: (number | null) | User;
+  /**
+   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
+   */
+  owners?:
+    | (
+        | {
+            relationTo: 'users';
+            value: number | User;
+          }
+        | {
+            relationTo: 'user-groups';
+            value: number | UserGroup;
+          }
+      )[]
+    | null;
+  /**
+   * Ustawiana automatycznie przy pierwszej publikacji.
+   */
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "events".
+ */
+export interface Event {
+  id: number;
+  cycle?: (number | null) | EventCycle;
+  title: string;
+  eventType: number | EventType;
+  heroImage?: (number | null) | Media;
+  excerpt: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  layout: (
+    | RichTextBlock
+    | FieldRowTextBlock
+    | HeadingBlock
+    | ActionLinksBlock
+    | CardBlock
+    | ListingBlock
+    | ContentCalendarBlock
+    | MediaGalleryBlock
+    | AttachmentsBlock
+    | SpacerBlock
+    | ColumnLayoutBlock
+    | SectionGroupBlock
+    | TabbedContentBlock
+  )[];
+  timeMode: 'timed' | 'allDay';
+  startAt: string;
+  endAt?: string | null;
+  location?: (number | null) | Location;
+  participation: 'public' | 'members';
+  capacityMode: 'unlimited' | 'exact' | 'approximate';
+  capacity?: number | null;
+  onlineEventURL?: string | null;
+  legacyLocation?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  confirmedMissingLocation?: boolean | null;
+  organizers?:
+    | {
+        profile: number | MemberProfile;
+        role?: string | null;
+        responsibilities?: string | null;
+        contactFor?: string | null;
+        showContactChannels?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  partners?:
+    | {
+        partner: number | Partner;
+        roles: ('coOrganizer' | 'sponsor' | 'partner' | 'patron' | 'venueHost' | 'support')[];
+        contribution?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  externalLinks?:
+    | {
+        label: string;
+        targetType: 'eventCycle' | 'partner' | 'page' | 'tag' | 'topic' | 'custom' | 'post' | 'event';
+        eventCycle?: (number | null) | EventCycle;
+        topic?: (number | null) | Topic;
+        partner?: (number | null) | Partner;
+        page?: (number | null) | Page;
+        tag?: (number | null) | Tag;
+        post?: (number | null) | Post;
+        event?: (number | null) | Event;
+        customScheme?: ('https' | 'http' | 'mailto' | 'tel' | 'path' | 'anchor') | null;
+        /**
+         * Możesz wkleić pełny adres — schemat zostanie rozpoznany automatycznie.
+         */
+        customAddress?: string | null;
+        openInNewTab?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  seo?: {
+    /**
+     * Opcjonalny tytuł wyniku wyszukiwania. Domyślnie używany jest tytuł treści.
+     */
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Opcjonalny obraz dla udostępnień. Domyślnie używany jest obraz główny.
+     */
+    image?: (number | null) | Media;
+  };
+  /**
+   * Adres jest tworzony automatycznie z tytułu, ale można go zmienić.
+   */
+  slug: string;
+  /**
+   * Gdzie w serwisie ma się znaleźć ta treść?
+   */
+  parent?: (number | null) | Page;
+  /**
+   * Czego dotyczy ta treść? Możesz wybrać kilka tematów.
+   */
+  topics?: (number | Topic)[] | null;
+  /**
+   * Po jakich cechach czytelnik będzie szukać tej treści?
+   */
+  tags?: (number | Tag)[] | null;
+  /**
+   * Użytkownik, któremu przypisujesz autorstwo treści.
+   */
+  author?: (number | null) | User;
+  /**
+   * Użytkownicy i grupy objęci uprawnieniami „tylko własne”.
+   */
+  owners?:
+    | (
+        | {
+            relationTo: 'users';
+            value: number | User;
+          }
+        | {
+            relationTo: 'user-groups';
+            value: number | UserGroup;
+          }
+      )[]
+    | null;
+  defaultsAppliedCycle?: (number | null) | EventCycle;
+  calendarUID?: string | null;
+  calendarRevision: number;
+  calendarFingerprint?: string | null;
+  /**
+   * Ustawiana automatycznie przy pierwszej publikacji.
+   */
+  publishedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "event-types".
+ */
+export interface EventType {
+  id: number;
+  name: string;
+  iconName:
+    | 'announcement'
+    | 'arrow-right'
+    | 'arrow'
+    | 'arrow-left'
+    | 'arrows'
+    | 'calendar'
+    | 'download'
+    | 'event'
+    | 'external-link'
+    | 'eye'
+    | 'filled-star'
+    | 'globe'
+    | 'home'
+    | 'location'
+    | 'compass'
+    | 'confetti'
+    | 'star'
+    | 'ticket'
+    | 'time'
+    | 'alias'
+    | 'change-password'
+    | 'cog'
+    | 'date-time'
+    | 'edit'
+    | 'filter'
+    | 'key'
+    | 'locked'
+    | 'search'
+    | 'book'
+    | 'camera'
+    | 'collection'
+    | 'document'
+    | 'guitar'
+    | 'image'
+    | 'music'
+    | 'pdf'
+    | 'quill'
+    | 'review'
+    | 'seance'
+    | 'soundtrack'
+    | 'scroll'
+    | 'seal'
+    | 'tag'
+    | 'blog-post'
+    | 'comedy'
+    | 'comment'
+    | 'content'
+    | 'header'
+    | 'listing-template'
+    | 'tags'
+    | 'template'
+    | 'title'
+    | 'board-game'
+    | 'cards'
+    | 'dice'
+    | 'd4'
+    | 'd6'
+    | 'd8'
+    | 'd10'
+    | 'd12'
+    | 'd20'
+    | 'dnd5'
+    | 'pawn'
+    | 'playing-cards'
+    | 'larp'
+    | 'sword'
+    | 'axe'
+    | 'bow'
+    | 'fighter'
+    | 'fireball'
+    | 'bottle-mana'
+    | 'crystal-ball'
+    | 'flame'
+    | 'cthulhu'
+    | 'hat'
+    | 'mace'
+    | 'mage'
+    | 'pirate-map'
+    | 'potion'
+    | 'pumpkin-halloween'
+    | 'shield'
+    | 'wand'
+    | 'astronaut'
+    | 'gun'
+    | 'sf'
+    | 'shuttle'
+    | 'skull'
+    | 'star-trek'
+    | 'star-wars-empire'
+    | 'star-wars-rebel-alliance'
+    | 'steampunk'
+    | 'stormtrooper'
+    | 'superhero'
+    | 'vendetta'
+    | 'water-drop'
+    | 'crown'
+    | 'partner'
+    | 'users'
+    | 'admin'
+    | 'profile-card'
+    | 'user'
+    | 'user-group'
+    | 'bluesky'
+    | 'discord'
+    | 'facebook'
+    | 'instagram'
+    | 'linkedin'
+    | 'mail'
+    | 'messenger'
+    | 'slack'
+    | 'twitch'
+    | 'youtube'
+    | 'rss';
+  iconColor: 'lantern-glow' | 'mist-silver' | 'parchment-ivory';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ContentCalendarBlock".
+ */
+export interface ContentCalendarBlock {
+  frame?: ('none' | 'outline') | null;
+  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
+  /**
+   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
+   */
+  surfaceImage?: (number | null) | Media;
+  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
+  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
+  sources: ('events' | 'posts')[];
+  topic?: (number | null) | Topic;
+  tag?: (number | null) | Tag;
+  eventCycle?: (number | null) | EventCycle;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'contentCalendar';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1789,306 +1965,6 @@ export interface TagGroup {
   };
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ListingBlock".
- */
-export interface ListingBlock {
-  selectionMode: 'manual' | 'filters';
-  sources?: ('pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles')[] | null;
-  includeInactiveLocations?: boolean | null;
-  items?:
-    | {
-        item:
-          | {
-              relationTo: 'pages';
-              value: number | Page;
-            }
-          | {
-              relationTo: 'posts';
-              value: number | Post;
-            }
-          | {
-              relationTo: 'events';
-              value: number | Event;
-            }
-          | {
-              relationTo: 'event-cycles';
-              value: number | EventCycle;
-            }
-          | {
-              relationTo: 'partners';
-              value: number | Partner;
-            }
-          | {
-              relationTo: 'locations';
-              value: number | Location;
-            }
-          | {
-              relationTo: 'member-profiles';
-              value: number | MemberProfile;
-            };
-        /**
-         * Opcjonalna funkcja w kontekście tej strony, np. „Prezes Zarządu”.
-         */
-        contextLabel?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  conditions?: ListingCondition;
-  sort?: ('newest' | 'oldest' | 'titleAscending' | 'titleDescending') | null;
-  pageSize: number;
-  pagination?: boolean | null;
-  hideWhenEmpty?: boolean | null;
-  emptyMessage?: string | null;
-  searchEnabled?: boolean | null;
-  legacySearchParameters?: boolean | null;
-  filterPhrase?: boolean | null;
-  filterDate?: boolean | null;
-  filterTags?: boolean | null;
-  filterTopic?: boolean | null;
-  filterBranch?: boolean | null;
-  filterAuthor?: boolean | null;
-  filterContentType?: boolean | null;
-  filterTagGroups?: (number | TagGroup)[] | null;
-  view: 'tiles' | 'cards' | 'carousel' | 'compact' | 'grid';
-  frame?: ('none' | 'outline') | null;
-  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
-  /**
-   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
-   */
-  surfaceImage?: (number | null) | Media;
-  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
-  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
-  appearance?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'listing';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "member-profiles".
- */
-export interface MemberProfile {
-  id: number;
-  owner: number | User;
-  /**
-   * Imię i nazwisko, ksywa albo obie formy — dokładnie tak, jak mają być widoczne publicznie.
-   */
-  publicName: string;
-  about?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  clubFunction?: string | null;
-  photoChange?: {
-    data?: string;
-    mimeType?: string;
-    remove?: boolean;
-    removeImageMetadata?: boolean;
-    [k: string]: unknown;
-  };
-  photo?: {
-    prefix: string;
-    filename?: string;
-    objectKey?: string;
-    sizes?: {
-      card?: {
-        filename: string;
-        [k: string]: unknown;
-      };
-      profile?: {
-        filename: string;
-        [k: string]: unknown;
-      };
-      [k: string]: unknown;
-    };
-    [k: string]: unknown;
-  } | null;
-  draftPhoto?:
-    | {
-        prefix: string;
-        filename?: string;
-        objectKey?: string;
-        sizes?: {
-          card?: {
-            filename: string;
-            [k: string]: unknown;
-          };
-          profile?: {
-            filename: string;
-            [k: string]: unknown;
-          };
-          [k: string]: unknown;
-        };
-        [k: string]: unknown;
-      }
-    | {
-        removed: true;
-        [k: string]: unknown;
-      }
-    | null;
-  interests?: string | null;
-  playedSystems?: (number | Tag)[] | null;
-  runSystems?: (number | Tag)[] | null;
-  contactTopics?: string | null;
-  /**
-   * Podane adresy będą dostępne publicznie bez logowania.
-   */
-  contactChannels?:
-    | {
-        type:
-          | 'email'
-          | 'facebook'
-          | 'messenger'
-          | 'discord'
-          | 'instagram'
-          | 'bluesky'
-          | 'mastodon'
-          | 'linkedin'
-          | 'youtube'
-          | 'twitch'
-          | 'website'
-          | 'other';
-        /**
-         * Dla e-maila podaj adres. Dla pozostałych kanałów podaj pełny link HTTPS.
-         */
-        url: string;
-        id?: string | null;
-      }[]
-    | null;
-  slug: string;
-  moderatorHidden?: boolean | null;
-  moderationReason?: string | null;
-  updatedAt: string;
-  createdAt: string;
-  deletedAt?: string | null;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
- */
-export interface User {
-  id: number;
-  invitationPending?: boolean | null;
-  passwordPolicyVersion?: number | null;
-  passwordChangeRequiredAt?: string | null;
-  passwordBreachCheckDueAt?: string | null;
-  displayName: string;
-  roles: (number | Role)[];
-  updatedAt: string;
-  createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "roles".
- */
-export interface Role {
-  id: number;
-  name: string;
-  description?: string | null;
-  key: string;
-  isSystem?: boolean | null;
-  /**
-   * Uprawnienia wielu ról sumują się. Dwa ograniczenia zaznaczone dla jednej operacji obowiązują jednocześnie.
-   */
-  permissions?:
-    | {
-        resource:
-          | 'users'
-          | 'user-groups'
-          | 'media'
-          | 'member-profiles'
-          | 'pages'
-          | 'posts'
-          | 'events'
-          | 'event-cycles'
-          | 'event-types'
-          | 'locations'
-          | 'partners'
-          | 'url-aliases'
-          | 'topics'
-          | 'tags'
-          | 'page-templates'
-          | 'navigation'
-          | 'site-settings'
-          | 'content-audit-log';
-        readAllowed?: boolean | null;
-        readOwn?: boolean | null;
-        readPublished?: boolean | null;
-        canCreate?: boolean | null;
-        updateAllowed?: boolean | null;
-        updateOwn?: boolean | null;
-        updatePublished?: boolean | null;
-        deleteAllowed?: boolean | null;
-        deleteOwn?: boolean | null;
-        deletePublished?: boolean | null;
-        restoreAllowed?: boolean | null;
-        permanentDeleteAllowed?: boolean | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentCalendarBlock".
- */
-export interface ContentCalendarBlock {
-  frame?: ('none' | 'outline') | null;
-  surface?: ('transparent' | 'default' | 'subtle' | 'inverse' | 'image') | null;
-  /**
-   * Obraz pełni funkcję dekoracyjnego tła. Ważne informacje umieść w treści, nie na obrazie.
-   */
-  surfaceImage?: (number | null) | Media;
-  surfaceHorizontalPosition?: ('left' | 'center' | 'right') | null;
-  surfaceVerticalPosition?: ('top' | 'middle' | 'bottom') | null;
-  sources: ('events' | 'posts')[];
-  topic?: (number | null) | Topic;
-  tag?: (number | null) | Tag;
-  eventCycle?: (number | null) | EventCycle;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'contentCalendar';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3841,6 +3717,201 @@ export interface TabbedContentBlock {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "member-profiles".
+ */
+export interface MemberProfile {
+  id: number;
+  owner: number | User;
+  /**
+   * Imię i nazwisko, ksywa albo obie formy — dokładnie tak, jak mają być widoczne publicznie.
+   */
+  publicName: string;
+  about?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  clubFunction?: string | null;
+  photoChange?: {
+    data?: string;
+    mimeType?: string;
+    remove?: boolean;
+    removeImageMetadata?: boolean;
+    [k: string]: unknown;
+  };
+  photo?: {
+    prefix: string;
+    filename?: string;
+    objectKey?: string;
+    sizes?: {
+      card?: {
+        filename: string;
+        [k: string]: unknown;
+      };
+      profile?: {
+        filename: string;
+        [k: string]: unknown;
+      };
+      [k: string]: unknown;
+    };
+    [k: string]: unknown;
+  } | null;
+  draftPhoto?:
+    | {
+        prefix: string;
+        filename?: string;
+        objectKey?: string;
+        sizes?: {
+          card?: {
+            filename: string;
+            [k: string]: unknown;
+          };
+          profile?: {
+            filename: string;
+            [k: string]: unknown;
+          };
+          [k: string]: unknown;
+        };
+        [k: string]: unknown;
+      }
+    | {
+        removed: true;
+        [k: string]: unknown;
+      }
+    | null;
+  interests?: string | null;
+  playedSystems?: (number | Tag)[] | null;
+  runSystems?: (number | Tag)[] | null;
+  contactTopics?: string | null;
+  /**
+   * Podane adresy będą dostępne publicznie bez logowania.
+   */
+  contactChannels?:
+    | {
+        type:
+          | 'email'
+          | 'facebook'
+          | 'messenger'
+          | 'discord'
+          | 'instagram'
+          | 'bluesky'
+          | 'mastodon'
+          | 'linkedin'
+          | 'youtube'
+          | 'twitch'
+          | 'website'
+          | 'other';
+        /**
+         * Dla e-maila podaj adres. Dla pozostałych kanałów podaj pełny link HTTPS.
+         */
+        url: string;
+        id?: string | null;
+      }[]
+    | null;
+  slug: string;
+  moderatorHidden?: boolean | null;
+  moderationReason?: string | null;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users".
+ */
+export interface User {
+  id: number;
+  invitationPending?: boolean | null;
+  passwordPolicyVersion?: number | null;
+  passwordChangeRequiredAt?: string | null;
+  passwordBreachCheckDueAt?: string | null;
+  displayName: string;
+  roles: (number | Role)[];
+  updatedAt: string;
+  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "roles".
+ */
+export interface Role {
+  id: number;
+  name: string;
+  description?: string | null;
+  key: string;
+  isSystem?: boolean | null;
+  /**
+   * Uprawnienia wielu ról sumują się. Dwa ograniczenia zaznaczone dla jednej operacji obowiązują jednocześnie.
+   */
+  permissions?:
+    | {
+        resource:
+          | 'users'
+          | 'user-groups'
+          | 'media'
+          | 'member-profiles'
+          | 'pages'
+          | 'posts'
+          | 'events'
+          | 'event-cycles'
+          | 'event-types'
+          | 'locations'
+          | 'partners'
+          | 'url-aliases'
+          | 'topics'
+          | 'tags'
+          | 'page-templates'
+          | 'navigation'
+          | 'site-settings'
+          | 'content-audit-log';
+        readAllowed?: boolean | null;
+        readOwn?: boolean | null;
+        readPublished?: boolean | null;
+        canCreate?: boolean | null;
+        updateAllowed?: boolean | null;
+        updateOwn?: boolean | null;
+        updatePublished?: boolean | null;
+        deleteAllowed?: boolean | null;
+        deleteOwn?: boolean | null;
+        deletePublished?: boolean | null;
+        restoreAllowed?: boolean | null;
+        permanentDeleteAllowed?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "user-groups".
  */
 export interface UserGroup {
@@ -3852,128 +3923,66 @@ export interface UserGroup {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "event-types".
+ * via the `definition` "content-listing-items".
  */
-export interface EventType {
+export interface ContentListingItem {
   id: number;
-  name: string;
-  iconName:
-    | 'announcement'
-    | 'arrow-right'
-    | 'arrow'
-    | 'arrow-left'
-    | 'arrows'
-    | 'calendar'
-    | 'download'
-    | 'event'
-    | 'external-link'
-    | 'eye'
-    | 'filled-star'
-    | 'globe'
-    | 'home'
-    | 'location'
-    | 'compass'
-    | 'confetti'
-    | 'star'
-    | 'ticket'
-    | 'time'
-    | 'alias'
-    | 'change-password'
-    | 'cog'
-    | 'date-time'
-    | 'edit'
-    | 'filter'
-    | 'key'
-    | 'locked'
-    | 'search'
-    | 'book'
-    | 'camera'
-    | 'collection'
-    | 'document'
-    | 'guitar'
-    | 'image'
-    | 'music'
-    | 'pdf'
-    | 'quill'
-    | 'review'
-    | 'seance'
-    | 'soundtrack'
-    | 'scroll'
-    | 'seal'
-    | 'tag'
-    | 'blog-post'
-    | 'comedy'
-    | 'comment'
-    | 'content'
-    | 'header'
-    | 'listing-template'
-    | 'tags'
-    | 'template'
-    | 'title'
-    | 'board-game'
-    | 'cards'
-    | 'dice'
-    | 'd4'
-    | 'd6'
-    | 'd8'
-    | 'd10'
-    | 'd12'
-    | 'd20'
-    | 'dnd5'
-    | 'pawn'
-    | 'playing-cards'
-    | 'larp'
-    | 'sword'
-    | 'axe'
-    | 'bow'
-    | 'fighter'
-    | 'fireball'
-    | 'bottle-mana'
-    | 'crystal-ball'
-    | 'flame'
-    | 'cthulhu'
-    | 'hat'
-    | 'mace'
-    | 'mage'
-    | 'pirate-map'
-    | 'potion'
-    | 'pumpkin-halloween'
-    | 'shield'
-    | 'wand'
-    | 'astronaut'
-    | 'gun'
-    | 'sf'
-    | 'shuttle'
-    | 'skull'
-    | 'star-trek'
-    | 'star-wars-empire'
-    | 'star-wars-rebel-alliance'
-    | 'steampunk'
-    | 'stormtrooper'
-    | 'superhero'
-    | 'vendetta'
-    | 'water-drop'
-    | 'crown'
-    | 'partner'
-    | 'users'
-    | 'admin'
-    | 'profile-card'
-    | 'user'
-    | 'user-group'
-    | 'bluesky'
-    | 'discord'
-    | 'facebook'
-    | 'instagram'
-    | 'linkedin'
-    | 'mail'
-    | 'messenger'
-    | 'slack'
-    | 'twitch'
-    | 'youtube'
-    | 'rss';
-  iconColor: 'lantern-glow' | 'mist-silver' | 'parchment-ivory';
-  updatedAt: string;
-  createdAt: string;
+  source: 'pages' | 'posts' | 'events' | 'event-cycles' | 'partners' | 'locations' | 'member-profiles';
+  sourceDocumentId: number;
+  sourceUpdatedAt: string;
+  title: string;
+  normalizedTitle: string;
+  tagSearchIndex: string;
+  relatedTargetSearchIndex: string;
+  relatedTargets?:
+    | (
+        | {
+            relationTo: 'pages';
+            value: number | Page;
+          }
+        | {
+            relationTo: 'posts';
+            value: number | Post;
+          }
+        | {
+            relationTo: 'events';
+            value: number | Event;
+          }
+        | {
+            relationTo: 'event-cycles';
+            value: number | EventCycle;
+          }
+        | {
+            relationTo: 'partners';
+            value: number | Partner;
+          }
+        | {
+            relationTo: 'locations';
+            value: number | Location;
+          }
+        | {
+            relationTo: 'member-profiles';
+            value: number | MemberProfile;
+          }
+      )[]
+    | null;
+  url: string;
+  excerpt?: string | null;
+  hasSignificantDate?: boolean | null;
+  isInactiveLocation?: boolean | null;
+  searchDate?: string | null;
+  searchAuthor?: (number | null) | User;
+  significantDate?: string | null;
+  eventStartAt?: string | null;
+  eventEndAt?: string | null;
+  heroImage?: (number | null) | Media;
+  topics?: (number | Topic)[] | null;
+  tags?: (number | Tag)[] | null;
+  contentParent?: string | null;
+  ancestorSearchIndex?: string | null;
+  topicSearchIndex?: string | null;
+  parentPage?: (number | null) | Page;
+  eventCycle?: (number | null) | EventCycle;
 }
 /**
  * Globalne układy tras kontrolowane przez aplikację. Typów szablonów nie można dodawać ani usuwać.
@@ -5563,32 +5572,20 @@ export interface PageTemplatesSelect<T extends boolean = true> {
   hero?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
         currentItemField?: T | CurrentItemFieldBlockSelect<T>;
         currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
         pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
       };
   informationPanel?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | PageTemplateListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
         currentItemField?: T | CurrentItemFieldBlockSelect<T>;
         currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
         currentItemContent?: T | CurrentItemContentBlockSelect<T>;
         pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         infoColumns?: T | InformationPanelColumnsBlockSelect<T>;
         infoGroup?: T | InformationPanelGroupBlockSelect<T>;
         tabs?: T | PageTemplateTabbedContentBlockSelect<T>;
@@ -5596,20 +5593,12 @@ export interface PageTemplatesSelect<T extends boolean = true> {
   content?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | PageTemplateListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
         currentItemField?: T | CurrentItemFieldBlockSelect<T>;
         currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
         currentItemContent?: T | CurrentItemContentBlockSelect<T>;
         pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | PageTemplateColumnLayoutBlockSelect<T>;
         sectionGroup?: T | PageTemplateSectionGroupBlockSelect<T>;
         tabs?: T | PageTemplateTabbedContentBlockSelect<T>;
@@ -5624,43 +5613,6 @@ export interface PageTemplatesSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "RichTextBlock_select".
- */
-export interface RichTextBlockSelect<T extends boolean = true> {
-  textStyle?: T;
-  frame?: T;
-  surface?: T;
-  surfaceImage?: T;
-  surfaceHorizontalPosition?: T;
-  surfaceVerticalPosition?: T;
-  content?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "FieldRowTextBlock_select".
- */
-export interface FieldRowTextBlockSelect<T extends boolean = true> {
-  style?: T;
-  text?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "HeadingBlock_select".
- */
-export interface HeadingBlockSelect<T extends boolean = true> {
-  heading?: T;
-  headingLevel?: T;
-  headingIconName?: T;
-  iconInverted?: T;
-  id?: T;
-  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -5714,10 +5666,8 @@ export interface CurrentItemFieldRowBlockSelect<T extends boolean = true> {
     | T
     | {
         currentItemField?: T | CurrentItemFieldBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
         pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
         actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
       };
   id?: T;
   blockName?: T;
@@ -5730,47 +5680,6 @@ export interface PageTemplateIconBlockSelect<T extends boolean = true> {
   iconName?: T;
   iconInverted?: T;
   hanging?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "SpacerBlock_select".
- */
-export interface SpacerBlockSelect<T extends boolean = true> {
-  size?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "CardBlock_select".
- */
-export interface CardBlockSelect<T extends boolean = true> {
-  title?: T;
-  destinationPage?: T;
-  image?: T;
-  links?:
-    | T
-    | {
-        label?: T;
-        appearance?: T;
-        iconName?: T;
-        targetType?: T;
-        eventCycle?: T;
-        topic?: T;
-        partner?: T;
-        page?: T;
-        tag?: T;
-        post?: T;
-        event?: T;
-        customScheme?: T;
-        customAddress?: T;
-        emailSubject?: T;
-        emailBody?: T;
-        openInNewTab?: T;
-        id?: T;
-      };
   id?: T;
   blockName?: T;
 }
@@ -5835,78 +5744,6 @@ export interface ListingConditionSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "ContentCalendarBlock_select".
- */
-export interface ContentCalendarBlockSelect<T extends boolean = true> {
-  frame?: T;
-  surface?: T;
-  surfaceImage?: T;
-  surfaceHorizontalPosition?: T;
-  surfaceVerticalPosition?: T;
-  sources?: T;
-  topic?: T;
-  tag?: T;
-  eventCycle?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "MediaGalleryBlock_select".
- */
-export interface MediaGalleryBlockSelect<T extends boolean = true> {
-  frame?: T;
-  surface?: T;
-  surfaceImage?: T;
-  surfaceHorizontalPosition?: T;
-  surfaceVerticalPosition?: T;
-  selectionMode?: T;
-  items?:
-    | T
-    | {
-        media?: T;
-        id?: T;
-      };
-  topic?: T;
-  tag?: T;
-  sort?: T;
-  view?: T;
-  pageSize?: T;
-  pagination?: T;
-  emptyMessage?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "AttachmentsBlock_select".
- */
-export interface AttachmentsBlockSelect<T extends boolean = true> {
-  frame?: T;
-  surface?: T;
-  surfaceImage?: T;
-  surfaceHorizontalPosition?: T;
-  surfaceVerticalPosition?: T;
-  selectionMode?: T;
-  items?:
-    | T
-    | {
-        media?: T;
-        id?: T;
-      };
-  topic?: T;
-  tag?: T;
-  sort?: T;
-  view?: T;
-  pageSize?: T;
-  pagination?: T;
-  emptyMessage?: T;
-  appearance?: T;
-  id?: T;
-  blockName?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "CurrentItemContentBlock_select".
  */
 export interface CurrentItemContentBlockSelect<T extends boolean = true> {
@@ -5938,20 +5775,12 @@ export interface InformationPanelColumnsBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | PageTemplateListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
               currentItemField?: T | CurrentItemFieldBlockSelect<T>;
               currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
               currentItemContent?: T | CurrentItemContentBlockSelect<T>;
               pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
             };
         id?: T;
       };
@@ -5981,20 +5810,12 @@ export interface InformationPanelGroupBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | PageTemplateListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
               currentItemField?: T | CurrentItemFieldBlockSelect<T>;
               currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
               currentItemContent?: T | CurrentItemContentBlockSelect<T>;
               pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               infoColumns?: T | InformationPanelColumnsBlockSelect<T>;
               tabs?: T | PageTemplateTabbedContentBlockSelect<T>;
             };
@@ -6080,20 +5901,12 @@ export interface PageTemplateTabbedContentBlockSelect<T extends boolean = true> 
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | PageTemplateListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
               currentItemField?: T | CurrentItemFieldBlockSelect<T>;
               currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
               currentItemContent?: T | CurrentItemContentBlockSelect<T>;
               pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | PageTemplateColumnLayoutBlockSelect<T>;
             };
         id?: T;
@@ -6126,20 +5939,12 @@ export interface PageTemplateColumnLayoutBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | PageTemplateListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
               currentItemField?: T | CurrentItemFieldBlockSelect<T>;
               currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
               currentItemContent?: T | CurrentItemContentBlockSelect<T>;
               pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
             };
         id?: T;
       };
@@ -6169,20 +5974,12 @@ export interface PageTemplateSectionGroupBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | PageTemplateActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | PageTemplateListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
               currentItemField?: T | CurrentItemFieldBlockSelect<T>;
               currentItemFieldRow?: T | CurrentItemFieldRowBlockSelect<T>;
               currentItemContent?: T | CurrentItemContentBlockSelect<T>;
               pageTemplateIcon?: T | PageTemplateIconBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | PageTemplateColumnLayoutBlockSelect<T>;
               tabs?: T | PageTemplateTabbedContentBlockSelect<T>;
             };
@@ -6216,16 +6013,8 @@ export interface PagesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | ListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | ColumnLayoutBlockSelect<T>;
         sectionGroup?: T | SectionGroupBlockSelect<T>;
         tabs?: T | TabbedContentBlockSelect<T>;
@@ -6354,16 +6143,8 @@ export interface ColumnLayoutBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               tabs?: T | TabbedContentBlockLevel2Select<T>;
               sectionGroup?: T | SectionGroupBlockLevel2Select<T>;
             };
@@ -6449,16 +6230,8 @@ export interface TabbedContentBlockLevel2Select<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | ColumnLayoutBlockLevel3Select<T>;
               sectionGroup?: T | SectionGroupBlockLevel3Select<T>;
             };
@@ -6492,16 +6265,8 @@ export interface ColumnLayoutBlockLevel3Select<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
             };
         id?: T;
       };
@@ -6531,16 +6296,8 @@ export interface SectionGroupBlockLevel3Select<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
             };
         id?: T;
       };
@@ -6570,16 +6327,8 @@ export interface SectionGroupBlockLevel2Select<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | ColumnLayoutBlockLevel3Select<T>;
               tabs?: T | TabbedContentBlockLevel3Select<T>;
             };
@@ -6665,16 +6414,8 @@ export interface TabbedContentBlockLevel3Select<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
             };
         id?: T;
       };
@@ -6704,16 +6445,8 @@ export interface SectionGroupBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | ColumnLayoutBlockLevel2Select<T>;
               tabs?: T | TabbedContentBlockLevel2Select<T>;
             };
@@ -6747,16 +6480,8 @@ export interface ColumnLayoutBlockLevel2Select<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               tabs?: T | TabbedContentBlockLevel3Select<T>;
               sectionGroup?: T | SectionGroupBlockLevel3Select<T>;
             };
@@ -6842,16 +6567,8 @@ export interface TabbedContentBlockSelect<T extends boolean = true> {
         blocks?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | ColumnLayoutBlockLevel2Select<T>;
               sectionGroup?: T | SectionGroupBlockLevel2Select<T>;
             };
@@ -6872,16 +6589,8 @@ export interface PostsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | ListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | ColumnLayoutBlockSelect<T>;
         sectionGroup?: T | SectionGroupBlockSelect<T>;
         tabs?: T | TabbedContentBlockSelect<T>;
@@ -6918,16 +6627,8 @@ export interface EventsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | ListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | ColumnLayoutBlockSelect<T>;
         sectionGroup?: T | SectionGroupBlockSelect<T>;
         tabs?: T | TabbedContentBlockSelect<T>;
@@ -7011,16 +6712,8 @@ export interface EventCyclesSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | ListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | ColumnLayoutBlockSelect<T>;
         sectionGroup?: T | SectionGroupBlockSelect<T>;
         tabs?: T | TabbedContentBlockSelect<T>;
@@ -7043,16 +6736,8 @@ export interface EventCyclesSelect<T extends boolean = true> {
         layout?:
           | T
           | {
-              richText?: T | RichTextBlockSelect<T>;
-              fieldRowText?: T | FieldRowTextBlockSelect<T>;
-              heading?: T | HeadingBlockSelect<T>;
               actionLinks?: T | ActionLinksBlockSelect<T>;
-              card?: T | CardBlockSelect<T>;
               listing?: T | ListingBlockSelect<T>;
-              contentCalendar?: T | ContentCalendarBlockSelect<T>;
-              mediaGallery?: T | MediaGalleryBlockSelect<T>;
-              attachments?: T | AttachmentsBlockSelect<T>;
-              spacer?: T | SpacerBlockSelect<T>;
               columnLayout?: T | ColumnLayoutBlockSelect<T>;
               sectionGroup?: T | SectionGroupBlockSelect<T>;
               tabs?: T | TabbedContentBlockSelect<T>;
@@ -7294,16 +6979,8 @@ export interface PartnersSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | ListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | ColumnLayoutBlockSelect<T>;
         sectionGroup?: T | SectionGroupBlockSelect<T>;
         tabs?: T | TabbedContentBlockSelect<T>;
@@ -8266,16 +7943,8 @@ export interface HomepageSectionsSelect<T extends boolean = true> {
   layout?:
     | T
     | {
-        richText?: T | RichTextBlockSelect<T>;
-        fieldRowText?: T | FieldRowTextBlockSelect<T>;
-        heading?: T | HeadingBlockSelect<T>;
         actionLinks?: T | ActionLinksBlockSelect<T>;
-        card?: T | CardBlockSelect<T>;
         listing?: T | ListingBlockSelect<T>;
-        contentCalendar?: T | ContentCalendarBlockSelect<T>;
-        mediaGallery?: T | MediaGalleryBlockSelect<T>;
-        attachments?: T | AttachmentsBlockSelect<T>;
-        spacer?: T | SpacerBlockSelect<T>;
         columnLayout?: T | ColumnLayoutBlockSelect<T>;
         sectionGroup?: T | SectionGroupBlockSelect<T>;
         tabs?: T | TabbedContentBlockSelect<T>;

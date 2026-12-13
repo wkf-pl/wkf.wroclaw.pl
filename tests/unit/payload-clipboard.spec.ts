@@ -1,3 +1,4 @@
+import { resolveConfiguredBlocks } from '../helpers/resolve-configured-blocks'
 import { readFileSync } from 'node:fs'
 
 import type { ClientBlock, Field, FormState } from 'payload'
@@ -134,7 +135,9 @@ describe('Payload row clipboard compatibility', () => {
       throw new Error('Missing section blocks field')
     }
 
-    expect.soft(sectionBlocksField.blocks.map((block) => block.slug)).toContain('tabs')
+    expect
+      .soft(resolveConfiguredBlocks(sectionBlocksField).map((block) => block.slug))
+      .toContain('tabs')
     expect(
       isClipboardDataValid({
         blocks: [TabbedContentBlock as unknown as ClientBlock],
@@ -144,7 +147,7 @@ describe('Payload row clipboard compatibility', () => {
         fieldPath: 'layout.1.sections.0.blocks',
         path: 'layout',
         rowIndex: 0,
-        schemaBlocks: sectionBlocksField.blocks as unknown as ClientBlock[],
+        schemaBlocks: resolveConfiguredBlocks(sectionBlocksField) as unknown as ClientBlock[],
         type: 'blocks',
       }),
     ).toBe(true)

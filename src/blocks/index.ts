@@ -5,7 +5,7 @@ export {
 } from './ColumnLayout'
 export { ActionLinksBlock, PageTemplateActionLinksBlock } from './ActionLinks'
 export { CardBlock } from './Card'
-export { contentLeafBlocks } from './contentLeafBlocks'
+export { contentLeafBlocks, referenceSharedBlocks } from './contentLeafBlocks'
 export { ListingBlock, PageTemplateListingBlock } from './Listing'
 export { ContentCalendarBlock } from './ContentCalendar'
 export { AttachmentsBlock, MediaGalleryBlock } from './MediaListing'
