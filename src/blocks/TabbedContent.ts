@@ -11,7 +11,7 @@ import { createLayoutBlockNameField } from '@/modules/content/content-presentati
 import { createSiteMenuLinkFields, validatePresentedLinkItems } from '@/modules/navigation/fields'
 
 import { ColumnLayoutBlock } from './ColumnLayout'
-import { contentLeafBlocks } from './contentLeafBlocks'
+import { contentLeafBlocks, referenceSharedBlocks } from './contentLeafBlocks'
 
 type MenuFieldName = 'footerItems' | 'headerLeftItems' | 'headerRightItems'
 
@@ -144,7 +144,7 @@ export function createTabbedContentBlock({
                 name: 'blocks',
                 type: 'blocks',
                 admin: { initCollapsed: false },
-                blocks: [...leafBlocks, ...layoutBlocks],
+                ...referenceSharedBlocks([...leafBlocks, ...layoutBlocks]),
                 filterOptions: nestedFilterOptions,
                 label: 'Treść zakładki',
                 labels: {

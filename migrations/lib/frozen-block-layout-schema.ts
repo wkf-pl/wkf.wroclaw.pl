@@ -48,6 +48,9 @@ export function frozenBlockLayoutPayload(payload: Payload): Payload {
     ]),
   ) as Payload['collections']
   frozen.globals = { ...payload.globals, config: globals }
-  frozen.blocks = Object.fromEntries(blocks.map((block) => [block.slug, block]))
+  // This facade exposes only the block slugs that existed in the historical snapshot.
+  frozen.blocks = Object.fromEntries(
+    blocks.map((block) => [block.slug, block]),
+  ) as Payload['blocks']
   return frozen
 }

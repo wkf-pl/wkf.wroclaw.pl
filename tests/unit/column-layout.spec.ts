@@ -1,3 +1,4 @@
+import { resolveConfiguredBlocks } from '../helpers/resolve-configured-blocks'
 import { describe, expect, it } from 'vitest'
 import type { BlocksField, Field } from 'payload'
 
@@ -107,7 +108,7 @@ describe('column layout', () => {
     expect(layoutField.type).toBe('blocks')
     if (layoutField.type !== 'blocks') throw new Error('Missing content layout field')
 
-    expect(layoutField.blocks.map((block) => block.slug)).toEqual([
+    expect(resolveConfiguredBlocks(layoutField).map((block) => block.slug)).toEqual([
       ...contentLeafBlocks.map((block) => block.slug),
       'columnLayout',
       'sectionGroup',
@@ -123,7 +124,7 @@ describe('column layout', () => {
     expect(blocksField?.type).toBe('blocks')
     if (!blocksField || blocksField.type !== 'blocks')
       throw new Error('Missing nested blocks field')
-    expect(blocksField.blocks.map((block) => block.slug)).toEqual(
+    expect(resolveConfiguredBlocks(blocksField).map((block) => block.slug)).toEqual(
       contentLeafBlocks.map((block) => block.slug),
     )
   })
@@ -132,14 +133,16 @@ describe('column layout', () => {
     for (const collection of [Pages, Posts, Events, Partners]) {
       const layoutFields = findLayoutFields(collection.fields)
       expect(layoutFields).toHaveLength(1)
-      expect(layoutFields[0]?.blocks.map((block) => block.slug)).toContain('columnLayout')
+      expect(resolveConfiguredBlocks(layoutFields[0]).map((block) => block.slug)).toContain(
+        'columnLayout',
+      )
     }
 
     const cycleLayoutFields = findLayoutFields(EventCycles.fields)
     expect(cycleLayoutFields).toHaveLength(2)
     expect(
       cycleLayoutFields.every((field) =>
-        field.blocks.some((block) => block.slug === 'columnLayout'),
+        resolveConfiguredBlocks(field).some((block) => block.slug === 'columnLayout'),
       ),
     ).toBe(true)
   })
@@ -154,7 +157,7 @@ describe('column layout', () => {
       throw new Error('Missing nested blocks field')
     }
 
-    expect(nestedBlocksField.blocks.map((block) => block.slug)).toEqual(
+    expect(resolveConfiguredBlocks(nestedBlocksField).map((block) => block.slug)).toEqual(
       contentLeafBlocks.map((block) => block.slug),
     )
 
@@ -168,7 +171,7 @@ describe('column layout', () => {
     if (!sectionBlocksField || sectionBlocksField.type !== 'blocks') {
       throw new Error('Missing section blocks field')
     }
-    expect(sectionBlocksField.blocks.map((block) => block.slug)).toEqual([
+    expect(resolveConfiguredBlocks(sectionBlocksField).map((block) => block.slug)).toEqual([
       ...contentLeafBlocks.map((block) => block.slug),
       'columnLayout',
       'tabs',

@@ -5,6 +5,7 @@ import {
   createSectionGroupBlock,
   createTabbedContentBlock,
   contentLeafBlocks,
+  referenceSharedBlocks,
 } from '@/blocks'
 
 import {
@@ -70,7 +71,7 @@ export function createContentLayoutField(label: string): BlocksField {
     admin: {
       initCollapsed: false,
     },
-    blocks: [...contentLeafBlocks, ...contentLayoutBlocks],
+    ...referenceSharedBlocks([...contentLeafBlocks, ...contentLayoutBlocks]),
     hooks: { beforeChange: [enforceContentLayoutNesting] },
     defaultValue: [
       {

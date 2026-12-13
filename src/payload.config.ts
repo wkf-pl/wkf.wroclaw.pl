@@ -1,3 +1,7 @@
+import type { PayloadRequest } from 'payload'
+import { getRequestRoles } from './modules/membership/role-access'
+import { getUserGroupIds } from './modules/membership/user-group-membership'
+import { sharedContentBlocks } from '@/blocks/contentLeafBlocks'
 import { PasswordPolicyAudit } from '@/collections/PasswordPolicyAudit'
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor, LinkFeature } from '@payloadcms/richtext-lexical'
@@ -86,6 +90,19 @@ const polishAdminLanguage = {
 }
 
 export default buildConfig({
+  custom: {
+    // Payload's permission booleans alone cannot distinguish all-records from own-records grants.
+    adminSchemaCacheGrants: async (req: PayloadRequest) => {
+      const roles = await getRequestRoles(req)
+      const groupScoped = roles.some((role) =>
+        role.permissions?.some((grant) => grant.readOwn || grant.updateOwn || grant.deleteOwn),
+      )
+      return {
+        roles: [...roles].sort((a, b) => String(a.id).localeCompare(String(b.id))),
+        groups: groupScoped ? (await getUserGroupIds(req)).sort((a, b) => a - b) : [],
+      }
+    },
+  },
   admin: {
     components: {
       actions: ['/components/admin/UserMenu#UserMenu'],
@@ -135,6 +152,7 @@ export default buildConfig({
       },
     },
   },
+  blocks: sharedContentBlocks,
   collections: [
     ContentListingItems,
     PageTemplates,

@@ -112,10 +112,324 @@ diff --git a/dist/views/Document/getDocPreferences.js b/dist/views/Document/getD
      }
    }
    return {
+diff --git a/dist/utilities/scopeClientConfig.js b/dist/utilities/scopeClientConfig.js
+new file mode 100644
+--- /dev/null
++++ b/dist/utilities/scopeClientConfig.js
+@@ -0,0 +1,19 @@
++// Scope only the serializable client config. Payload's server-side config is cached by language.
++import { flattenTopLevelFields } from 'payload/shared';
++export function scopeClientConfig(config, collectionSlug, globalSlug) {
++  return {
++    ...config,
++    collections: config.collections.map(collection => {
++      if (collection.slug === collectionSlug) return collection;
++      // Relationship controls can render titles before the target's edit form is opened.
++      const titleField = collection.admin?.useAsTitle || 'id';
++      const fields = flattenTopLevelFields(collection.fields).filter(field =>
++        field.name === 'id' || field.name === titleField
++      );
++      return { ...collection, fields };
++    }),
++    globals: config.globals.map(global =>
++      global.slug === globalSlug ? global : { ...global, fields: [] }
++    )
++  };
++}
+diff --git a/dist/elements/CachedSchemaView.js b/dist/elements/CachedSchemaView.js
+new file mode 100644
+--- /dev/null
++++ b/dist/elements/CachedSchemaView.js
+@@ -0,0 +1,129 @@
++'use client'
++import { DefaultListView, ConfigProvider, PageConfigProvider, useConfig } from '@payloadcms/ui'
++import { flattenTopLevelFields } from 'payload/shared'
++import { createContext, createElement, useContext, useLayoutEffect, useMemo, useState } from 'react'
++
++const Registry = createContext(null)
++const PageScope = createContext(null)
++// Carry acknowledgements only on this tab's Payload Flight requests. A hard
++// navigation, another tab, or a request without the header gets a complete packet.
++export function SchemaCacheRoot({ children, adminRoute }) {
++  const [store] = useState(() => ({ scope: undefined, entries: new Map() }))
++  useLayoutEffect(() => {
++    const original = window.fetch
++    const fetchWithSchemaKeys = (input, init) => {
++      if (!store.scope || !store.entries.size) return original.call(window, input, init)
++      const request = input instanceof Request ? input : null
++      const url = new URL(request ? request.url : input, location.href)
++      if (
++        url.origin !== location.origin ||
++        (url.pathname !== adminRoute && !url.pathname.startsWith(adminRoute + '/'))
++      ) {
++        return original.call(window, input, init)
++      }
++      const headers = new Headers(init?.headers ?? request?.headers)
++      if (!headers.has('rsc') && !headers.has('next-action'))
++        return original.call(window, input, init)
++      headers.set('x-wkf-admin-schema', [store.scope, ...store.entries.keys()].join('~'))
++      return original.call(window, input, { ...init, headers })
++    }
++    window.fetch = fetchWithSchemaKeys
++    return () => {
++      if (window.fetch === fetchWithSchemaKeys) window.fetch = original
++    }
++  }, [store, adminRoute])
++  return createElement(Registry.Provider, { value: store }, children)
++}
++function merge(config, key, schema) {
++  if (!key) return config
++  const property = key.startsWith('c.') ? 'collections' : 'globals'
++  return {
++    ...config,
++    [property]: config[property].map((entry) => (entry.slug === schema.slug ? schema : entry)),
++  }
++}
++
++export function ResetSchemaPage({ children, config, scope }) {
++  const store = useContext(Registry)
++  const changed = store.scope !== undefined && store.scope !== scope
++  useLayoutEffect(() => {
++    if (changed) {
++      location.reload()
++      return
++    }
++    if (store.scope === scope && scope) return
++    store.scope = scope
++    store.entries.clear()
++  }, [changed, store, scope])
++  if (changed) return null
++  return createElement(
++    PageScope.Provider,
++    { value: scope },
++    createElement(PageConfigProvider, { config }, children),
++  )
++}
++
++export function CachedSchemaView({ children, packet, drawer = false }) {
++  const store = useContext(Registry)
++  const pageScope = useContext(PageScope)
++  const { config: parent } = useConfig()
++  const { scope, key } = packet
++  const sameScope = store.scope === scope
++  const shell = drawer ? parent : packet.shell || (sameScope && store.entries.get('shell'))
++  const schema = packet.schema || (sameScope && store.entries.get(key))
++  const ready = shell && (!key || schema)
++  // RootProvider also holds the user's identity and permissions. Replace the whole
++  // document when a request observes a new scope, rather than mixing two sessions.
++  const wrongPage =
++    (store.scope !== undefined && !sameScope) ||
++    (drawer && pageScope !== null && pageScope !== scope)
++  useLayoutEffect(() => {
++    // A replayed router response may refer to a past registry. A full navigation
++    // receives a fresh shell and schema, including the current root permissions.
++    if (wrongPage || !ready) {
++      location.reload()
++      return
++    }
++    if (store.scope !== scope) {
++      store.entries.clear()
++      store.scope = scope
++    }
++    if (!drawer) store.entries.set('shell', shell)
++    if (key) store.entries.set(key, schema)
++  }, [store, scope, key, schema, drawer, wrongPage, ready, shell])
++  const config = useMemo(
++    () => (ready ? merge(shell, key, schema) : null),
++    [ready, shell, key, schema],
++  )
++  if (wrongPage || !config) return null
++  // Descendants must see the new scope immediately, before the layout provider's effect.
++  const view = createElement(ConfigProvider, { config }, children)
++  return drawer
++    ? view
++    : createElement(
++        PageScope.Provider,
++        { value: scope },
++        createElement(PageConfigProvider, { config }, view),
++      )
++}
++
++// Payload also puts field definitions on each column, including hidden block columns.
++// Restore only the block arrays stripped from the server's own column descriptors.
++export function CachedListView({ collectionSlug, columnState, ...props }) {
++  const { getEntityConfig } = useConfig()
++  const collection = getEntityConfig({ collectionSlug })
++  const columns = useMemo(() => {
++    if (!columnState?.some((column) => column.cachedBlocksIndex !== undefined)) return columnState
++    const fields = flattenTopLevelFields(collection.fields, {
++      keepPresentationalFields: true,
++      moveSubFieldsToTop: true,
++    })
++    return columnState.map((column) => {
++      if (column.cachedBlocksIndex === undefined) return column
++      const { cachedBlocksIndex, ...rest } = column
++      const { blocks, blockReferences } = fields[cachedBlocksIndex]
++      return { ...rest, field: { ...column.field, blocks, blockReferences } }
++    })
++  }, [collection, columnState])
++  return createElement(DefaultListView, { ...props, collectionSlug, columnState: columns })
++}
+diff --git a/dist/layouts/Root/index.js b/dist/layouts/Root/index.js
+--- a/dist/layouts/Root/index.js
++++ b/dist/layouts/Root/index.js
+@@ -1,4 +1,6 @@
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++import { SchemaCacheRoot } from '../../elements/CachedSchemaView.js';
++import { scopeClientConfig } from '../../utilities/scopeClientConfig.js';
+ import { rtlLanguages } from '@payloadcms/translations';
+ import { ProgressBar, RootProvider } from '@payloadcms/ui';
+ import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
+@@ -99,6 +101,7 @@
+     config,
+     req
+   });
++  const cachedChildren = _jsx(SchemaCacheRoot, { children, adminRoute: config.routes.admin });
+   return /*#__PURE__*/_jsxs("html", {
+     "data-theme": theme,
+     dir: dir,
+@@ -111,7 +114,7 @@
+       })
+     }), /*#__PURE__*/_jsxs("body", {
+       children: [/*#__PURE__*/_jsxs(RootProvider, {
+-        config: clientConfig,
++        config: userWithReadAccess ? scopeClientConfig(clientConfig) : clientConfig,
+         dateFNSKey: req.i18n.dateFNSKey,
+         fallbackLang: config.i18n.fallbackLanguage,
+         isNavOpen: navPrefs?.open ?? true,
+@@ -133,8 +136,8 @@
+             permissions,
+             user: userWithReadAccess
+           },
+-          children: children
+-        }) : children]
++          children: cachedChildren
++        }) : cachedChildren]
+       }), /*#__PURE__*/_jsx("div", {
+         id: "portal"
+       })]
+diff --git a/dist/utilities/schemaCache.js b/dist/utilities/schemaCache.js
+new file mode 100644
+--- /dev/null
++++ b/dist/utilities/schemaCache.js
+@@ -0,0 +1,85 @@
++import { createHash, randomUUID } from 'node:crypto'
++import { flattenTopLevelFields } from 'payload/shared'
++import { scopeClientConfig } from './scopeClientConfig.js'
++
++// A new process or a reloaded Payload config must not reuse old component references.
++const generations = new WeakMap()
++function ordered(value) {
++  if (Array.isArray(value)) return value.map(ordered)
++  if (!value || typeof value !== 'object') return value
++  return Object.fromEntries(
++    Object.keys(value)
++      .sort()
++      .map((key) => [key, ordered(value[key])]),
++  )
++}
++export async function schemaScope(req, permissions) {
++  if (!req.user || !permissions?.canAccessAdmin) return null
++  const config = req.payload.config
++  if (!generations.has(config)) generations.set(config, randomUUID())
++  const grants = await config.custom?.adminSchemaCacheGrants?.(req)
++  return createHash('sha256')
++    .update(
++      JSON.stringify(
++        ordered([
++          generations.get(config),
++          req.user.collection,
++          req.user.id,
++          req.user._sid,
++          req.i18n.language,
++          req.locale,
++          permissions,
++          grants,
++        ]),
++      ),
++    )
++    .digest('base64url')
++}
++export function schemaPacket({
++  clientConfig,
++  scope,
++  req,
++  collectionSlug,
++  globalSlug,
++  drawer = false,
++}) {
++  const [claimedScope, ...keys] = (req.headers.get('x-wkf-admin-schema') || '').split('~')
++  const known = new Set(claimedScope === scope ? keys : [])
++  const key = collectionSlug ? 'c.' + collectionSlug : globalSlug ? 'g.' + globalSlug : null
++  return {
++    scope,
++    key,
++    shell: !drawer && !known.has('shell') ? scopeClientConfig(clientConfig) : null,
++    schema:
++      key && !known.has(key)
++        ? (collectionSlug ? clientConfig.collections : clientConfig.globals).find(
++            (entry) => entry.slug === (collectionSlug || globalSlug),
++          )
++        : null,
++  }
++}
++
++// Table and column selector share these request-local column objects. Keep every
++// permission-filtered column and its metadata. Only exact schema array references
++// on inactive block columns can be reconstructed without changing cell props.
++export function referenceInactiveBlocks(columns, collection) {
++  const candidates = columns?.filter((column) => !column.active && column.field?.type === 'blocks')
++  if (!candidates?.length) return
++  const fields = flattenTopLevelFields(collection.fields, {
++    keepPresentationalFields: true,
++    moveSubFieldsToTop: true,
++  })
++  for (const column of candidates) {
++    const { blocks, blockReferences, ...metadata } = column.field
++    if (!blocks?.length && !blockReferences?.length) continue
++    const index = fields.findIndex(
++      (field) =>
++        field.type === 'blocks' &&
++        field.blocks === blocks &&
++        field.blockReferences === blockReferences,
++    )
++    if (index < 0) continue
++    column.cachedBlocksIndex = index
++    column.field = metadata
++  }
++}
+diff --git a/dist/views/Document/handleServerFunction.js b/dist/views/Document/handleServerFunction.js
+--- a/dist/views/Document/handleServerFunction.js
++++ b/dist/views/Document/handleServerFunction.js
+@@ -1,3 +1,6 @@
++import { createElement } from 'react';
++import { CachedSchemaView } from '../../elements/CachedSchemaView.js';
++import { schemaPacket, schemaScope } from '../../utilities/schemaCache.js';
+ import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
+ import { canAccessAdmin, isEntityHidden } from 'payload';
+ import { applyLocaleFiltering } from 'payload/shared';
+@@ -126,9 +129,13 @@
+     versions,
+     viewType: 'document'
+   });
++  const scope = drawerSlug && permissions?.collections?.[collectionSlug]?.[docID == null ? 'create' : 'read'] ? await schemaScope(req, permissions) : null;
++  const packet = scope ? schemaPacket({ clientConfig, scope, req, collectionSlug, drawer: true }) : null;
+   return {
+     data,
+-    Document,
++    Document: packet && Document
++      ? createElement(CachedSchemaView, { packet, drawer: true }, Document)
++      : Document,
+     preferences
+   };
+ };
 diff --git a/dist/views/List/handleServerFunction.js b/dist/views/List/handleServerFunction.js
 --- a/dist/views/List/handleServerFunction.js
 +++ b/dist/views/List/handleServerFunction.js
-@@ -1,6 +1,7 @@
+@@ -1,6 +1,10 @@
++import { createElement } from 'react';
++import { CachedSchemaView } from '../../elements/CachedSchemaView.js';
++import { schemaPacket, schemaScope } from '../../utilities/schemaCache.js';
  import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
  import { canAccessAdmin, isEntityHidden, UnauthorizedError } from 'payload';
  import { applyLocaleFiltering } from 'payload/shared';
@@ -123,7 +437,7 @@ diff --git a/dist/views/List/handleServerFunction.js b/dist/views/List/handleSer
  import { renderListView } from './index.js';
  export const renderListHandler = async args => {
    const {
-@@ -46,27 +47,7 @@
+@@ -46,27 +50,7 @@
      config,
      req
    });
@@ -152,10 +466,29 @@ diff --git a/dist/views/List/handleServerFunction.js b/dist/views/List/handleSer
    const visibleEntities = {
      collections: payload.config.collections.map(({
        slug,
+@@ -124,8 +108,12 @@
+     user: userWithReadAccess,
+     viewType: 'list'
+   });
++  const scope = drawerSlug && permissions?.collections?.[collectionSlug]?.read ? await schemaScope(req, permissions) : null;
++  const packet = scope ? schemaPacket({ clientConfig, scope, req, collectionSlug, drawer: true }) : null;
+   return {
+-    List,
++    List: packet && List
++      ? createElement(CachedSchemaView, { packet, drawer: true }, List)
++      : List,
+     preferences
+   };
+ };
 diff --git a/dist/views/List/index.js b/dist/views/List/index.js
 --- a/dist/views/List/index.js
 +++ b/dist/views/List/index.js
-@@ -3,6 +3,7 @@
+@@ -1,8 +1,11 @@
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+-import { DefaultListView, HydrateAuthProvider, ListQueryProvider } from '@payloadcms/ui';
++import { CachedListView } from '../../elements/CachedSchemaView.js';
++import { referenceInactiveBlocks } from '../../utilities/schemaCache.js';
++import { HydrateAuthProvider, ListQueryProvider } from '@payloadcms/ui';
  import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent';
  import { getColumns, renderFilters, renderTable, upsertPreferences } from '@payloadcms/ui/rsc';
  import { notFound } from 'next/navigation.js';
@@ -163,7 +496,7 @@ diff --git a/dist/views/List/index.js b/dist/views/List/index.js
  import { appendUploadSelectFields, combineWhereConstraints, formatAdminURL, isNumber, mergeListSearchAndWhere, transformColumnsToPreferences, transformColumnsToSearchParams } from 'payload/shared';
  import React, { Fragment } from 'react';
  import { getDocumentPermissions } from '../Document/getDocumentPermissions.js';
-@@ -68,17 +69,17 @@
+@@ -68,17 +71,17 @@
    const query = queryFromArgs || queryFromReq;
    const columnsFromQuery = transformColumnsToPreferences(query?.columns);
    query.queryByGroup = query?.queryByGroup && typeof query.queryByGroup === 'string' ? JSON.parse(query.queryByGroup) : query?.queryByGroup;
@@ -192,19 +525,19 @@ diff --git a/dist/views/List/index.js b/dist/views/List/index.js
    let queryPreset;
    let queryPresetPermissions;
    if (collectionPreferences?.preset) {
-@@ -106,6 +107,11 @@
+@@ -105,6 +108,11 @@
+   query.preset = queryPreset?.id;
    if (queryPreset?.where && !query.where) {
      query.where = queryPreset.where;
-   }
++  }
 +  // Keep the applied filter in the list query so search and bulk selection share it.
 +  const defaultListWhere = collectionConfig.admin.custom?.defaultListWhere;
 +  if (!drawerSlug && defaultListWhere && !Object.keys(query.where ?? {}).length) {
 +    query.where = structuredClone(defaultListWhere);
-+  }
+   }
    query.groupBy = query.groupBy ?? queryPreset?.groupBy ?? collectionPreferences?.groupBy;
    const columnPreference = query.columns ? transformColumnsToPreferences(query.columns) : queryPreset?.columns ?? collectionPreferences?.columns;
-   query.columns = transformColumnsToSearchParams(columnPreference);
-@@ -157,6 +163,11 @@
+@@ -157,6 +165,11 @@
      permissions
    });
    const select = collectionConfig.admin.enableListViewSelectAPI ? transformColumnsToSelect(columns) : undefined;
@@ -216,3 +549,67 @@ diff --git a/dist/views/List/index.js b/dist/views/List/index.js
    /** Force select image fields for list view thumbnails */
    appendUploadSelectFields({
      collectionConfig,
+@@ -246,6 +259,9 @@
+       });
+       throw err;
+     }
++  }
++  if (!ComponentOverride && !collectionConfig.admin?.components?.views?.list?.Component) {
++    referenceInactiveBlocks(columnState, clientCollectionConfig);
+   }
+   const renderedFilters = renderFilters(collectionConfig.fields, req.payload.importMap);
+   const resolvedFilterOptions = await resolveAllFilterOptions({
+@@ -335,7 +351,7 @@
+             viewType
+           },
+           Component: ComponentOverride ?? collectionConfig?.admin?.components?.views?.list?.Component,
+-          Fallback: DefaultListView,
++          Fallback: CachedListView,
+           importMap: payload.importMap,
+           serverProps
+         })
+diff --git a/dist/views/Root/index.js b/dist/views/Root/index.js
+--- a/dist/views/Root/index.js
++++ b/dist/views/Root/index.js
+@@ -1,5 +1,7 @@
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+-import { PageConfigProvider } from '@payloadcms/ui';
++import { scopeClientConfig } from '../../utilities/scopeClientConfig.js';
++import { CachedSchemaView, ResetSchemaPage } from '../../elements/CachedSchemaView.js';
++import { schemaPacket, schemaScope } from '../../utilities/schemaCache.js';
+ import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent';
+ import { getVisibleEntities } from '@payloadcms/ui/shared';
+ import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
+@@ -228,11 +230,19 @@
+   const visibleEntities = getVisibleEntities({
+     req
+   });
++  // Unclassified custom views may depend on several schemas. Keep their full config.
++  const scope = userWithReadAccess ? await schemaScope(req, permissions) : null;
++  const scoped = Boolean(scope && ['dashboard', 'document', 'list'].includes(viewType));
++  const access = collectionConfig ? permissions.collections?.[collectionConfig.slug] : permissions.globals?.[globalConfig?.slug];
++  const allowed = access?.read || access?.create || access?.update;
++  const packet = scoped ? schemaPacket({
++    clientConfig, scope, req, collectionSlug: allowed && collectionConfig?.slug, globalSlug: allowed && globalConfig?.slug
++  }) : null;
+   const folderID = routeParams.folderID;
+   const RenderedView = RenderServerComponent({
+     clientProps: {
+       browseByFolderSlugs,
+-      clientConfig,
++      clientConfig: scoped ? scopeClientConfig(clientConfig, collectionConfig?.slug, globalConfig?.slug) : clientConfig,
+       collectionSlug: collectionConfig?.slug,
+       docID: routeParams.id,
+       documentSubViewType,
+@@ -278,8 +288,9 @@
+       viewActions
+     }
+   });
+-  return /*#__PURE__*/_jsxs(PageConfigProvider, {
+-    config: clientConfig,
++  return /*#__PURE__*/_jsxs(scoped ? CachedSchemaView : ResetSchemaPage, {
++    key: scope,
++    ...(scoped ? { packet } : { config: clientConfig, scope }),
+     children: [!templateType && /*#__PURE__*/_jsx(React.Fragment, {
+       children: RenderedView
+     }), templateType === 'minimal' && /*#__PURE__*/_jsx(MinimalTemplate, {

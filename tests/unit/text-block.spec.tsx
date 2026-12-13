@@ -1,5 +1,6 @@
+import { resolveConfiguredBlocks } from '../helpers/resolve-configured-blocks'
 import { renderToStaticMarkup } from 'react-dom/server'
-import type { Block, Field } from 'payload'
+import type { Field } from 'payload'
 import { describe, expect, it } from 'vitest'
 
 import { ContentLeafBlockRenderer } from '@/app/(frontend)/_components/ContentLayoutRenderer'
@@ -12,12 +13,13 @@ import { createLexicalDocument } from '../helpers/lexical-document'
 function verifyTextAvailability(fields: Field[], templateKey?: string): void {
   for (const field of fields) {
     if (field.type === 'blocks') {
-      expect(field.blocks.map(({ slug }) => slug)).toContain('fieldRowText')
+      expect(resolveConfiguredBlocks(field).map(({ slug }) => slug)).toContain('fieldRowText')
       if (typeof field.filterOptions === 'function') {
         const allowed = field.filterOptions({ data: { templateKey } } as never)
         expect(allowed).toContain('fieldRowText')
       }
-      for (const block of field.blocks as Block[]) verifyTextAvailability(block.fields, templateKey)
+      for (const block of resolveConfiguredBlocks(field))
+        verifyTextAvailability(block.fields, templateKey)
     } else if ('fields' in field) {
       verifyTextAvailability(field.fields, templateKey)
     }

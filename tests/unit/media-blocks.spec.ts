@@ -66,10 +66,7 @@ describe('media blocks', () => {
       (field) => 'name' in field && field.name === 'layout' && field.type === 'blocks',
     )
     expect(layoutField).toMatchObject({
-      blocks: expect.arrayContaining([
-        expect.objectContaining({ slug: 'mediaGallery' }),
-        expect.objectContaining({ slug: 'attachments' }),
-      ]),
+      blockReferences: expect.arrayContaining(['mediaGallery', 'attachments']),
     })
   })
 

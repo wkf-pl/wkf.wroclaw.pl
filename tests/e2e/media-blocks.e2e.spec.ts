@@ -680,3 +680,24 @@ async function cleanupContent(): Promise<void> {
     where: { alt: { in: [...filenames, metadataTestAlt] } },
   })
 }
+
+test('selects an upload in the list drawer and opens its document drawer', async ({ page }) => {
+  await login({ page, user: editorTestUser })
+  await page.goto('/admin/collections/partners/create')
+  await page.locator('#field-name').fill('Draft parent')
+  const upload = page.locator('#field-heroImage')
+  await upload.locator('.upload__listToggler').click()
+  const list = page.locator('.list-drawer.drawer--is-open')
+  await list.locator('.list-header__create-new-button').click()
+  const nested = page.locator('.doc-drawer.drawer--is-open')
+  await expect(nested.locator('#field-alt')).toBeEditable()
+  await nested.locator('.doc-drawer__header-close').click()
+  await expect(nested).toBeHidden()
+  const search = list.locator('#search-filter-input')
+  await search.fill(firstImage.filename!)
+  const row = list.getByRole('row').filter({ hasText: firstImage.filename! })
+  await row.getByText(firstImage.filename!, { exact: true }).click()
+  await expect(list).toBeHidden()
+  await expect(upload).toContainText(firstImage.filename!)
+  await expect(page.locator('#field-name')).toHaveValue('Draft parent')
+})

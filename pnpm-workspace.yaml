@@ -17,9 +17,9 @@ overrides:
 patchedDependencies:
   # Reuse ancestor layout tables for compatible nested block variants.
   '@payloadcms/drizzle@3.90.2': patches/@payloadcms__drizzle@3.90.2.patch
-  # Share admin preference reads and apply the default list filter before fetching rows.
+  # Scope client schemas to active views and drawers, share preference reads and apply list filters early.
   '@payloadcms/next@3.90.2': patches/@payloadcms__next@3.90.2.patch
   '@payloadcms/storage-azure@3.90.2': patches/@payloadcms__storage-azure@3.90.2.patch
   '@payloadcms/ui@3.90.2': patches/@payloadcms__ui@3.90.2.patch
-  # Backport the CLI resolver and startup fix from payloadcms/payload#18398.
+  # Backport the CLI startup fixes and discover inline blocks alongside global references.
   payload@3.90.2: patches/payload@3.90.2.patch
