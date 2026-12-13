@@ -112,46 +112,6 @@ diff --git a/dist/views/Document/getDocPreferences.js b/dist/views/Document/getD
      }
    }
    return {
-diff --git a/dist/views/List/handleServerFunction.js b/dist/views/List/handleServerFunction.js
---- a/dist/views/List/handleServerFunction.js
-+++ b/dist/views/List/handleServerFunction.js
-@@ -1,6 +1,7 @@
- import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
- import { canAccessAdmin, isEntityHidden, UnauthorizedError } from 'payload';
- import { applyLocaleFiltering } from 'payload/shared';
-+import { getPreferences } from '../../utilities/getPreferences.js';
- import { renderListView } from './index.js';
- export const renderListHandler = async args => {
-   const {
-@@ -46,27 +47,7 @@
-     config,
-     req
-   });
--  const preferencesKey = `collection-${collectionSlug}`;
--  const preferences = await payload.find({
--    collection: 'payload-preferences',
--    depth: 0,
--    limit: 1,
--    where: {
--      and: [{
--        key: {
--          equals: preferencesKey
--        }
--      }, {
--        'user.relationTo': {
--          equals: user.collection
--        }
--      }, {
--        'user.value': {
--          equals: user.id
--        }
--      }]
--    }
--  }).then(res => res.docs[0]?.value);
-+  const preferences = (await getPreferences(`collection-${collectionSlug}`, payload, user.id, user.collection))?.value;
-   const visibleEntities = {
-     collections: payload.config.collections.map(({
-       slug,
 diff --git a/dist/views/List/index.js b/dist/views/List/index.js
 --- a/dist/views/List/index.js
 +++ b/dist/views/List/index.js
@@ -216,3 +176,180 @@ diff --git a/dist/views/List/index.js b/dist/views/List/index.js
    /** Force select image fields for list view thumbnails */
    appendUploadSelectFields({
      collectionConfig,
+diff --git a/dist/elements/DrawerConfigProvider.js b/dist/elements/DrawerConfigProvider.js
+new file mode 100644
+--- /dev/null
++++ b/dist/elements/DrawerConfigProvider.js
+@@ -0,0 +1,13 @@
++'use client';
++import { ConfigProvider, useConfig } from '@payloadcms/ui';
++import { createElement, useMemo } from 'react';
++
++// Extend just this drawer's context. Nested drawers retain the parent's active schema.
++export function DrawerConfigProvider({ children, collection }) {
++  const { config } = useConfig();
++  const extendedConfig = useMemo(() => ({
++    ...config,
++    collections: config.collections.map(entry => entry.slug === collection.slug ? collection : entry)
++  }), [config, collection]);
++  return createElement(ConfigProvider, { config: extendedConfig }, children);
++}
+diff --git a/dist/layouts/Root/index.js b/dist/layouts/Root/index.js
+--- a/dist/layouts/Root/index.js
++++ b/dist/layouts/Root/index.js
+@@ -1,4 +1,5 @@
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++import { scopeClientConfig } from '../../utilities/scopeClientConfig.js';
+ import { rtlLanguages } from '@payloadcms/translations';
+ import { ProgressBar, RootProvider } from '@payloadcms/ui';
+ import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
+@@ -111,7 +112,7 @@
+       })
+     }), /*#__PURE__*/_jsxs("body", {
+       children: [/*#__PURE__*/_jsxs(RootProvider, {
+-        config: clientConfig,
++        config: userWithReadAccess ? scopeClientConfig(clientConfig) : clientConfig,
+         dateFNSKey: req.i18n.dateFNSKey,
+         fallbackLang: config.i18n.fallbackLanguage,
+         isNavOpen: navPrefs?.open ?? true,
+diff --git a/dist/utilities/scopeClientConfig.js b/dist/utilities/scopeClientConfig.js
+new file mode 100644
+--- /dev/null
++++ b/dist/utilities/scopeClientConfig.js
+@@ -0,0 +1,19 @@
++// Scope only the serializable client config. Payload's server-side config is cached by language.
++import { flattenTopLevelFields } from 'payload/shared';
++export function scopeClientConfig(config, collectionSlug, globalSlug) {
++  return {
++    ...config,
++    collections: config.collections.map(collection => {
++      if (collection.slug === collectionSlug) return collection;
++      // Relationship controls can render titles before the target's edit form is opened.
++      const titleField = collection.admin?.useAsTitle || 'id';
++      const fields = flattenTopLevelFields(collection.fields).filter(field =>
++        field.name === 'id' || field.name === titleField
++      );
++      return { ...collection, fields };
++    }),
++    globals: config.globals.map(global =>
++      global.slug === globalSlug ? global : { ...global, fields: [] }
++    )
++  };
++}
+diff --git a/dist/views/Document/handleServerFunction.js b/dist/views/Document/handleServerFunction.js
+--- a/dist/views/Document/handleServerFunction.js
++++ b/dist/views/Document/handleServerFunction.js
+@@ -1,3 +1,5 @@
++import { createElement } from 'react';
++import { DrawerConfigProvider } from '../../elements/DrawerConfigProvider.js';
+ import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
+ import { canAccessAdmin, isEntityHidden } from 'payload';
+ import { applyLocaleFiltering } from 'payload/shared';
+@@ -126,9 +128,14 @@
+     versions,
+     viewType: 'document'
+   });
++  const collection = drawerSlug && permissions?.collections?.[collectionSlug]?.[docID == null ? "create" : "read"]
++    ? clientConfig.collections.find(entry => entry.slug === collectionSlug)
++    : undefined;
+   return {
+     data,
+-    Document,
++    Document: collection && Document
++      ? createElement(DrawerConfigProvider, { collection }, Document)
++      : Document,
+     preferences
+   };
+ };
+diff --git a/dist/views/List/handleServerFunction.js b/dist/views/List/handleServerFunction.js
+--- a/dist/views/List/handleServerFunction.js
++++ b/dist/views/List/handleServerFunction.js
+@@ -1,6 +1,9 @@
++import { createElement } from 'react';
++import { DrawerConfigProvider } from '../../elements/DrawerConfigProvider.js';
+ import { getClientConfig } from '@payloadcms/ui/utilities/getClientConfig';
+ import { canAccessAdmin, isEntityHidden, UnauthorizedError } from 'payload';
+ import { applyLocaleFiltering } from 'payload/shared';
++import { getPreferences } from '../../utilities/getPreferences.js';
+ import { renderListView } from './index.js';
+ export const renderListHandler = async args => {
+   const {
+@@ -46,27 +49,7 @@
+     config,
+     req
+   });
+-  const preferencesKey = `collection-${collectionSlug}`;
+-  const preferences = await payload.find({
+-    collection: 'payload-preferences',
+-    depth: 0,
+-    limit: 1,
+-    where: {
+-      and: [{
+-        key: {
+-          equals: preferencesKey
+-        }
+-      }, {
+-        'user.relationTo': {
+-          equals: user.collection
+-        }
+-      }, {
+-        'user.value': {
+-          equals: user.id
+-        }
+-      }]
+-    }
+-  }).then(res => res.docs[0]?.value);
++  const preferences = (await getPreferences(`collection-${collectionSlug}`, payload, user.id, user.collection))?.value;
+   const visibleEntities = {
+     collections: payload.config.collections.map(({
+       slug,
+@@ -124,8 +107,13 @@
+     user: userWithReadAccess,
+     viewType: 'list'
+   });
++  const collection = drawerSlug && permissions?.collections?.[collectionSlug]?.["read"]
++    ? clientConfig.collections.find(entry => entry.slug === collectionSlug)
++    : undefined;
+   return {
+-    List,
++    List: collection && List
++      ? createElement(DrawerConfigProvider, { collection }, List)
++      : List,
+     preferences
+   };
+ };
+diff --git a/dist/views/Root/index.js b/dist/views/Root/index.js
+--- a/dist/views/Root/index.js
++++ b/dist/views/Root/index.js
+@@ -1,4 +1,5 @@
+ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
++import { scopeClientConfig } from '../../utilities/scopeClientConfig.js';
+ import { PageConfigProvider } from '@payloadcms/ui';
+ import { RenderServerComponent } from '@payloadcms/ui/elements/RenderServerComponent';
+ import { getVisibleEntities } from '@payloadcms/ui/shared';
+@@ -228,11 +229,15 @@
+   const visibleEntities = getVisibleEntities({
+     req
+   });
++  // Unclassified custom views may depend on several schemas. Keep their full config.
++  const scopedConfig = userWithReadAccess && ['dashboard', 'document', 'list'].includes(viewType)
++    ? scopeClientConfig(clientConfig, collectionConfig?.slug, globalConfig?.slug)
++    : clientConfig;
+   const folderID = routeParams.folderID;
+   const RenderedView = RenderServerComponent({
+     clientProps: {
+       browseByFolderSlugs,
+-      clientConfig,
++      clientConfig: scopedConfig,
+       collectionSlug: collectionConfig?.slug,
+       docID: routeParams.id,
+       documentSubViewType,
+@@ -279,7 +284,7 @@
+     }
+   });
+   return /*#__PURE__*/_jsxs(PageConfigProvider, {
+-    config: clientConfig,
++    config: scopedConfig,
+     children: [!templateType && /*#__PURE__*/_jsx(React.Fragment, {
+       children: RenderedView
+     }), templateType === 'minimal' && /*#__PURE__*/_jsx(MinimalTemplate, {
