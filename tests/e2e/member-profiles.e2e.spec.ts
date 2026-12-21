@@ -324,7 +324,9 @@ test('opens a member profile from account and publishes the automatically create
   await login({ page, user: profileCreatorUser })
   await page.goto('/admin/account')
 
-  await expect(page.locator('aside nav #nav-profile [data-icon-name="profile-card"]')).toBeVisible()
+  const navigation = page.locator('aside nav')
+  await expect(navigation.getByText('Konto', { exact: true })).toHaveCount(0)
+  await expect(navigation.getByText('Wizytówka', { exact: true })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Wizytówka publiczna' })).toBeVisible()
   await page.locator('.wkf-user-menu__trigger').click()
   const menuItems = page.locator('.wkf-user-menu__popup').locator('a, button')

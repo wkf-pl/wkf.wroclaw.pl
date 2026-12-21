@@ -27,8 +27,7 @@ const additionalNavigationIcons = [
   'homepage-sections',
   'footer',
   'page-templates',
-  'account',
-  'profile',
+  'user-guide',
 ]
 
 describe('admin navigation icons', () => {
@@ -51,13 +50,12 @@ describe('admin navigation icons', () => {
     )
   })
 
-  it('adds icons to entities, account and profile links', () => {
+  it('adds icons to entities and the user guide link', () => {
     const navigationSource = readFileSync('src/components/admin/AdminNavClient.tsx', 'utf8')
 
     expect(navigationSource).toContain('iconName={slug}')
-    expect(navigationSource).toContain('iconName="account"')
-    expect(navigationSource).toContain('iconName="profile"')
-    expect(navigationSource).toContain('{iconName ? <AdminNavIcon name={iconName} /> : null}')
+    expect(navigationSource).toContain('<AdminNavIcon name="user-guide" />')
+    expect(navigationSource).toContain('<AdminNavIcon name={iconName} />')
   })
 
   it('uses theme-specific icon colors', () => {
