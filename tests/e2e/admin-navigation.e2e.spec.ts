@@ -38,6 +38,7 @@ test('searches the events list while typing and by the linked venue name', async
 })
 
 test('groups editor navigation with the intended labels and order', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 900 })
   await login({ page, user: editorTestUser })
 
   const navigation = page.locator('aside nav')
@@ -64,7 +65,7 @@ test('groups editor navigation with the intended labels and order', async ({ pag
   ).toHaveText(['Podstawowe', 'Nagłówek', 'Hero', 'Treści', 'Stopka'])
 
   await expect(
-    navigation.getByRole('button', { name: 'Administracja' }).locator('..').locator('a'),
+    navigation.getByRole('button', { name: 'Serwis', exact: true }).locator('..').locator('a'),
   ).toHaveText(['Aliasy adresów'])
   for (const [link, icon] of Object.entries({
     'global-footer': 'footer',
@@ -82,7 +83,19 @@ test('groups editor navigation with the intended labels and order', async ({ pag
     navigation.locator('#nav-global-homepage-sections [data-icon-name="document"]'),
   ).toBeVisible()
   const groupLabels = await navigation.locator('.nav-group__label').allTextContents()
-  expect(groupLabels).toEqual(['Treści', 'Klubowe', 'Strona główna', 'Administracja', 'Użytkownik'])
+  expect(groupLabels).toEqual(['Treści', 'Klubowe', 'Strona główna', 'Serwis', 'Pomoc'])
+  const guideLink = navigation
+    .getByRole('button', { name: 'Pomoc', exact: true })
+    .locator('..')
+    .getByRole('link', { name: 'Instrukcja obsługi', exact: true })
+  await expect(guideLink).toHaveAttribute('href', '/instrukcja-panelu')
+  await expect(guideLink).toHaveAttribute('target', '_blank')
+
+  // The actual alias is configured by the administrator after deployment.
+  await page.context().route('**/instrukcja-panelu', (route) => route.fulfill({ body: 'Guide' }))
+  const [guidePage] = await Promise.all([page.context().waitForEvent('page'), guideLink.click()])
+  await expect(guidePage).toHaveURL('/instrukcja-panelu')
+  await guidePage.close()
 })
 
 test('shows the tag group column and aligns it with the name in the tag editor', async ({
@@ -147,27 +160,21 @@ test('shows the tag group column and aligns it with the name in the tag editor',
   }
 })
 
-test('groups administrator navigation under Administracja', async ({ page }) => {
+test('groups administrator navigation under Serwis and Użytkownicy', async ({ page }) => {
   await login({ page, user: administratorTestUser })
 
   const navigation = page.locator('aside nav')
 
   await expect(
-    navigation.getByRole('button', { name: 'Administracja' }).locator('..').locator('a'),
-  ).toHaveText([
-    'Szablony stron',
-    'Szablony widoków listingu',
-    'Użytkownicy',
-    'Grupy użytkowników',
-    'Role',
-    'Rejestr zmian haseł',
-    'Powiadomienie administracyjne',
-  ])
+    navigation.getByRole('button', { name: 'Serwis', exact: true }).locator('..').locator('a'),
+  ).toHaveText(['Szablony stron', 'Szablony widoków listingu', 'Powiadomienie administracyjne'])
+  await expect(
+    navigation.getByRole('button', { name: 'Użytkownicy', exact: true }).locator('..').locator('a'),
+  ).toHaveText(['Użytkownicy', 'Grupy użytkowników', 'Role', 'Rejestr zmian haseł'])
   await expect(navigation.getByRole('button', { name: 'Klubowe' }).locator('..')).toContainText(
     'Wizytówki klubowiczów',
   )
   for (const [link, icon] of Object.entries({
-    account: 'profile',
     'listing-views': 'listing-template',
     'member-profiles': 'profile-card',
     'page-templates': 'template',
@@ -178,7 +185,7 @@ test('groups administrator navigation under Administracja', async ({ page }) => 
   }
   const groupLabels = await navigation.locator('.nav-group__label').allTextContents()
 
-  expect(groupLabels).toEqual(['Klubowe', 'Administracja', 'Użytkownik'])
+  expect(groupLabels).toEqual(['Klubowe', 'Serwis', 'Użytkownicy', 'Pomoc'])
 })
 
 test('shows accessible collections on the administration dashboard', async ({ page }) => {

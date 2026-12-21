@@ -2,7 +2,6 @@ import { RasterIcon } from '@/components/RasterIcon'
 import type { RasterIconName } from '@/modules/icons/icon-registry'
 
 const adminIconNames: Record<string, RasterIconName> = {
-  account: 'profile',
   'content-audit-log': 'eye',
   topics: 'category',
   'tag-groups': 'tags',
@@ -21,11 +20,11 @@ const adminIconNames: Record<string, RasterIconName> = {
   pages: 'document',
   partners: 'partner',
   posts: 'blog-post',
-  profile: 'profile-card',
   roles: 'roles',
   'site-settings': 'settings',
   tags: 'tag',
   'user-groups': 'user-group',
+  'user-guide': 'document',
   users: 'user',
   'url-aliases': 'alias',
 }

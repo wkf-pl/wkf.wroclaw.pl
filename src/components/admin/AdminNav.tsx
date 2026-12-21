@@ -11,7 +11,14 @@ import { AdminNavClient } from './AdminNavClient'
 import { AdminNavHamburger, AdminNavWrapper } from './AdminNavChrome'
 
 const baseClass = 'nav'
-const desiredGroupOrder = ['Treści', 'Klubowe', 'Strona główna', 'Administracja']
+const desiredGroupOrder = ['Treści', 'Klubowe', 'Strona główna', 'Serwis', 'Użytkownicy']
+const siteNavigationSlugs = new Set([
+  'page-templates',
+  'listing-views',
+  'url-aliases',
+  'content-audit-log',
+  'admin-notice',
+])
 
 export type AdminNavProperties = {
   req?: PayloadRequest
@@ -60,11 +67,26 @@ export async function AdminNav(properties: AdminNavProperties) {
     i18n,
   )
 
+  const sidebarGroups = groups.flatMap((group) => {
+    if (group.label !== 'Administracja') return [group]
+
+    return [
+      {
+        label: 'Serwis',
+        entities: group.entities.filter(({ slug }) => siteNavigationSlugs.has(slug)),
+      },
+      {
+        label: 'Użytkownicy',
+        entities: group.entities.filter(({ slug }) => !siteNavigationSlugs.has(slug)),
+      },
+    ].filter(({ entities }) => entities.length > 0)
+  })
+
   const orderedGroups = desiredGroupOrder.flatMap((label) => {
-    const group = groups.find((candidate) => candidate.label === label)
+    const group = sidebarGroups.find((candidate) => candidate.label === label)
     return group ? [group] : []
   })
-  const remainingGroups = groups.filter((group) => !desiredGroupOrder.includes(group.label))
+  const remainingGroups = sidebarGroups.filter((group) => !desiredGroupOrder.includes(group.label))
   const navPreferences = await getNavPreferences(_req)
   const logoutComponent = RenderServerComponent({
     clientProps: { documentSubViewType, viewType },
