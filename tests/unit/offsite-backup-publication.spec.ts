@@ -199,7 +199,11 @@ printf '%s\n' "$@" >"$MOCK_DOCKER_ARGUMENTS"
     })
 
     expect(result.exitCode).toBe(28)
-    expect(result.stdout).toContain(`WKF_OFFSITE_BACKUP_CAPTURE_READY ${backupName}`)
+    expect(
+      result.stdout
+        .split('\n')
+        .filter((line) => line === `WKF_OFFSITE_BACKUP_CAPTURE_READY ${backupName}`),
+    ).toHaveLength(2)
     expect(readFileSync(approvalTrace, 'utf8').trim().split('\n')).toEqual([
       'waiting',
       'approved',

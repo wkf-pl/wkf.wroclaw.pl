@@ -206,12 +206,15 @@ jq --null-input \
 ssh-keygen -Y sign -q -f "$signing_private_key_file" -n wkf-production-backup-storage "$storage_manifest_path"
 
 if [[ -n "${BACKUP_PUBLICATION_URL:-}" ]]; then
-  printf 'WKF_OFFSITE_BACKUP_CAPTURE_READY %s\n' "$backup_name"
-
   # The workflow exposes this run's approval endpoint only after confirming capture and restoring traffic.
+  # Repeat the signal because the Azure console stream can withhold the last line.
   publication_deadline=$((SECONDS + 900))
-  until [[ "$(curl --disable --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
-    "$BACKUP_PUBLICATION_URL")" == 200 ]]; do
+  while true; do
+    printf 'WKF_OFFSITE_BACKUP_CAPTURE_READY %s\n' "$backup_name"
+    if [[ "$(curl --disable --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+      "$BACKUP_PUBLICATION_URL")" == 200 ]]; then
+      break
+    fi
     if ((SECONDS >= publication_deadline)); then
       echo 'Off-site publication was not authorized before the deadline.' >&2
       exit 1
