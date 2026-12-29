@@ -161,6 +161,7 @@ upload_file=''
 output_file=''
 remote_url=''
 approval_url=''
+verbose=false
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --config | --connect-timeout | --max-time | --proto | --retry | --retry-delay)
@@ -173,6 +174,10 @@ while [ "$#" -gt 0 ]; do
     --output)
       output_file="$2"
       shift 2
+      ;;
+    --verbose)
+      verbose=true
+      shift
       ;;
     ftp://*)
       remote_url="$1"
@@ -204,6 +209,13 @@ if [ -z "$remote_url" ]; then
   exit 4
 fi
 if [ -n "\${MOCK_FTPS_FAIL_PATTERN:-}" ] && printf '%s' "$remote_path" | grep --quiet "$MOCK_FTPS_FAIL_PATTERN"; then
+  if [ "$verbose" = true ]; then
+    printf '%s\\n' \\
+      "> PASS $FTPS_PASSWORD" \\
+      "< 230 Authentication accepted for $FTPS_PASSWORD" \\
+      "> STOR \${remote_path##*/}" \\
+      '< 451 Requested action aborted: local error in processing.' >&2
+  fi
   exit "\${MOCK_FTPS_EXIT_CODE:-12}"
 fi
 remote_file="$MOCK_FTPS_DIRECTORY/$remote_path"
