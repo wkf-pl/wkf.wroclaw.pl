@@ -25,6 +25,7 @@ jobs:
     environment: prod-backup
     env:
       AGE_RECIPIENT: ${{ vars.OFFSITE_BACKUP_AGE_RECIPIENT }}
+      BACKUP_JOB_NAME: wkf-backup-${{ github.run_id }}-${{ github.run_attempt }}
       BACKUP_QUOTA_GB: ${{ vars.OFFSITE_BACKUP_QUOTA_GB }}
       BACKUP_SIGNING_PRIVATE_KEY: ${{ secrets.OFFSITE_BACKUP_SIGNING_PRIVATE_KEY }}
       FTPS_HOST: ${{ vars.OFFSITE_BACKUP_FTPS_HOST }}
@@ -90,11 +91,10 @@ jobs:
             echo "source_sha=$qualified_source_sha"
           } >>"$GITHUB_OUTPUT"
 
-      - name: Check out staging-qualified source
+      - name: Check out backup workflow source
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
-          ref: ${{ steps.qualified-staging.outputs.source_sha }}
 
       - name: Validate staging-qualified source
         env:
@@ -103,6 +103,10 @@ jobs:
           git fetch --no-tags origin master
           if ! git merge-base --is-ancestor "$QUALIFIED_SOURCE_SHA" origin/master; then
             echo 'The latest successful staging deployment is not an ancestor of current master.' >&2
+            exit 1
+          fi
+          if ! git grep -q -F 'WKF_OFFSITE_BACKUP_CAPTURE_READY' "$QUALIFIED_SOURCE_SHA" -- scripts/operations/backup-offsite.sh; then
+            echo 'Deploy the capture-aware operations image to staging before running this backup.' >&2
             exit 1
           fi
 
@@ -140,7 +144,16 @@ jobs:
           OPERATIONS_IMAGE_DIGEST="$qualified_operations_image_digest"
           az acr repository show --name "$registry_name" --image "wkf-operations@${OPERATIONS_IMAGE_DIGEST}" --output none
           registry_server="$(az acr show --name "$registry_name" --query loginServer --output tsv)"
-          active_revision="$(az containerapp revision list --resource-group "$resource_group" --name "$application_name" --query 'sort_by([?properties.active], &properties.createdTime)[-1].name' --output tsv)"
+          maintenance_digest="$(az acr repository show --name "$registry_name" --image "wkf-staging-ingress:$QUALIFIED_SOURCE_SHA" --query digest --output tsv)"
+          if [[ ! "$maintenance_digest" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo 'The staging-qualified maintenance image did not resolve to an immutable digest.' >&2
+            exit 1
+          fi
+          active_revision="$(az containerapp revision list --resource-group "$resource_group" --name "$application_name" --query '[?properties.active && properties.trafficWeight == `100`].name | [0]' --output tsv)"
+          if [[ -z "$active_revision" ]]; then
+            echo 'No active production revision serves all traffic.' >&2
+            exit 1
+          fi
           application_image="$(az containerapp revision show --resource-group "$resource_group" --name "$application_name" --revision "$active_revision" --query "properties.template.containers[?name=='application'] | [0].image" --output tsv)"
           source_sha="$(az containerapp revision show --resource-group "$resource_group" --name "$application_name" --revision "$active_revision" --query "properties.template.containers[?name=='application'] | [0].env[?name=='DEPLOYED_SOURCE_SHA'] | [0].value" --output tsv)"
           environment_id="$(az containerapp env show --resource-group "$resource_group" --name wkf-prod --query id --output tsv)"
@@ -169,24 +182,25 @@ jobs:
 
           {
             echo "active_revision=$active_revision"
-            echo "application_fqdn=$application_fqdn"
             echo "application_image=$application_image"
             echo "backup_name=$backup_name"
             echo "environment_id=$environment_id"
+            echo "maintenance_image=$registry_server/wkf-staging-ingress@$maintenance_digest"
             echo "operations_identity_client_id=$operations_identity_client_id"
             echo "operations_identity_id=$operations_identity_id"
             echo "operations_image=${registry_server}/wkf-operations@${OPERATIONS_IMAGE_DIGEST}"
             echo "operations_source_sha=$QUALIFIED_SOURCE_SHA"
             echo "postgres_fqdn=$postgres_fqdn"
+            echo "publication_url=https://${application_fqdn%%.*}---$BACKUP_JOB_NAME.${application_fqdn#*.}/_ingress/ready"
             echo "production_media_url=https://${production_storage_name}.blob.core.windows.net/media"
             echo "registry_identity_id=$registry_identity_id"
             echo "registry_server=$registry_server"
             echo "source_sha=$source_sha"
           } >>"$GITHUB_OUTPUT"
 
-      - name: Quiesce production and create encrypted backup
+      - name: Prepare the Azure backup job
+        id: prepare-job
         env:
-          ACTIVE_REVISION: ${{ steps.resources.outputs.active_revision }}
           APPLICATION_IMAGE: ${{ steps.resources.outputs.application_image }}
           BACKUP_NAME: ${{ steps.resources.outputs.backup_name }}
           ENVIRONMENT_ID: ${{ steps.resources.outputs.environment_id }}
@@ -194,115 +208,166 @@ jobs:
           OPERATIONS_IDENTITY_ID: ${{ steps.resources.outputs.operations_identity_id }}
           OPERATIONS_IMAGE: ${{ steps.resources.outputs.operations_image }}
           POSTGRES_FQDN: ${{ steps.resources.outputs.postgres_fqdn }}
+          PUBLICATION_URL: ${{ steps.resources.outputs.publication_url }}
           PRODUCTION_MEDIA_URL: ${{ steps.resources.outputs.production_media_url }}
           REGISTRY_IDENTITY_ID: ${{ steps.resources.outputs.registry_identity_id }}
           REGISTRY_SERVER: ${{ steps.resources.outputs.registry_server }}
           SOURCE_SHA: ${{ steps.resources.outputs.source_sha }}
         run: |
-          resource_group='rg-wkf-prod'
-          application_name='wkf-prod'
-          job_name='wkf-prod-offsite-backup'
-          deployment_name='wkf-prod-offsite-backup'
-          application_deactivated=false
-
-          reactivate_application() {
-            bash scripts/ensure-containerapp-revision-active.sh "$resource_group" "$application_name" "$ACTIVE_REVISION"
-          }
-          cleanup() {
-            local operation_status=$?
-            trap - EXIT INT TERM
-            az containerapp job delete --resource-group "$resource_group" --name "$job_name" --yes --output none >/dev/null 2>&1 || true
-            az deployment group delete --resource-group "$resource_group" --name "$deployment_name" >/dev/null 2>&1 || true
-            if [[ "$application_deactivated" == 'true' ]]; then
-              reactivate_application || operation_status=1
-            fi
-            exit "$operation_status"
-          }
-          trap cleanup EXIT INT TERM
+          if [[ "$(curl --silent --max-time 10 --output /dev/null --write-out '%{http_code}' "$PUBLICATION_URL")" == 200 ]]; then
+            echo 'The publication approval endpoint is already reachable.' >&2
+            exit 1
+          fi
 
           encoded_password="$(printf '%s' "$POSTGRES_BACKUP_PASSWORD" | jq --slurp --raw-input --raw-output @uri)"
           database_url="postgresql://wkf_backup:${encoded_password}@${POSTGRES_FQDN}:5432/wkf?sslmode=require"
 
           az deployment group create \
-            --name "$deployment_name" \
-            --resource-group "$resource_group" \
+            --name "$BACKUP_JOB_NAME" \
+            --resource-group rg-wkf-prod \
             --template-file infra/azure/offsite-backup-job.bicep \
-            --parameters ageRecipient="$AGE_RECIPIENT" backupName="$BACKUP_NAME" containerAppEnvironmentId="$ENVIRONMENT_ID" databaseUrl="$database_url" deployedSourceSha="$SOURCE_SHA" ftpsHost="$FTPS_HOST" ftpsPassword="$FTPS_PASSWORD" ftpsPort="$FTPS_PORT" ftpsRemoteRoot="$FTPS_REMOTE_ROOT" ftpsUser="$FTPS_USER" imageReference="$OPERATIONS_IMAGE" manifestSigningPrivateKey="$BACKUP_SIGNING_PRIVATE_KEY" operationsIdentityClientId="$OPERATIONS_IDENTITY_CLIENT_ID" operationsIdentityId="$OPERATIONS_IDENTITY_ID" productionImageReference="$APPLICATION_IMAGE" productionMediaContainerUrl="$PRODUCTION_MEDIA_URL" registryIdentityId="$REGISTRY_IDENTITY_ID" registryServer="$REGISTRY_SERVER" \
+            --parameters \
+              ageRecipient="$AGE_RECIPIENT" \
+              backupName="$BACKUP_NAME" \
+              backupPublicationUrl="$PUBLICATION_URL" \
+              containerAppEnvironmentId="$ENVIRONMENT_ID" \
+              databaseUrl="$database_url" \
+              deployedSourceSha="$SOURCE_SHA" \
+              ftpsHost="$FTPS_HOST" \
+              ftpsPassword="$FTPS_PASSWORD" \
+              ftpsPort="$FTPS_PORT" \
+              ftpsRemoteRoot="$FTPS_REMOTE_ROOT" \
+              ftpsUser="$FTPS_USER" \
+              imageReference="$OPERATIONS_IMAGE" \
+              jobName="$BACKUP_JOB_NAME" \
+              manifestSigningPrivateKey="$BACKUP_SIGNING_PRIVATE_KEY" \
+              operationsIdentityClientId="$OPERATIONS_IDENTITY_CLIENT_ID" \
+              operationsIdentityId="$OPERATIONS_IDENTITY_ID" \
+              productionImageReference="$APPLICATION_IMAGE" \
+              productionMediaContainerUrl="$PRODUCTION_MEDIA_URL" \
+              registryIdentityId="$REGISTRY_IDENTITY_ID" \
+              registryServer="$REGISTRY_SERVER" \
             --output none
 
-          az containerapp revision deactivate --resource-group "$resource_group" --revision "$ACTIVE_REVISION" --output none
-          application_deactivated=true
-          replica_deadline=$((SECONDS + 120))
-          replica_count='unknown'
-          while ((SECONDS < replica_deadline)); do
-            if ! replica_count="$(az containerapp replica list --resource-group "$resource_group" --name "$application_name" --revision "$ACTIVE_REVISION" --query 'length(@)' --output tsv)"; then
-              sleep 5
-              continue
-            fi
-            if [[ "$replica_count" == '0' ]]; then
-              break
-            fi
-            sleep 5
-          done
-          if [[ "$replica_count" != '0' ]]; then
-            echo 'Production did not become quiescent before the backup deadline.' >&2
-            exit 1
-          fi
-
-          execution_name="$(az containerapp job start --resource-group "$resource_group" --name "$job_name" --query name --output tsv)"
-          deadline=$((SECONDS + 7200))
-          status='Unknown'
-          while ((SECONDS < deadline)); do
-            status="$(az containerapp job execution show --resource-group "$resource_group" --name "$job_name" --job-execution-name "$execution_name" --query properties.status --output tsv)"
-            case "$status" in
-              Succeeded) break ;;
-              Failed | Stopped | Degraded)
-                echo "Off-site backup failed with status $status." >&2
-                exit 1
-                ;;
-            esac
-            sleep 10
-          done
-          if [[ "$status" != 'Succeeded' ]]; then
-            echo 'Off-site backup did not finish within two hours.' >&2
-            exit 1
-          fi
-
-          az containerapp job delete --resource-group "$resource_group" --name "$job_name" --yes --output none
-          az deployment group delete --resource-group "$resource_group" --name "$deployment_name"
-          reactivate_application
-          application_deactivated=false
-          trap - EXIT INT TERM
-
-      - name: Ensure production is active and verify routes
-        if: ${{ always() && steps.resources.outcome == 'success' }}
+      - name: Serve maintenance and capture PostgreSQL and Blob Storage
+        id: capture
+        timeout-minutes: 40
         env:
           ACTIVE_REVISION: ${{ steps.resources.outputs.active_revision }}
-          APPLICATION_FQDN: ${{ steps.resources.outputs.application_fqdn }}
           BACKUP_NAME: ${{ steps.resources.outputs.backup_name }}
+          MAINTENANCE_IMAGE_REFERENCE: ${{ steps.resources.outputs.maintenance_image }}
+        run: bash scripts/deployment/production-backup.sh capture
+
+      - name: Renew Azure login for production recovery
+        if: ${{ always() && steps.prepare-job.outcome == 'success' }}
+        uses: azure/login@v2
+        env:
+          AZURE_LOGIN_PRE_CLEANUP: 'true'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+
+      - name: Restore and verify public production traffic
+        id: restore
+        if: ${{ always() && steps.prepare-job.outcome == 'success' }}
+        env:
+          ACTIVE_REVISION: ${{ steps.resources.outputs.active_revision }}
+        run: bash scripts/deployment/production-backup.sh restore
+
+      - name: Authorize off-site publication
+        id: authorize-publication
+        if: ${{ steps.capture.outcome == 'success' && steps.restore.outcome == 'success' }}
+        run: |
+          # This per-run URL stays closed if capture or production recovery fails.
+          az containerapp revision label add --resource-group rg-wkf-prod --name wkf-prod \
+            --revision "wkf-prod--maintenance-$BACKUP_JOB_NAME" --label "$BACKUP_JOB_NAME" --output none
+
+      - name: Wait for off-site publication
+        if: ${{ steps.authorize-publication.outcome == 'success' }}
+        env:
+          AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+          AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+          BACKUP_NAME: ${{ steps.resources.outputs.backup_name }}
+          EXECUTION_NAME: ${{ steps.capture.outputs.execution_name }}
           OPERATIONS_SOURCE_SHA: ${{ steps.resources.outputs.operations_source_sha }}
         run: |
-          resource_group='rg-wkf-prod'
-          application_name='wkf-prod'
-          bash scripts/ensure-containerapp-revision-active.sh "$resource_group" "$application_name" "$ACTIVE_REVISION"
+          renew_azure_login() {
+            local assertion
+            assertion="$(curl --fail --silent --show-error --max-time 15 \
+              --header "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+              "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=api%3A%2F%2FAzureADTokenExchange" | jq --raw-output --exit-status .value)" || return 1
+            echo "::add-mask::$assertion"
+            az login --service-principal --username "$AZURE_CLIENT_ID" --tenant "$AZURE_TENANT_ID" \
+              --federated-token "$assertion" --output none || return 1
+            az account set --subscription "$AZURE_SUBSCRIPTION_ID"
+          }
 
-          deadline=$((SECONDS + 600))
+          deadline=$((SECONDS + 7200))
           while ((SECONDS < deadline)); do
-            health="$(curl --silent --output /dev/null --write-out '%{http_code}' "https://${APPLICATION_FQDN}/api/health" || true)"
-            live="$(curl --silent --output /dev/null --write-out '%{http_code}' "https://${APPLICATION_FQDN}/api/health/live" || true)"
-            root="$(curl --silent --output /dev/null --write-out '%{http_code}' "https://${APPLICATION_FQDN}/" || true)"
-            admin="$(curl --silent --output /dev/null --write-out '%{http_code}' "https://${APPLICATION_FQDN}/admin" || true)"
-            if [[ "$health" == '200' && "$live" == '200' && "$root" == '200' && "$admin" == '200' ]]; then
-              {
-                echo '## Off-site production backup'
-                echo
-                echo "Published: \`$BACKUP_NAME\`"
-                echo "Staging-qualified operations source: \`$OPERATIONS_SOURCE_SHA\`"
-                echo "Production checks: health=$health live=$live root=$root admin=$admin"
-              } >>"$GITHUB_STEP_SUMMARY"
-              exit 0
+            if ! status="$(timeout 25s az containerapp job execution show --resource-group rg-wkf-prod \
+              --name "$BACKUP_JOB_NAME" --job-execution-name "$EXECUTION_NAME" --query properties.status --output tsv)"; then
+              renew_azure_login || echo 'Azure login renewal failed; retrying publication status.' >&2
+            else
+              case "$status" in
+                Succeeded)
+                  {
+                    echo '## Off-site production backup'
+                    echo
+                    printf 'Published: `%s`.\n' "$BACKUP_NAME"
+                    printf 'Staging-qualified operations source: `%s`.\n' "$OPERATIONS_SOURCE_SHA"
+                    echo 'Production traffic was restored and checked before publication.'
+                  } >>"$GITHUB_STEP_SUMMARY"
+                  exit 0
+                  ;;
+                Failed | Stopped | Degraded)
+                  echo "Off-site publication failed with status $status." >&2
+                  exit 1
+                  ;;
+              esac
             fi
-            sleep 5
+            sleep 10
           done
-          echo 'Production did not pass smoke checks after the backup operation.' >&2
+          echo 'Off-site publication did not finish before the deadline.' >&2
           exit 1
+
+      - name: Renew Azure login for cleanup
+        if: ${{ always() && steps.resources.outcome == 'success' }}
+        uses: azure/login@v2
+        env:
+          AZURE_LOGIN_PRE_CLEANUP: 'true'
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+
+      - name: Clean up backup resources
+        if: ${{ always() && steps.resources.outcome == 'success' }}
+        env:
+          RESTORE_OUTCOME: ${{ steps.restore.outcome }}
+        run: |
+          cleanup_status=0
+          if [[ -n "$(az containerapp job list --resource-group rg-wkf-prod \
+            --query "[?name=='$BACKUP_JOB_NAME'].name | [0]" --output tsv)" ]]; then
+            az containerapp job delete --resource-group rg-wkf-prod --name "$BACKUP_JOB_NAME" --yes --output none || cleanup_status=1
+          fi
+          az deployment group delete --resource-group rg-wkf-prod --name "$BACKUP_JOB_NAME" --output none || cleanup_status=1
+
+          if [[ "$RESTORE_OUTCOME" == 'success' ]]; then
+            label="$(az containerapp show --resource-group rg-wkf-prod --name wkf-prod \
+              --query "properties.configuration.ingress.traffic[?label=='$BACKUP_JOB_NAME'].label | [0]" --output tsv)"
+            if [[ "$label" == "$BACKUP_JOB_NAME" ]]; then
+              az containerapp revision label remove --resource-group rg-wkf-prod --name wkf-prod \
+                --label "$BACKUP_JOB_NAME" --output none || cleanup_status=1
+            fi
+            revision="wkf-prod--maintenance-$BACKUP_JOB_NAME"
+            active_revision="$(az containerapp revision list --resource-group rg-wkf-prod --name wkf-prod \
+              --query "[?properties.active && name=='$revision'].name | [0]" --output tsv)"
+            if [[ "$active_revision" == "$revision" ]]; then
+              az containerapp revision deactivate --resource-group rg-wkf-prod --name wkf-prod \
+                --revision "$revision" --output none || cleanup_status=1
+            fi
+          fi
+
+          exit "$cleanup_status"

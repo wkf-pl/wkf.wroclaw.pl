@@ -52,7 +52,9 @@ temporary_directory="$(mktemp --directory)"
 cleanup() {
   rm --recursive --force -- "$temporary_directory"
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if [[ -n "${BACKUP_SIGNING_PRIVATE_KEY_FILE:-}" ]]; then
   signing_private_key_file="$BACKUP_SIGNING_PRIVATE_KEY_FILE"
@@ -73,6 +75,153 @@ if [[ -z "$expected_public_key" || "$derived_public_key" != "$expected_public_ke
   exit 1
 fi
 signing_key_fingerprint="$(ssh-keygen -lf "$signing_public_key_file" -E sha256 | awk '{ print $2 }')"
+
+manifest_entries="$temporary_directory/blob-entries.jsonl"
+storage_object_entries="$temporary_directory/storage-object-entries.jsonl"
+manifest_path="$temporary_directory/manifest.json"
+backup_directory="$temporary_directory/backup"
+storage_manifest_path="$backup_directory/storage-manifest.json"
+blob_names_path="$temporary_directory/blob-names.txt"
+database_path="$temporary_directory/database.dump"
+blob_path="$temporary_directory/blob"
+database_archive_path="$backup_directory/database.dump.age"
+manifest_archive_path="$backup_directory/manifest.json.age"
+completion_marker_path="$backup_directory/.complete"
+
+: >"$manifest_entries"
+: >"$storage_object_entries"
+mkdir --parents -- "$backup_directory/blobs"
+
+migration_state="$({
+  psql \
+    "$POSTGRES_BACKUP_URL" \
+    --no-align \
+    --quiet \
+    --set ON_ERROR_STOP=1 \
+    --tuples-only \
+    --command 'SELECT COALESCE(json_agg(migration ORDER BY migration.id), '\''[]'\''::json) FROM (SELECT id, name, batch, created_at AS "createdAt", updated_at AS "updatedAt" FROM payload_migrations) migration;'
+} | tr --delete '\n')"
+if ! jq --exit-status 'type == "array"' <<<"$migration_state" >/dev/null; then
+  echo 'Could not capture the Payload migration state as JSON.' >&2
+  exit 1
+fi
+
+pg_dump \
+  --dbname "$POSTGRES_BACKUP_URL" \
+  --format custom \
+  --compress 9 \
+  --no-owner \
+  --no-privileges \
+  --file "$database_path"
+pg_restore --list "$database_path" >/dev/null
+
+database_checksum="$(sha256sum "$database_path" | cut --delimiter ' ' --fields 1)"
+database_size="$(wc --bytes <"$database_path")"
+age --recipient "$AGE_RECIPIENT" --output "$database_archive_path" "$database_path"
+database_ciphertext_checksum="$(sha256sum "$database_archive_path" | cut --delimiter ' ' --fields 1)"
+database_ciphertext_size="$(wc --bytes <"$database_archive_path")"
+rm --force -- "$database_path"
+
+export AZCOPY_AUTO_LOGIN_TYPE=MSI
+export AZCOPY_MSI_CLIENT_ID="$AZURE_STORAGE_IDENTITY_CLIENT_ID"
+
+azcopy list "${PRODUCTION_MEDIA_CONTAINER_URL%/}" --machine-readable --output-type=json \
+  | jq --raw-output 'select(.MessageType == "ListObject") | .MessageContent | fromjson | .Path' \
+  | LC_ALL=C sort --unique >"$blob_names_path"
+
+urlencode() {
+  jq --null-input --raw-output --arg value "$1" '$value | @uri'
+}
+
+blob_count=0
+unique_blob_count=0
+while IFS= read -r blob_name <&3; do
+  [[ -n "$blob_name" ]] || continue
+  rm --force -- "$blob_path"
+  azcopy copy "${PRODUCTION_MEDIA_CONTAINER_URL%/}/$(urlencode "$blob_name")" "$blob_path" --overwrite=true --output-type=text </dev/null
+  clear_checksum="$(sha256sum "$blob_path" | cut --delimiter ' ' --fields 1)"
+  clear_size="$(wc --bytes <"$blob_path")"
+  archive_name="$clear_checksum.age"
+  blob_archive_path="$backup_directory/blobs/$archive_name"
+  if [[ ! -e "$blob_archive_path" ]]; then
+    age --recipient "$AGE_RECIPIENT" --output "$blob_archive_path" "$blob_path"
+    ciphertext_checksum="$(sha256sum "$blob_archive_path" | cut --delimiter ' ' --fields 1)"
+    ciphertext_size="$(wc --bytes <"$blob_archive_path")"
+    jq --compact-output --null-input \
+      --arg archiveFile "blobs/$archive_name" \
+      --arg plaintextSha256 "$clear_checksum" \
+      --argjson plaintextSize "$clear_size" \
+      --arg ciphertextSha256 "$ciphertext_checksum" \
+      --argjson ciphertextSize "$ciphertext_size" \
+      '{archiveFile: $archiveFile, plaintextSha256: $plaintextSha256, plaintextSize: $plaintextSize, ciphertextSha256: $ciphertextSha256, ciphertextSize: $ciphertextSize}' >>"$storage_object_entries"
+    unique_blob_count=$((unique_blob_count + 1))
+  fi
+  jq --compact-output --null-input \
+    --arg archiveFile "blobs/$archive_name" \
+    --arg name "$blob_name" \
+    --arg sha256 "$clear_checksum" \
+    --argjson size "$clear_size" \
+    '{archiveFile: $archiveFile, name: $name, sha256: $sha256, size: $size}' >>"$manifest_entries"
+  blob_count=$((blob_count + 1))
+done 3<"$blob_names_path"
+rm --force -- "$blob_path"
+
+jq --null-input \
+  --arg backupName "$backup_name" \
+  --arg createdAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+  --arg databaseSha256 "$database_checksum" \
+  --argjson databaseSize "$database_size" \
+  --arg deployedSourceSha "$DEPLOYED_SOURCE_SHA" \
+  --arg imageReference "$PRODUCTION_IMAGE_REFERENCE" \
+  --arg operationsImageReference "$OPERATIONS_IMAGE_REFERENCE" \
+  --arg signingKeyFingerprint "$signing_key_fingerprint" \
+  --argjson migrationState "$migration_state" \
+  --argjson blobCount "$blob_count" \
+  --argjson uniqueBlobCount "$unique_blob_count" \
+  --slurpfile blobs "$manifest_entries" \
+  '{formatVersion: 3, backupName: $backupName, createdAt: $createdAt, database: {archiveFile: "database.dump.age", sha256: $databaseSha256, size: $databaseSize}, deployedSourceSha: $deployedSourceSha, imageReference: $imageReference, operationsImageReference: $operationsImageReference, signingKeyFingerprint: $signingKeyFingerprint, migrationState: $migrationState, blobCount: $blobCount, uniqueBlobCount: $uniqueBlobCount, blobs: $blobs}' \
+  >"$manifest_path"
+
+age --recipient "$AGE_RECIPIENT" --output "$manifest_archive_path" "$manifest_path"
+ssh-keygen -Y sign -q -f "$signing_private_key_file" -n wkf-production-backup "$manifest_archive_path"
+rm --force -- "$manifest_path" "$manifest_entries" "$blob_names_path"
+
+manifest_checksum="$(sha256sum "$manifest_archive_path" | cut --delimiter ' ' --fields 1)"
+manifest_size="$(wc --bytes <"$manifest_archive_path")"
+signature_checksum="$(sha256sum "$manifest_archive_path.sig" | cut --delimiter ' ' --fields 1)"
+signature_size="$(wc --bytes <"$manifest_archive_path.sig")"
+
+jq --null-input \
+  --arg backupName "$backup_name" \
+  --arg databaseCiphertextSha256 "$database_ciphertext_checksum" \
+  --argjson databaseCiphertextSize "$database_ciphertext_size" \
+  --arg manifestCiphertextSha256 "$manifest_checksum" \
+  --argjson manifestCiphertextSize "$manifest_size" \
+  --arg manifestSignatureSha256 "$signature_checksum" \
+  --argjson manifestSignatureSize "$signature_size" \
+  --argjson objectCount "$unique_blob_count" \
+  --slurpfile objects "$storage_object_entries" \
+  '{formatVersion: 1, backupName: $backupName, database: {archiveFile: "database.dump.age", ciphertextSha256: $databaseCiphertextSha256, ciphertextSize: $databaseCiphertextSize}, manifest: {archiveFile: "manifest.json.age", ciphertextSha256: $manifestCiphertextSha256, ciphertextSize: $manifestCiphertextSize}, manifestSignature: {archiveFile: "manifest.json.age.sig", ciphertextSha256: $manifestSignatureSha256, ciphertextSize: $manifestSignatureSize}, objectCount: $objectCount, objects: $objects}' \
+  >"$storage_manifest_path"
+ssh-keygen -Y sign -q -f "$signing_private_key_file" -n wkf-production-backup-storage "$storage_manifest_path"
+
+if [[ -n "${BACKUP_PUBLICATION_URL:-}" ]]; then
+  # The workflow exposes this run's approval endpoint only after confirming capture and restoring traffic.
+  # The Azure job log stream can drop the first word of each console line.
+  publication_deadline=$((SECONDS + 900))
+  while true; do
+    printf 'INFO WKF_OFFSITE_BACKUP_CAPTURE_READY %s\n' "$backup_name"
+    if [[ "$(curl --disable --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
+      "$BACKUP_PUBLICATION_URL")" == 200 ]]; then
+      break
+    fi
+    if ((SECONDS >= publication_deadline)); then
+      echo 'Off-site publication was not authorized before the deadline.' >&2
+      exit 1
+    fi
+    sleep 5
+  done
+fi
 
 source "$(dirname -- "${BASH_SOURCE[0]}")/lib/ftps.sh"
 curl_config_file="$temporary_directory/curl.config"
@@ -108,137 +257,15 @@ upload_ftps_file() {
     "${ftps_base_url}${remote_path}"
 }
 
-manifest_entries="$temporary_directory/blob-entries.jsonl"
-storage_object_entries="$temporary_directory/storage-object-entries.jsonl"
-manifest_path="$temporary_directory/manifest.json"
-storage_manifest_path="$temporary_directory/storage-manifest.json"
-blob_names_path="$temporary_directory/blob-names.txt"
-database_path="$temporary_directory/database.dump"
-blob_path="$temporary_directory/blob"
-encrypted_path="$temporary_directory/artifact.age"
-completion_marker_path="$temporary_directory/.complete"
-uploaded_objects_directory="$temporary_directory/uploaded-objects"
+upload_ftps_file "$database_archive_path" "$remote_backup_directory/database.dump.age"
+archive_files="$(jq --raw-output '.objects[].archiveFile' "$storage_manifest_path")"
+while IFS= read -r archive_file; do
+  [[ -n "$archive_file" ]] || continue
+  upload_ftps_file "$backup_directory/$archive_file" "$remote_backup_directory/$archive_file"
+done <<<"$archive_files"
 
-: >"$manifest_entries"
-: >"$storage_object_entries"
-mkdir --parents -- "$uploaded_objects_directory"
-
-migration_state="$({
-  psql \
-    "$POSTGRES_BACKUP_URL" \
-    --no-align \
-    --quiet \
-    --set ON_ERROR_STOP=1 \
-    --tuples-only \
-    --command 'SELECT COALESCE(json_agg(migration ORDER BY migration.id), '\''[]'\''::json) FROM (SELECT id, name, batch, created_at AS "createdAt", updated_at AS "updatedAt" FROM payload_migrations) migration;'
-} | tr --delete '\n')"
-if ! jq --exit-status 'type == "array"' <<<"$migration_state" >/dev/null; then
-  echo 'Could not capture the Payload migration state as JSON.' >&2
-  exit 1
-fi
-
-pg_dump \
-  --dbname "$POSTGRES_BACKUP_URL" \
-  --format custom \
-  --compress 9 \
-  --no-owner \
-  --no-privileges \
-  --file "$database_path"
-pg_restore --list "$database_path" >/dev/null
-
-database_checksum="$(sha256sum "$database_path" | cut --delimiter ' ' --fields 1)"
-database_size="$(wc --bytes <"$database_path")"
-age --recipient "$AGE_RECIPIENT" --output "$encrypted_path" "$database_path"
-database_ciphertext_checksum="$(sha256sum "$encrypted_path" | cut --delimiter ' ' --fields 1)"
-database_ciphertext_size="$(wc --bytes <"$encrypted_path")"
-upload_ftps_file "$encrypted_path" "$remote_backup_directory/database.dump.age"
-rm --force -- "$database_path" "$encrypted_path"
-
-export AZCOPY_AUTO_LOGIN_TYPE=MSI
-export AZCOPY_MSI_CLIENT_ID="$AZURE_STORAGE_IDENTITY_CLIENT_ID"
-
-azcopy list "${PRODUCTION_MEDIA_CONTAINER_URL%/}" --machine-readable --output-type=json \
-  | jq --raw-output 'select(.MessageType == "ListObject") | .MessageContent | fromjson | .Path' \
-  | LC_ALL=C sort --unique >"$blob_names_path"
-
-urlencode() {
-  jq --null-input --raw-output --arg value "$1" '$value | @uri'
-}
-
-blob_count=0
-unique_blob_count=0
-while IFS= read -r blob_name <&3; do
-  [[ -n "$blob_name" ]] || continue
-  rm --force -- "$blob_path" "$encrypted_path"
-  azcopy copy "${PRODUCTION_MEDIA_CONTAINER_URL%/}/$(urlencode "$blob_name")" "$blob_path" --overwrite=true --output-type=text </dev/null
-  clear_checksum="$(sha256sum "$blob_path" | cut --delimiter ' ' --fields 1)"
-  clear_size="$(wc --bytes <"$blob_path")"
-  archive_name="$clear_checksum.age"
-  if [[ ! -e "$uploaded_objects_directory/$clear_checksum" ]]; then
-    age --recipient "$AGE_RECIPIENT" --output "$encrypted_path" "$blob_path"
-    ciphertext_checksum="$(sha256sum "$encrypted_path" | cut --delimiter ' ' --fields 1)"
-    ciphertext_size="$(wc --bytes <"$encrypted_path")"
-    upload_ftps_file "$encrypted_path" "$remote_backup_directory/blobs/$archive_name"
-    jq --compact-output --null-input \
-      --arg archiveFile "blobs/$archive_name" \
-      --arg plaintextSha256 "$clear_checksum" \
-      --argjson plaintextSize "$clear_size" \
-      --arg ciphertextSha256 "$ciphertext_checksum" \
-      --argjson ciphertextSize "$ciphertext_size" \
-      '{archiveFile: $archiveFile, plaintextSha256: $plaintextSha256, plaintextSize: $plaintextSize, ciphertextSha256: $ciphertextSha256, ciphertextSize: $ciphertextSize}' >>"$storage_object_entries"
-    : >"$uploaded_objects_directory/$clear_checksum"
-    unique_blob_count=$((unique_blob_count + 1))
-  fi
-  jq --compact-output --null-input \
-    --arg archiveFile "blobs/$archive_name" \
-    --arg name "$blob_name" \
-    --arg sha256 "$clear_checksum" \
-    --argjson size "$clear_size" \
-    '{archiveFile: $archiveFile, name: $name, sha256: $sha256, size: $size}' >>"$manifest_entries"
-  blob_count=$((blob_count + 1))
-done 3<"$blob_names_path"
-
-jq --null-input \
-  --arg backupName "$backup_name" \
-  --arg createdAt "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  --arg databaseSha256 "$database_checksum" \
-  --argjson databaseSize "$database_size" \
-  --arg deployedSourceSha "$DEPLOYED_SOURCE_SHA" \
-  --arg imageReference "$PRODUCTION_IMAGE_REFERENCE" \
-  --arg operationsImageReference "$OPERATIONS_IMAGE_REFERENCE" \
-  --arg signingKeyFingerprint "$signing_key_fingerprint" \
-  --argjson migrationState "$migration_state" \
-  --argjson blobCount "$blob_count" \
-  --argjson uniqueBlobCount "$unique_blob_count" \
-  --slurpfile blobs "$manifest_entries" \
-  '{formatVersion: 3, backupName: $backupName, createdAt: $createdAt, database: {archiveFile: "database.dump.age", sha256: $databaseSha256, size: $databaseSize}, deployedSourceSha: $deployedSourceSha, imageReference: $imageReference, operationsImageReference: $operationsImageReference, signingKeyFingerprint: $signingKeyFingerprint, migrationState: $migrationState, blobCount: $blobCount, uniqueBlobCount: $uniqueBlobCount, blobs: $blobs}' \
-  >"$manifest_path"
-
-rm --force -- "$encrypted_path"
-age --recipient "$AGE_RECIPIENT" --output "$encrypted_path" "$manifest_path"
-ssh-keygen -Y sign -q -f "$signing_private_key_file" -n wkf-production-backup "$encrypted_path"
-
-upload_ftps_file "$encrypted_path" "$remote_backup_directory/manifest.json.age"
-upload_ftps_file "$encrypted_path.sig" "$remote_backup_directory/manifest.json.age.sig"
-
-manifest_checksum="$(sha256sum "$encrypted_path" | cut --delimiter ' ' --fields 1)"
-manifest_size="$(wc --bytes <"$encrypted_path")"
-signature_checksum="$(sha256sum "$encrypted_path.sig" | cut --delimiter ' ' --fields 1)"
-signature_size="$(wc --bytes <"$encrypted_path.sig")"
-
-jq --null-input \
-  --arg backupName "$backup_name" \
-  --arg databaseCiphertextSha256 "$database_ciphertext_checksum" \
-  --argjson databaseCiphertextSize "$database_ciphertext_size" \
-  --arg manifestCiphertextSha256 "$manifest_checksum" \
-  --argjson manifestCiphertextSize "$manifest_size" \
-  --arg manifestSignatureSha256 "$signature_checksum" \
-  --argjson manifestSignatureSize "$signature_size" \
-  --argjson objectCount "$unique_blob_count" \
-  --slurpfile objects "$storage_object_entries" \
-  '{formatVersion: 1, backupName: $backupName, database: {archiveFile: "database.dump.age", ciphertextSha256: $databaseCiphertextSha256, ciphertextSize: $databaseCiphertextSize}, manifest: {archiveFile: "manifest.json.age", ciphertextSha256: $manifestCiphertextSha256, ciphertextSize: $manifestCiphertextSize}, manifestSignature: {archiveFile: "manifest.json.age.sig", ciphertextSha256: $manifestSignatureSha256, ciphertextSize: $manifestSignatureSize}, objectCount: $objectCount, objects: $objects}' \
-  >"$storage_manifest_path"
-ssh-keygen -Y sign -q -f "$signing_private_key_file" -n wkf-production-backup-storage "$storage_manifest_path"
+upload_ftps_file "$manifest_archive_path" "$remote_backup_directory/manifest.json.age"
+upload_ftps_file "$manifest_archive_path.sig" "$remote_backup_directory/manifest.json.age.sig"
 upload_ftps_file "$storage_manifest_path" "$remote_backup_directory/storage-manifest.json"
 upload_ftps_file "$storage_manifest_path.sig" "$remote_backup_directory/storage-manifest.json.sig"
 

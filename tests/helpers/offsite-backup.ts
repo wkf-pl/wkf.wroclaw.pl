@@ -79,7 +79,13 @@ case "$1" in
       cp "$2" "$MOCK_RESTORE_DIRECTORY/$blob_name"
     else
       blob_name="\${2##*/}"
+      if [ "$blob_name" = "\${MOCK_UNREADABLE_BLOB:-}" ]; then
+        exit 19
+      fi
       cp "$MOCK_BLOB_DIRECTORY/$blob_name" "$3"
+      if [ -n "\${MOCK_CAPTURED_BLOBS:-}" ]; then
+        printf '%s\n' "$blob_name" >>"$MOCK_CAPTURED_BLOBS"
+      fi
     fi
     ;;
   remove)
@@ -154,6 +160,7 @@ set -eu
 upload_file=''
 output_file=''
 remote_url=''
+approval_url=''
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --config | --connect-timeout | --max-time | --proto | --retry | --retry-delay)
@@ -171,16 +178,33 @@ while [ "$#" -gt 0 ]; do
       remote_url="$1"
       shift
       ;;
+    https://backup-approval.test/*)
+      approval_url="$1"
+      shift
+      ;;
     *) shift ;;
   esac
 done
+if [ -n "$approval_url" ]; then
+  if [ -e "$MOCK_APPROVAL_TRACE" ]; then
+    printf '%s\\n' approved >>"$MOCK_APPROVAL_TRACE"
+    printf '200'
+  else
+    printf '%s\\n' waiting >"$MOCK_APPROVAL_TRACE"
+    printf '404'
+  fi
+  exit 0
+fi
+if [ -n "\${MOCK_APPROVAL_TRACE:-}" ]; then
+  printf '%s\\n' upload >>"$MOCK_APPROVAL_TRACE"
+fi
 remote_path="\${remote_url#ftp://}"
 remote_path="\${remote_path#*/}"
 if [ -z "$remote_url" ]; then
   exit 4
 fi
 if [ -n "\${MOCK_FTPS_FAIL_PATTERN:-}" ] && printf '%s' "$remote_path" | grep --quiet "$MOCK_FTPS_FAIL_PATTERN"; then
-  exit 12
+  exit "\${MOCK_FTPS_EXIT_CODE:-12}"
 fi
 remote_file="$MOCK_FTPS_DIRECTORY/$remote_path"
 if [ -n "$upload_file" ]; then

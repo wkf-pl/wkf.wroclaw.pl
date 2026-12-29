@@ -149,6 +149,25 @@ printf '%s\n' "$@" >"$MOCK_DOCKER_ARGUMENTS"
     expect(validationResult.exitCode, validationResult.stderr).toBe(0)
   })
 
+  it('captures every production blob before attempting the first off-site upload', async () => {
+    const fixture = createOffsiteBackupFixture()
+    const capturedBlobs = join(fixture.directory, 'captured-blobs')
+
+    const result = await runOffsiteBackupCommand('bash', ['scripts/operations/backup-offsite.sh'], {
+      ...fixture.environment,
+      MOCK_CAPTURED_BLOBS: capturedBlobs,
+      MOCK_FTPS_EXIT_CODE: '28',
+      MOCK_FTPS_FAIL_PATTERN: '/database.dump.age',
+    })
+
+    expect(result.exitCode).toBe(28)
+    expect(existsSync(capturedBlobs), 'FTPS must run only after capture').toBe(true)
+    expect(readFileSync(capturedBlobs, 'utf8').trim().split('\n')).toEqual([
+      'first.txt',
+      'second.txt',
+    ])
+  })
+
   it('does not publish the completion marker after an incomplete upload', async () => {
     const fixture = createOffsiteBackupFixture()
 
@@ -164,5 +183,49 @@ printf '%s\n' "$@" >"$MOCK_DOCKER_ARGUMENTS"
     expect(backupResult.exitCode).not.toBe(0)
     expect(existsSync(join(fixture.remoteRoot, backupName))).toBe(true)
     expect(existsSync(join(fixture.remoteRoot, backupName, '.complete'))).toBe(false)
+  })
+
+  it('waits for production recovery approval before attempting FTPS', async () => {
+    const fixture = createOffsiteBackupFixture()
+    const approvalTrace = join(fixture.directory, 'approval-trace')
+    writeExecutable(join(fixture.directory, 'bin', 'sleep'), '#!/bin/sh\nexit 0\n')
+
+    const result = await runOffsiteBackupCommand('bash', ['scripts/operations/backup-offsite.sh'], {
+      ...fixture.environment,
+      BACKUP_PUBLICATION_URL: 'https://backup-approval.test/_ingress/ready',
+      MOCK_APPROVAL_TRACE: approvalTrace,
+      MOCK_FTPS_EXIT_CODE: '28',
+      MOCK_FTPS_FAIL_PATTERN: '/database.dump.age',
+    })
+
+    expect(result.exitCode).toBe(28)
+    expect(
+      result.stdout
+        .split('\n')
+        .map((line) => line.slice(line.indexOf(' ') + 1))
+        .filter((line) => line === `WKF_OFFSITE_BACKUP_CAPTURE_READY ${backupName}`),
+    ).toHaveLength(2)
+    expect(readFileSync(approvalTrace, 'utf8').trim().split('\n')).toEqual([
+      'waiting',
+      'approved',
+      'upload',
+    ])
+  })
+
+  it('neither confirms capture nor attempts publication after a failed blob read', async () => {
+    const fixture = createOffsiteBackupFixture()
+    const approvalTrace = join(fixture.directory, 'approval-trace')
+
+    const result = await runOffsiteBackupCommand('bash', ['scripts/operations/backup-offsite.sh'], {
+      ...fixture.environment,
+      BACKUP_PUBLICATION_URL: 'https://backup-approval.test/_ingress/ready',
+      MOCK_APPROVAL_TRACE: approvalTrace,
+      MOCK_UNREADABLE_BLOB: 'second.txt',
+    })
+
+    expect(result.exitCode).toBe(19)
+    expect(result.stdout).not.toContain('WKF_OFFSITE_BACKUP_CAPTURE_READY')
+    expect(existsSync(approvalTrace)).toBe(false)
+    expect(readdirSync(fixture.remoteRoot)).toEqual([])
   })
 })

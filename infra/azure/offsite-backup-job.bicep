@@ -2,6 +2,7 @@ targetScope = 'resourceGroup'
 
 param ageRecipient string
 param backupName string
+param backupPublicationUrl string
 param containerAppEnvironmentId string
 
 @secure()
@@ -97,6 +98,10 @@ resource backupJob 'Microsoft.App/jobs@2024-03-01' = {
             {
               name: 'BACKUP_NAME'
               value: backupName
+            }
+            {
+              name: 'BACKUP_PUBLICATION_URL'
+              value: backupPublicationUrl
             }
             {
               name: 'DEPLOYED_SOURCE_SHA'
