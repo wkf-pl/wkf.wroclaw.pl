@@ -58,7 +58,7 @@ begin_production_maintenance() {
 
     application_id="$(az containerapp show --name "$application_name" --resource-group "$resource_group_name" \
       --query id --output tsv)" || return 1
-    maintenance_suffix="maintenance-$(date -u +%Y%m%d%H%M%S)-${RANDOM}"
+    maintenance_suffix="${production_maintenance_suffix:-maintenance-$(date -u +%Y%m%d%H%M%S)-${RANDOM}}"
     production_maintenance_revision="${application_name}--${maintenance_suffix}"
 
     # The maintenance revision has its own probes and no application secrets or database connection.

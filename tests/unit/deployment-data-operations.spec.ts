@@ -351,17 +351,15 @@ describe('deployment data operations', () => {
     expect(backupWorkflow).toContain('select(.ref == "master")')
     expect(backupWorkflow).toContain('/statuses?per_page=1')
     expect(backupWorkflow).toContain("== 'success'")
-    expect(backupWorkflow).toContain('ref: ${{ steps.qualified-staging.outputs.source_sha }}')
+    expect(backupWorkflow).toContain(
+      '"$QUALIFIED_SOURCE_SHA" -- scripts/operations/backup-offsite.sh',
+    )
     expect(backupWorkflow).toContain('wkf-operations:${QUALIFIED_SOURCE_SHA}')
     expect(backupWorkflow).not.toContain('wkf-operations:${GITHUB_SHA}')
     expect(backupWorkflow).toContain('POSTGRES_BACKUP_PASSWORD')
     expect(backupWorkflow).not.toContain('POSTGRES_RUNTIME_PASSWORD')
     expect(backupWorkflow).not.toContain('POSTGRES_MIGRATOR_PASSWORD')
     expect(backupWorkflow).toContain('postgresql://wkf_backup:')
-    expect(backupWorkflow).toContain('az containerapp revision deactivate')
-    expect(backupWorkflow).toContain('reactivate_application')
-    expect(backupWorkflow).toContain("always() && steps.resources.outcome == 'success'")
-    expect(backupWorkflow).toContain(`"$root" == '200' && "$admin" == '200'`)
     expect(backupWorkflow).toContain('infra/azure/offsite-backup-job.bicep')
     expect(backupWorkflow).toContain('az deployment group delete')
     expect(backupWorkflow).toContain("cron: '49 0 * * *'")
@@ -371,14 +369,30 @@ describe('deployment data operations', () => {
     expect(backupJob).toContain("'/opt/wkf/backup-offsite.sh'")
     expect(backupJob).toContain("name: 'ftps-password'")
     expect(backupJob).toContain("name: 'manifest-signing-private-key'")
+    expect(backupJob).toContain("name: 'BACKUP_PUBLICATION_URL'")
     expect(backupJob).toContain("lifecycle: 'ephemeral-operation'")
   })
 
-  it('treats an already active production revision as a successful recovery', () => {
+  it('runs recovery with a fresh Azure login even if capture fails and gates publication on both', () => {
     const backupWorkflow = readFileSync('.github/workflows/backup-production-data.yml', 'utf8')
+    const recoverySteps = backupWorkflow.slice(
+      backupWorkflow.indexOf('- name: Renew Azure login for production recovery'),
+      backupWorkflow.indexOf('- name: Authorize off-site publication'),
+    )
+    const authorizationStep = backupWorkflow.slice(
+      backupWorkflow.indexOf('- name: Authorize off-site publication'),
+      backupWorkflow.indexOf('- name: Wait for off-site publication'),
+    )
 
     expect(
-      backupWorkflow.match(/bash scripts\/ensure-containerapp-revision-active\.sh/g),
+      recoverySteps.match(/always\(\) && steps\.prepare-job\.outcome == 'success'/g),
     ).toHaveLength(2)
+    expect(recoverySteps).toContain('AZURE_LOGIN_PRE_CLEANUP:')
+    expect(recoverySteps).toContain('uses: azure/login@v2')
+    expect(recoverySteps).toContain('bash scripts/deployment/production-backup.sh restore')
+    expect(authorizationStep).toContain(
+      "steps.capture.outcome == 'success' && steps.restore.outcome == 'success'",
+    )
+    expect(authorizationStep).toContain('az containerapp revision label add')
   })
 })
