@@ -207,10 +207,10 @@ ssh-keygen -Y sign -q -f "$signing_private_key_file" -n wkf-production-backup-st
 
 if [[ -n "${BACKUP_PUBLICATION_URL:-}" ]]; then
   # The workflow exposes this run's approval endpoint only after confirming capture and restoring traffic.
-  # Repeat the signal because the Azure console stream can withhold the last line.
+  # The Azure job log stream can drop the first word of each console line.
   publication_deadline=$((SECONDS + 900))
   while true; do
-    printf 'WKF_OFFSITE_BACKUP_CAPTURE_READY %s\n' "$backup_name"
+    printf 'INFO WKF_OFFSITE_BACKUP_CAPTURE_READY %s\n' "$backup_name"
     if [[ "$(curl --disable --silent --max-time 10 --output /dev/null --write-out '%{http_code}' \
       "$BACKUP_PUBLICATION_URL")" == 200 ]]; then
       break

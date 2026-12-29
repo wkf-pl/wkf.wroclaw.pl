@@ -202,6 +202,7 @@ printf '%s\n' "$@" >"$MOCK_DOCKER_ARGUMENTS"
     expect(
       result.stdout
         .split('\n')
+        .map((line) => line.slice(line.indexOf(' ') + 1))
         .filter((line) => line === `WKF_OFFSITE_BACKUP_CAPTURE_READY ${backupName}`),
     ).toHaveLength(2)
     expect(readFileSync(approvalTrace, 'utf8').trim().split('\n')).toEqual([

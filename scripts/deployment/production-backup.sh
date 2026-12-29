@@ -46,7 +46,7 @@ wait_for_capture() {
       --resource-group "$resource_group_name" --name "$BACKUP_JOB_NAME" \
       --execution "$execution_name" --container backup --tail 20 --format json 2>/dev/null || true)"
     if jq --exit-status --slurp --arg marker "$capture_marker" \
-      'any(.[]; .Log == $marker or .Log == ("F " + $marker))' <<<"$logs" >/dev/null 2>&1; then
+      'any(.[]; ((.Log // "") | sub("^(F )?(INFO )?"; "")) == $marker)' <<<"$logs" >/dev/null 2>&1; then
       echo 'PostgreSQL and Blob Storage capture completed.'
       return 0
     fi
