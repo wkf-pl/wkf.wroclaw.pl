@@ -237,6 +237,11 @@ ftps_base_url="ftp://${FTPS_HOST}:${FTPS_PORT}"
 upload_ftps_file() {
   local local_path="$1"
   local remote_path="$2"
+  local upload_size
+  local diagnostic_line
+
+  upload_size="$(wc --bytes <"$local_path")"
+  printf 'FTPS upload to %s (%s bytes)\n' "$remote_path" "$upload_size" >&2
 
   curl \
     --disable \
@@ -246,15 +251,24 @@ upload_ftps_file() {
     --ftp-create-dirs \
     --ftp-pasv \
     --max-time 7200 \
+    --no-progress-meter \
     --proto '=ftp' \
     --retry 3 \
     --retry-all-errors \
     --retry-delay 2 \
-    --show-error \
-    --silent \
     --ssl-reqd \
     --upload-file "$local_path" \
-    "${ftps_base_url}${remote_path}"
+    --verbose \
+    "${ftps_base_url}${remote_path}" 2>&1 |
+    while IFS= read -r diagnostic_line || [[ -n "$diagnostic_line" ]]; do
+      case "$diagnostic_line" in
+        '> PASS '* | '> ACCT '*)
+          diagnostic_line="${diagnostic_line:0:6} [REDACTED]"
+          ;;
+      esac
+      # The server may also echo the password in a reply.
+      printf 'FTPS %s\n' "${diagnostic_line//"$FTPS_PASSWORD"/[REDACTED]}"
+    done >&2
 }
 
 upload_ftps_file "$database_archive_path" "$remote_backup_directory/database.dump.age"

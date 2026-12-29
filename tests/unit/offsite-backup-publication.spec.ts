@@ -67,7 +67,7 @@ printf '%s\n' "$@" >"$MOCK_DOCKER_ARGUMENTS"
     )
 
     expect(backupResult.exitCode, `${backupResult.stderr}\n${backupResult.stdout}`).toBe(0)
-    expect(backupResult.stderr).toBe('')
+    expect(backupResult.stderr).toContain(`/${backupName}/database.dump.age (25 bytes)`)
     const backupDirectory = join(fixture.remoteRoot, backupName)
     expect(existsSync(backupDirectory)).toBe(true)
     expect(existsSync(join(backupDirectory, '.complete'))).toBe(true)
@@ -168,19 +168,32 @@ printf '%s\n' "$@" >"$MOCK_DOCKER_ARGUMENTS"
     ])
   })
 
-  it('does not publish the completion marker after an incomplete upload', async () => {
+  it('logs a failed transfer without credentials and leaves the backup incomplete', async () => {
     const fixture = createOffsiteBackupFixture()
+    const password = 'fake-password.[a]*\\&"'
 
     const backupResult = await runOffsiteBackupCommand(
       'bash',
       ['scripts/operations/backup-offsite.sh'],
       {
         ...fixture.environment,
+        FTPS_PASSWORD: password,
+        MOCK_FTPS_EXIT_CODE: '18',
         MOCK_FTPS_FAIL_PATTERN: '/blobs/',
       },
     )
 
-    expect(backupResult.exitCode).not.toBe(0)
+    const archiveFile = `${sha256('first blob')}.age`
+    expect(backupResult.exitCode).toBe(18)
+    expect(backupResult.stderr).toContain(`/${backupName}/blobs/${archiveFile} (10 bytes)`)
+    expect(backupResult.stderr).toContain(`> STOR ${archiveFile}`)
+    expect(backupResult.stderr).toContain(
+      '< 451 Requested action aborted: local error in processing.',
+    )
+    expect(backupResult.stderr).toContain('> PASS [REDACTED]')
+    expect(backupResult.stderr).toContain('< 230 Authentication accepted for [REDACTED]')
+    expect(backupResult.stderr).not.toContain(password)
+    expect(backupResult.stdout).not.toContain(password)
     expect(existsSync(join(fixture.remoteRoot, backupName))).toBe(true)
     expect(existsSync(join(fixture.remoteRoot, backupName, '.complete'))).toBe(false)
   })
