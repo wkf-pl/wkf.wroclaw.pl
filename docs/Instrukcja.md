@@ -249,3 +249,84 @@ Po zmianie ustawień użyj **Podglądu**, aby zobaczyć listing na stronie.
 - **Obraz zastępczy** określa, co pojawi się w miejscu obrazu, gdy wybrany widok pokazuje obraz, a dany element go nie ma.
 - **Przywróć ustawienia szablonu** pojawia się po zmianie ustawień listingu. Kliknij, aby wrócić do ustawień szablonu.
 - **Odłącz od szablonu** zachowuje bieżący wygląd listingu jako **Ustawienia własne**. Od tej pory listing jest niezależny od późniejszych zmian szablonu.
+
+#### ![Ikona bloku Galeria mediów](img/block-media-gallery-icon.png) Galeria mediów
+
+Galeria pokazuje obrazy z biblioteki **Media**. Czytelnik może kliknąć miniaturę, aby powiększyć obraz. Tekst z pola **Opis** w Mediach pojawia się pod miniaturą.
+
+- **Tryb Ręczny** przydaje się, gdy chcesz wybrać konkretne zdjęcia i ustawić ich kolejność. W sekcji **Pliki** kliknij **Dodaj Plik**. W polu **Plik** użyj **Wybierz z istniejących**, aby wskazać zdjęcie z Mediów, albo **Dodaj**, aby przesłać nowe. Przeciągnij pozycje za uchwyty, aby je uporządkować.
+  ![Galeria mediów w trybie Ręczny z polem Plik i przyciskiem Dodaj Plik](img/block-media-gallery-manual.png)
+- **Tryb Filtry** dobiera obrazy według oznaczeń w Mediach. Wybierz **Temat**, **Tag** lub oba pola. Temat obejmuje również jego podtematy. Jeśli ustawisz oba pola, obraz musi spełniać oba warunki. Przy pustych polach galeria dobiera obrazy z całej biblioteki, z uwzględnieniem limitu wyświetlania. Wybierz **Sortowanie** według czasu dodania lub nazwy pliku. W polu **Komunikat pustego wyniku** możesz wpisać tekst na wypadek, gdy żaden obraz nie pasuje.
+  ![Galeria mediów w trybie Filtry z polami Temat, Tag i Sortowanie](img/block-media-gallery-filters.png)
+
+W polu **Widok** wybierz **Siatka**, **Karty** albo **Lista**. Pole **Elementy na stronę** określa, ile obrazów widać naraz. Przełącz **Włącz paginację** na **Tak**, jeśli czytelnik ma móc przejść do następnych obrazów. Przy wyłączonej paginacji wyświetlą się tylko pierwsze obrazy, do ustawionego limitu.
+
+#### ![Ikona bloku Załączniki](img/block-attachments-icon.png) Załączniki
+
+Użyj tego bloku, aby udostępnić pliki z Mediów, np. regulamin w PDF, kartę postaci albo archiwum ZIP. W standardowym widoku pozycja zawiera odnośnik do pliku, jego nazwę i typ oraz rozmiar i opis, jeśli są dostępne.
+
+W **Trybie wyboru** ustaw **Ręczny**, aby wskazać konkretne pliki. Użyj **Dodaj Plik** i wybierz plik z biblioteki lub prześlij nowy. Ustaw kolejność tak samo jak w galerii.
+
+![Załączniki w trybie Ręczny z wybranym plikiem PDF i ustawieniami widoku](img/block-attachments-manual.png)
+
+Wybierz **Filtry**, jeśli lista ma uzupełniać się automatycznie. Przykładowo oznacz pliki w Mediach tagiem „Materiały dla uczestników”, a w bloku wybierz ten sam **Tag**. Możesz także ustawić **Temat**, **Sortowanie** i **Komunikat pustego wyniku**. Przy pustych polach **Temat** i **Tag** blok dobiera pliki z całej biblioteki, więc sprawdź wyniki przed publikacją. **Elementy na stronę** i **Włącz paginację** działają tak samo jak w galerii. W układzie karuzeli paginacja jest wyłączona.
+
+W polu **Szablon widoku** zostaw **Widok Załączników**, aby wybrać prosty układ **Lista**, **Karty** lub **Siatka** w polu **Widok**. Jeśli potrzebujesz innej prezentacji, wybierz szablon z biblioteki i rozwiń **Dostosuj wygląd**, tak jak w listingu. W podglądzie strony sprawdź, czy odnośniki otwierają właściwe pliki.
+
+![Załączniki z wybranym szablonem widoku i rozwiniętą sekcją Dostosuj wygląd](img/block-attachments-presentation.png)
+
+#### ![Ikona bloku Układ kolumnowy](img/block-column-layout-icon.png) Układ kolumnowy
+
+Układ kolumnowy pozwala umieścić bloki obok siebie, np. opis w szerszej kolumnie i zdjęcie w węższej. Nowy układ ma dwie równe kolumny. Możesz użyć od dwóch do czterech.
+
+![Układ kolumnowy z otwartą zakładką Prezentacja i ustawieniami całego układu](img/block-columns.png)
+
+1. W zakładce **Prezentacja** ustaw **Ramkę** i **Powierzchnię** całego układu. W polu **Nazwa** możesz nadać blokowi etykietę ułatwiającą rozpoznanie go w panelu.
+2. Kliknij zakładkę kolumny, aby ją edytować. Przeciągnij jej uchwyt, aby zmienić kolejność kolumn.
+3. Kliknij **Dodaj kolumnę**, aby rozbudować układ.
+4. Użyj **Wyrównania w pionie**, aby dosunąć zawartość kolumn do góry, środka lub dołu.
+5. W polu **Separatory kolumn** wybierz **Pomiędzy kolumnami**, aby rozdzielić je pionowymi liniami.
+
+![Pierwsza kolumna z polem Szerokość i przyciskiem Dodaj blok w kolumnie](img/block-columns2.png)
+
+1. W polu **Szerokość** każdej kolumny wpisz liczbę całkowitą od 2 do 10. Suma szerokości musi wynosić 12. Dla dwóch równych kolumn ustaw 6 i 6, a dla szerszej kolumny po lewej 8 i 4. Sumę widać nad zakładkami.
+2. Użyj **Dodaj blok w kolumnie**, aby wstawić treść do wybranej kolumny. Możesz też ustawić osobną **Ramkę** i **Powierzchnię** tej kolumny.
+
+Sprawdź układ w podglądzie na szerokim i wąskim ekranie. Na węższych ekranach kolumny układają się jedna pod drugą.
+
+#### ![Ikona bloku Grupa sekcji](img/block-section-group-icon.png) Grupa sekcji
+
+Grupa sekcji układa od jednej do ośmiu sekcji jedna pod drugą, np. opis wydarzenia, galerię i pliki do pobrania. Możesz nadać im wspólną ramkę lub tło.
+
+![Grupa sekcji z otwartą zakładką Prezentacja i ustawieniem widoczności](img/block-group.png)
+
+- W zakładce **Prezentacja** ustaw **Ramkę** i **Powierzchnię** całej grupy. W polu **Nazwa** możesz nadać grupie etykietę widoczną w panelu.
+- Ustawienie **Gdy blok zasilany treścią jest pusty** dotyczy Listingu, Galerii mediów i Załączników. Obejmuje także te bloki w Układzie kolumnowym oraz Listing w widoku karuzeli. Wybierz **Ukryj całą grupę**, aby grupa zniknęła, gdy którykolwiek z tych bloków nie ma wyników. Wybierz **Pokaż grupę**, aby zachować jej pozostałą treść.
+- Kliknij **Dodaj sekcję**, aby dołożyć część grupy. Ustaw kolejność sekcji, przeciągając uchwyty ich zakładek.
+
+![Pojedyncza sekcja z własną ramką, powierzchnią i przyciskiem Dodaj blok sekcji](img/block-group2.png)
+
+Otwórz zakładkę sekcji i użyj **Dodaj blok sekcji**, aby wstawić co najmniej jeden blok. W tej samej zakładce możesz osobno ustawić **Ramkę** i **Powierzchnię** sekcji.
+
+#### ![Ikona bloku Zakładki](img/block-tabbed-content-icon.png) Zakładki
+
+Zakładki pozwalają przełączać treści w tym samym miejscu strony, np. między listą nadchodzących wydarzeń a kalendarzem. Blok mieści od dwóch do ośmiu zakładek.
+
+![Zakładka Prezentacja bloku Zakładki z polami menu nagłówka i stopki](img/block-tabbed-content.png)
+
+W zakładce **Prezentacja** możesz nadać blokowi **Nazwę** używaną w panelu. Jeśli potrzebujesz odnośników wspólnych dla wszystkich zakładek, dodaj je w polach **Menu po lewej stronie nagłówka**, **Menu po prawej stronie nagłówka** lub **Menu w stopce**. Odnośniki pojawią się obok przełączników zakładek lub pod ich treścią. Po dodaniu pozycji w stopce możesz ustawić **Wyrównanie menu w stopce**.
+
+![Edycja pojedynczej zakładki z polem Nazwa zakładki i dodawaniem bloków treści](img/block-tabbed-content-tab.png)
+
+1. Kliknij istniejącą zakładkę lub użyj **Dodaj zakładkę**.
+2. Wpisz **Nazwę zakładki**. Tak będzie podpisana na stronie.
+3. W części **Treść zakładki** kliknij **Dodaj blok treści** i wstaw bloki przeznaczone dla tej zakładki.
+4. Ustaw kolejność zakładek, przeciągając je za uchwyty. Pierwsza zakładka otwiera się domyślnie.
+
+#### ![Ikona bloku Odstęp](img/block-spacer-icon.png) Odstęp
+
+Wstaw **Odstęp** pomiędzy blokami, jeśli potrzebujesz więcej pustego miejsca w pionie, np. nad galerią albo w jednej kolumnie.
+
+![Blok Odstęp z wybraną wielkością Średni](img/block-spacer.png)
+
+W polu **Wielkość** wybierz jedną z pięciu opcji od **Bardzo mały** do **Bardzo duży**. Domyślna wielkość to **Średni**. Przeciągnij blok w miejsce, w którym ma powstać przerwa, i sprawdź efekt w podglądzie.
